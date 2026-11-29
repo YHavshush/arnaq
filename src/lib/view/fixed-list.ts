@@ -20,6 +20,8 @@ export interface FixedListRow {
   active: boolean;
   frequency: "monthly" | "quarterly" | "yearly";
   dayOfMonth: number;
+  /** The last day the item counts (YYYY-MM-DD); null when it has no end. */
+  endDate: string | null;
   /** Positive cents: what was paid, or this month's plan, or the item's usual amount when nothing is due. */
   amount: number;
   state: RowState;
@@ -105,6 +107,7 @@ export function buildFixedList(input: {
       active: item?.active ?? true,
       frequency: item?.frequency ?? "monthly",
       dayOfMonth: item?.dayOfMonth ?? Number(r.date.slice(8, 10)),
+      endDate: item?.endDate ?? null,
       amount: r.amount,
       state,
       date: state === "paused" ? null : r.date,
@@ -127,6 +130,7 @@ export function buildFixedList(input: {
         active: it.active,
         frequency: it.frequency,
         dayOfMonth: it.dayOfMonth,
+        endDate: it.endDate,
         amount: it.expectedAmount,
         state: it.active ? ("off" as const) : ("paused" as const),
         date: null,

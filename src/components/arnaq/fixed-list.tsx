@@ -10,7 +10,7 @@ import type { FixedListRow, FixedListSection } from "@/lib/view/fixed-list";
 import type { TrackerCell } from "@/lib/view/fixed-tracker";
 import { formatter } from "@/lib/view/format";
 import { CategoryIcon } from "./category-icon";
-import { ErrorLine, GhostButton, PrimaryButton } from "./form";
+import { ErrorLine, GhostButton, PrimaryButton, inputClass } from "./form";
 import { Section } from "./page-header";
 import { SlideOrButton } from "./slide-to-confirm";
 import { StatusChip } from "./status-chip";
@@ -197,6 +197,7 @@ function FixedRow({
               <p className="text-ink-muted text-[14px] leading-snug">{f.row.missedNote}</p>
             )}
             <HistoryDots row={row} month={month} />
+            <EndDate row={row} actions={actions} />
             <div className="flex flex-wrap gap-2">
               <GhostButton
                 type="button"
@@ -238,6 +239,50 @@ function FixedRow({
         </m.div>
       </LazyMotion>
     </li>
+  );
+}
+
+/** When the item stops counting: shows the day (or "no end") and lets the person change it or remove it. */
+function EndDate({ row, actions }: { row: FixedListRow; actions: Actions }) {
+  const { locale, t } = useI18n();
+  const f = t.ui.fixed.item;
+  const { dayLabel } = formatter(locale);
+  const [value, setValue] = useState(row.endDate ?? "");
+  const unchanged = value === (row.endDate ?? "");
+  return (
+    <div className="grid gap-2">
+      <p className="text-ink-muted text-[13px]">
+        {row.endDate ? f.endsOn(`${dayLabel(row.endDate)} ${row.endDate.slice(0, 4)}`) : f.noEnd}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          type="date"
+          aria-label={f.endLabel}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className={inputClass}
+        />
+        <GhostButton
+          type="button"
+          disabled={actions.busy || unchanged || value === ""}
+          onClick={() => actions.setEndDate(row.itemId, value)}
+        >
+          {f.saveEnd}
+        </GhostButton>
+        {row.endDate && (
+          <GhostButton
+            type="button"
+            disabled={actions.busy}
+            onClick={() => {
+              setValue("");
+              void actions.setEndDate(row.itemId, null);
+            }}
+          >
+            {f.clearEnd}
+          </GhostButton>
+        )}
+      </div>
+    </div>
   );
 }
 

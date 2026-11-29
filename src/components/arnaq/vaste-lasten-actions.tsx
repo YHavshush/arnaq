@@ -156,6 +156,12 @@ export function useItemActions() {
         () => api("PATCH", `/api/recurring/${id}`, { active }),
         active ? done.resumed : done.paused,
       ),
+    /** The last day the item counts, or null for no end (the plan can then be filled in for every later month). */
+    setEndDate: (id: number, endDate: string | null) =>
+      run(
+        () => api("PATCH", `/api/recurring/${id}`, { endDate }),
+        endDate ? done.endSet : done.endCleared,
+      ),
     remove: (id: number) => run(() => api("DELETE", `/api/recurring/${id}`), done.removed),
   };
 }
