@@ -159,6 +159,17 @@ describe("buildFixedList", () => {
     expect(list.expenses.rows[0]).toMatchObject({ state: "paused", date: null });
   });
 
+  it("carries each item's end date on its row, with or without a payment this month", () => {
+    const ending = item({ id: 1, name: "Ends", endDate: "2027-01-31" });
+    const ongoing = item({ id: 2, name: "Goes on", dayOfMonth: 9 });
+    const quiet = item({ id: 3, name: "Nothing this month", endDate: "2026-12-31" });
+    const list = build([ending, ongoing, quiet], [occ(ending, MONTH), occ(ongoing, MONTH)]);
+    const rows = [...list.expenses.rows, ...list.income.rows];
+    const endOf = (name: string) => rows.find((r) => r.name === name)?.endDate;
+    expect(endOf("Ends")).toBe("2027-01-31");
+    expect(endOf("Goes on")).toBeNull();
+    expect(endOf("Nothing this month")).toBe("2026-12-31");
+  });
   it("is empty without items", () => {
     const list = build([], []);
     expect(list.expenses.rows).toEqual([]);
