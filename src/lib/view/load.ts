@@ -22,6 +22,7 @@ import { getIncomeTaxSummary, incomeTaxNetWorth } from "@/lib/income-tax/summary
 import { getSavingsSettings } from "@/lib/savings/settings";
 import { savingsCategoryIds } from "@/lib/recurring/matching";
 import { buildOverzicht } from "./overzicht";
+import { taxStillToSetAside } from "./tax-left";
 import { buildPrognose } from "./prognose";
 import { buildFixedFlow } from "./fixed-flow";
 import { buildFixedList } from "./fixed-list";
@@ -48,38 +49,17 @@ export function parseHorizon(raw: string | string[] | undefined): number {
   return (HORIZONS as readonly number[]).includes(n) ? n : 6;
 }
 
-async function taxStillToSetAside(
-  db: Db,
-  month: string,
-  today: string,
-  savings: Awaited<ReturnType<typeof getSavingsSummary>>,
-): Promise<{ btw: number | null; incomeTax: number | null }> {
-  // The pots are worked out for today, so only the current month is corrected.
-  if (month !== today.slice(0, 7)) return { btw: null, incomeTax: null };
-  const { potInSavings } = await getBtwSettings(db);
-  const incomeTax = await loadIncomeTax(db);
-  const btw = potInSavings
-    ? Math.max((await getBtwSummary(db, { today })).toSetAside - (savings.btwPot ?? 0), 0)
-    : null;
-  const tax = incomeTax.potInSavings
-    ? Math.max(
-        (await getIncomeTaxSummary(db, { today, state: incomeTax })).toSetAside -
-          (savings.incomeTaxPot ?? 0),
-        0,
-      )
-    : null;
-  return { btw, incomeTax: tax };
-}
-
 export async function loadOverzicht(db: Db, month: string, today: string, locale: Locale) {
-  const [overview, allOccurrences, daily, otherIncome, savings, savingsIds, accountsBalance] =
+  const savings = await getSavingsSummary(db, { today, month });
+  // With a pot inside the savings the monthly share is already saved: only what the pot does not cover is budgeted.
+  const taxLeft = await taxStillToSetAside(db, month, today, savings);
+  const [overview, allOccurrences, daily, otherIncome, savingsIds, accountsBalance] =
     await Promise.all([
       // The taxes budget includes the BTW to set aside for this month (see btwShareForMonth).
-      getMonthOverview(db, month, { btw: { today } }),
+      getMonthOverview(db, month, { btw: { today, cap: taxLeft } }),
       getOccurrences(db, { from: month, to: month }),
       getDailySpend(db, month),
       getOtherIncome(db, month),
-      getSavingsSummary(db, { today, month }),
       savingsCategoryIds(db),
       // The balance after the newest transaction: what the opening balance of next month is.
       getOpeningBalance(db, addMonths(today.slice(0, 7), 1)),
@@ -88,9 +68,6 @@ export async function loadOverzicht(db: Db, month: string, today: string, locale
   const occurrences = allOccurrences.filter(
     (o) => o.categoryId === null || !savingsIds.has(o.categoryId),
   );
-  // With a pot inside the savings nothing is ever "moved" this month, so the budget's share would stay unpaid for good.
-  // The still-to-pay then follows the tax cards: what is to be set aside, less what the pot already holds.
-  const taxLeft = await taxStillToSetAside(db, month, today, savings);
   return {
     ...buildOverzicht({
       overview,

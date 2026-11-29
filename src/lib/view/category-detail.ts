@@ -2,6 +2,7 @@ import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { schema, type Db } from "@/db";
 import { getMonthOverview } from "@/lib/budget/overview";
 import { addMonths } from "@/lib/recurring/dates";
+import { taxStillToSetAside } from "./tax-left";
 
 export interface CategoryDetailRow {
   id: number;
@@ -82,7 +83,9 @@ export async function loadCategoryDetail(
   const overview = await getMonthOverview(
     db,
     month,
-    opts.today === undefined ? {} : { btw: { today: opts.today } },
+    opts.today === undefined
+      ? {}
+      : { btw: { today: opts.today, cap: await taxStillToSetAside(db, month, opts.today) } },
   );
   const line = [...overview.expenses, ...overview.income].find((l) => l.categoryId === categoryId);
   const budget = line?.budget ?? null;

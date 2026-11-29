@@ -94,6 +94,34 @@ describe("incomeTaxShareForMonth: the income tax to set aside for a month", () =
   });
 });
 
+describe("the taxes budget when the pots already hold the money", () => {
+  it("caps this month's BTW and income tax share by what is still to be set aside, and only this month's", async () => {
+    const w = await world();
+    await addIncomeTaxYear(w.db, { year: 2026, rate: 490 });
+    const taxes = (await taxesCategoryId(w.db))!;
+    const at = async (cap?: { btw: number | null; incomeTax: number | null }) =>
+      (await getBudgetsByMonth(w.db, "2026-10", "2026-11", { btw: { today: TODAY, cap } }))
+        .get("2026-10")!
+        .byCategory.get(taxes);
+    expect(await at()).toBe(63000 + 14700);
+    // The pot covers the BTW completely and the income tax but 14.00.
+    expect(await at({ btw: 0, incomeTax: 1400 })).toBe(1400);
+    // A null part is not capped; a cap above the share changes nothing.
+    expect(await at({ btw: null, incomeTax: 1400 })).toBe(63000 + 1400);
+    expect(await at({ btw: 99999, incomeTax: 99999 })).toBe(63000 + 14700);
+    // Another month than today's keeps its full share.
+    const next = (
+      await getBudgetsByMonth(w.db, "2026-10", "2026-11", {
+        btw: { today: TODAY, cap: { btw: 0, incomeTax: 0 } },
+      })
+    ).get("2026-11");
+    const free = (
+      await getBudgetsByMonth(w.db, "2026-10", "2026-11", { btw: { today: TODAY } })
+    ).get("2026-11");
+    expect(next?.byCategory.get(taxes)).toBe(free?.byCategory.get(taxes));
+  });
+});
+
 describe("Today's taxes row", () => {
   it("holds the income tax share next to the BTW share, and counts the move into the pocket as set aside", async () => {
     const w = await world();

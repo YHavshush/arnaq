@@ -114,7 +114,15 @@ export interface BudgetOptions {
    * the taxes category's floor: `max(typed, fixed items + BTW share)`. Off by default; the forecast never uses it, so
    * nothing is counted twice there.
    */
-  btw?: { today: string };
+  btw?: {
+    today: string;
+    /**
+     * For the month of `today`: the most that still has to be set aside for the BTW and for the income tax (cents). When
+     * the money is already saved in a pot, the month's share is not a budget any more, only what the pot does not cover
+     * is. A null part is not capped.
+     */
+    cap?: { btw: number | null; incomeTax: number | null };
+  };
 }
 
 /** Budgets for every month in fromMonth..toMonth (inclusive) that has any. */
@@ -217,7 +225,11 @@ export async function getBudgetsByMonth(
       for (let m = fromMonth; m <= toMonth; m = addMonths(m, 1)) {
         const { share } = await btwShareForMonth(db, { month: m, today: opts.btw.today });
         // The month the quarter's BTW is paid: what was paid less than was set aside comes off, never below zero.
-        const adjusted = Math.max(share - (await btwTrueUp(db, { month: m })), 0);
+        const trued = Math.max(share - (await btwTrueUp(db, { month: m })), 0);
+        const adjusted =
+          m === opts.btw.today.slice(0, 7) && opts.btw.cap?.btw != null
+            ? Math.min(trued, opts.btw.cap.btw)
+            : trued;
         if (adjusted > 0) at(m).btw.set(taxes, adjusted);
       }
     // The income tax reserve works the same way, next to the BTW (nothing while it is not active).
@@ -229,7 +241,11 @@ export async function getBudgetsByMonth(
           today: opts.btw.today,
           state,
         });
-        if (share > 0) at(m).incomeTax.set(taxes, share);
+        const capped =
+          m === opts.btw.today.slice(0, 7) && opts.btw.cap?.incomeTax != null
+            ? Math.min(share, opts.btw.cap.incomeTax)
+            : share;
+        if (capped > 0) at(m).incomeTax.set(taxes, capped);
       }
   }
 
