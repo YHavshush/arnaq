@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createDb, schema } from "@/db";
-import { matchExisting } from "./dedupe";
+import { matchExisting, sameShop } from "./dedupe";
 import { importStatement } from "./service";
 import type { ParsedRow } from "./types";
 
@@ -141,6 +141,61 @@ describe("matchExisting (the same money seen again, in whatever file)", () => {
   it("lets one stored transaction absorb only one new one (two identical coffees stay two)", () => {
     const incoming = [row({ balanceAfter: null }), row({ balanceAfter: null })];
     expect([...matchExisting([existing({ balanceAfter: null })], incoming)]).toEqual([0]);
+  });
+});
+
+describe("the same payment read by a statement file and by the bank link", () => {
+  const link = (over: Partial<ParsedRow>) => row({ balanceAfter: null, ...over });
+  const stored = (over: Parameters<typeof existing>[0]) => existing({ ...over });
+  it("recognises the shop under another spelling, a day earlier, without a balance", () => {
+    for (const [file, bank] of [
+      ["Dirk", "Dirk Vdbroek3190"],
+      ["passasports.nl", "Mol*passasports.nl"],
+      ["Jumbo Supermarkt", "Bck*jumbo Buitenvelder"],
+      ["Poolcafé De Keu", "Poolcafe De Keu"],
+      ["Payment from AAB INZ TIKKIE", "AAB INZ TIKKIE"],
+    ])
+      expect(
+        matchExisting(
+          [stored({ counterparty: file, date: "2026-10-02" })],
+          [link({ counterparty: bank, date: "2026-10-01" })],
+        ).size,
+        `${file} / ${bank}`,
+      ).toBe(1);
+  });
+  it("leaves two different shops with the same amount on the same day alone", () => {
+    expect(
+      matchExisting(
+        [stored({ counterparty: "Albert Heijn" })],
+        [link({ counterparty: "Jumbo Buitenveldert" })],
+      ).size,
+    ).toBe(0);
+  });
+  it("does not reach further than two days, or past a different stated balance", () => {
+    expect(
+      matchExisting([stored({ date: "2026-10-04" })], [link({ counterparty: "Shop" })]).size,
+    ).toBe(0);
+    expect(
+      matchExisting(
+        [stored({ balanceAfter: 40000 })],
+        [row({ balanceAfter: 50000, counterparty: "Shop" })],
+      ).size,
+    ).toBe(0);
+  });
+  it("still lets one stored transaction absorb only one, and the nearest date wins", () => {
+    const rows = [
+      link({ counterparty: "Shop", date: "2026-10-03" }),
+      link({ counterparty: "Shop", date: "2026-10-01" }),
+    ];
+    expect([...matchExisting([stored({ balanceAfter: null, date: "2026-10-01" })], rows)]).toEqual([
+      1,
+    ]);
+  });
+  it("sameShop: a name left out matches anything, a short code is not a name", () => {
+    expect(sameShop(null, "Anything Shop")).toBe(true);
+    expect(sameShop("Mol*abc", "Ccv*xyz")).toBe(false); // only codes on both sides: not the same unless equal
+    expect(sameShop("Action 1373", "Action")).toBe(true);
+    expect(sameShop("Action", "Kruidvat")).toBe(false);
   });
 });
 
