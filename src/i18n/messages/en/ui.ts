@@ -53,13 +53,9 @@ export const ui = {
     now: "now",
     savingsName: "Savings",
     nowCaption: "net worth now",
-    afterBtw: (amount: string) => `after ${amount} BTW`,
     ringLabel: (total: string, parts: string) => `Net worth now ${total}: ${parts}`,
     btwOwed: "BTW still owed",
     btwSpare: "BTW set aside, spare",
-    afterIncomeTax: (amount: string) => `after ${amount} income tax`,
-    afterBtwAndIncomeTax: (btw: string, incomeTax: string) =>
-      `after ${btw} BTW and ${incomeTax} income tax`,
     incomeTaxOwed: "Income tax still owed",
     incomeTaxSpare: "Income tax set aside, spare",
   },

@@ -80,18 +80,6 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
         ]
       : []),
   ];
-  const afterTaxes =
-    worth.btw.net !== 0 && worth.incomeTax.net !== 0
-      ? t.ui.netWorth.afterBtwAndIncomeTax(
-          f.euroSigned(worth.btw.net),
-          f.euroSigned(worth.incomeTax.net),
-        )
-      : worth.btw.net !== 0
-        ? t.ui.netWorth.afterBtw(f.euroSigned(worth.btw.net))
-        : worth.incomeTax.net !== 0
-          ? t.ui.netWorth.afterIncomeTax(f.euroSigned(worth.incomeTax.net))
-          : undefined;
-
   const ring = worthRing(parts);
   // Net worth now in the ring needs balances and income; without them the ring keeps showing the forecast.
   const nowRing =
@@ -144,7 +132,6 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
           nowRing
             ? {
                 segments: ring.segments,
-                sub: afterTaxes,
               }
             : undefined
         }

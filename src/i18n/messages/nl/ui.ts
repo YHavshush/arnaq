@@ -57,13 +57,9 @@ export const ui: typeof en = {
     now: "nu",
     savingsName: "Sparen",
     nowCaption: "vermogen nu",
-    afterBtw: (amount: string) => `na ${amount} btw`,
     ringLabel: (total: string, parts: string) => `Vermogen nu ${total}: ${parts}`,
     btwOwed: "Btw die je nog moet betalen",
     btwSpare: "Btw opzij gezet, over",
-    afterIncomeTax: (amount: string) => `na ${amount} inkomstenbelasting`,
-    afterBtwAndIncomeTax: (btw: string, incomeTax: string) =>
-      `na ${btw} btw en ${incomeTax} inkomstenbelasting`,
     incomeTaxOwed: "Inkomstenbelasting die je nog moet betalen",
     incomeTaxSpare: "Inkomstenbelasting opzij gezet, over",
   },
