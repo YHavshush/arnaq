@@ -135,7 +135,7 @@ export function Nav({ badge }: { badge?: ReactNode }) {
         onPointerCancel={() => setPressed(false)}
         onPointerLeave={() => setPressed(false)}
         aria-label={t.ui.nav.label}
-        className="liquid group/nav fixed bottom-[calc(12px+env(safe-area-inset-bottom,0px))] left-1/2 z-20 grid w-[min(440px,calc(100%-24px))] -translate-x-1/2 grid-cols-4 rounded-full p-1.5 transition-[width] duration-300 ease-out data-[compact=true]:w-[min(320px,calc(100%-24px))] motion-reduce:transition-none @min-[900px]/app:hidden"
+        className="liquid group/nav fixed bottom-[calc(22px+env(safe-area-inset-bottom,0px))] left-1/2 z-20 grid w-[min(396px,calc(100%-40px))] -translate-x-1/2 grid-cols-4 rounded-full p-1.5 transition-[width] duration-300 ease-out data-[compact=true]:w-[min(300px,calc(100%-40px))] motion-reduce:transition-none @min-[900px]/app:hidden"
       >
         <span
           aria-hidden
@@ -156,11 +156,11 @@ export function Nav({ badge }: { badge?: ReactNode }) {
             href={href}
             aria-current={isActive(path, href) ? "page" : undefined}
             onClick={() => setTap({ href, from: path })}
-            className={`relative z-10 grid min-h-12 content-center justify-items-center gap-0.5 rounded-full px-1 py-1.5 text-[11.5px] font-semibold transition-[transform,color,min-height,gap] duration-200 group-data-[compact=true]/nav:min-h-10 group-data-[compact=true]/nav:gap-0 active:scale-[.92] motion-reduce:transition-none ${
+            className={`relative z-10 grid min-h-11 content-center justify-items-center gap-0.5 rounded-full px-1 py-1 text-[11px] font-semibold transition-[transform,color,min-height,gap] duration-200 group-data-[compact=true]/nav:min-h-10 group-data-[compact=true]/nav:gap-0 active:scale-[.92] motion-reduce:transition-none ${
               shown === href ? "text-ink" : "text-[color:var(--nav-label)]"
             }`}
           >
-            <Icon data-icon={href} className="size-5" />
+            <Icon data-icon={href} className="size-[19px]" />
             <span className="max-h-4 overflow-hidden leading-4 transition-[max-height,opacity] duration-200 group-data-[compact=true]/nav:max-h-0 group-data-[compact=true]/nav:opacity-0 motion-reduce:transition-none">
               {t.ui.nav[key]}
             </span>
