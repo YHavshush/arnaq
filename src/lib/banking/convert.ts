@@ -87,7 +87,7 @@ export function convertTransactions(
     // The other side: who was paid on money out, who paid on money in.
     const party = obj(outgoing ? t.creditor : t.debtor);
     const partyAccount = obj(outgoing ? t.creditor_account : t.debtor_account);
-    const counterparty = text(party?.name, 200);
+    const named = text(party?.name, 200);
     const counterpartyIban = normaliseIban(partyAccount?.iban);
     const remittance = Array.isArray(t.remittance_information)
       ? t.remittance_information
@@ -100,6 +100,12 @@ export function convertTransactions(
       text(remittance, 1000) ??
       text(t.note, 1000) ??
       text(obj(t.bank_transaction_code)?.description, 200);
+
+    // Revolut sends a refund with the account holder's own name as the payer: the shop is only in the text ("Refund from
+    // Pastapas"). Sorting by the holder's name would file every refund under one category, so the shop is the counterparty,
+    // and the row is a refund like a refund in Revolut's own file.
+    const refundOf = !outgoing ? /^refund from\s+(.{2,200})$/i.exec(description ?? "") : null;
+    const counterparty = refundOf ? text(refundOf[1], 200) : named;
 
     const balance = obj(t.balance_after_transaction);
     const balanceCents = currencyOf(balance) === currency ? decimalToCents(balance?.amount) : null;
@@ -125,7 +131,7 @@ export function convertTransactions(
       description,
       sourceKey,
       balanceAfter: balanceCents,
-      bankCategory: null,
+      bankCategory: refundOf ? "Refund" : null,
     });
   });
   return { rows, skipped };

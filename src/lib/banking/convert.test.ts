@@ -163,6 +163,32 @@ describe("convertTransactions", () => {
   });
 });
 
+describe("a refund from a shop", () => {
+  it("is filed under the shop, not under the account holder's own name that Revolut sends as the payer", () => {
+    const { rows } = convertTransactions([
+      tx({
+        credit_debit_indicator: "CRDT",
+        creditor: undefined,
+        creditor_account: undefined,
+        debtor: { name: "Jan Voorbeeld" },
+        debtor_account: undefined,
+        remittance_information: ["Refund from Pastapas"],
+      }),
+      tx({
+        entry_reference: "ref-2",
+        credit_debit_indicator: "CRDT",
+        debtor: { name: "Oren Habshus Ltd" },
+        remittance_information: ["Payment from Oren Habshus Ltd"],
+      }),
+      tx({ entry_reference: "ref-3", remittance_information: ["Refund from Pastapas"] }),
+    ]);
+    expect(rows[0]).toMatchObject({ counterparty: "Pastapas", bankCategory: "Refund" });
+    // A payment from someone keeps the name the bank sent; money going out is never read as a refund.
+    expect(rows[1]).toMatchObject({ counterparty: "Oren Habshus Ltd", bankCategory: null });
+    expect(rows[2].bankCategory).toBeNull();
+  });
+});
+
 describe("applyReportedBalance", () => {
   it("puts the booked balance on the transaction the bank says it ends with", () => {
     const { rows } = convertTransactions([
