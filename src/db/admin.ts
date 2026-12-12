@@ -21,7 +21,7 @@ function appDatabaseLocation(): string {
 /** Shared app database: PGlite in ./data/pglite unless DATABASE_URL is set. */
 export function getRootDb(): Promise<Db> {
   if (!globalForDb.__kasboekDb) {
-    const opening = createDb(appDatabaseLocation(), { user: null });
+    const opening = createDb(appDatabaseLocation(), { user: null, shared: true });
     // A failed open must not stay cached, or every later request would fail too.
     opening.catch(() => {
       if (globalForDb.__kasboekDb === opening) globalForDb.__kasboekDb = undefined;
