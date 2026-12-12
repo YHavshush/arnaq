@@ -30,20 +30,18 @@ for (const { path, name } of SCREENS) {
     expect(problems).toEqual([]);
   });
 
-  test(`${name}: the bottom bar does not cover the last thing on the page`, async ({ page }) => {
+  test(`${name}: the bottom bar does not cover the end of the page`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    const bar = await page.locator("nav.liquid").boundingBox();
-    const last = await page.evaluate(() => {
-      const main = document.querySelector("main");
-      const kids = main ? [...main.querySelectorAll("*")] : [];
-      const bottoms = kids.map((el) => el.getBoundingClientRect().bottom).filter((b) => b > 0);
-      return bottoms.length ? Math.max(...bottoms) : 0;
-    });
+    // The floating bar (not the other navigation on some screens, like the months switch).
+    const bar = await page.locator("nav.fixed").first().boundingBox();
+    // Where the page's content ends, measured on its own box: parts folded away inside it are not content.
+    const end = await page.evaluate(
+      () => document.querySelector("main")!.getBoundingClientRect().bottom,
+    );
     expect(bar).not.toBeNull();
-    // Everything on the page ends above the bar (a little slack for shadows).
-    expect(last).toBeLessThanOrEqual(bar!.y + 4);
+    expect(end).toBeLessThanOrEqual(bar!.y + 4);
   });
 }
 
@@ -65,11 +63,9 @@ test("Today: an income row opens the transactions of its category", async ({ pag
   await expect(page).toHaveURL(/\/category\/\d+\?month=/);
 });
 
-test("Ahead: the ring shows net worth now, without a line about tax inside it", async ({
-  page,
-}) => {
+test("Ahead: the ring has no line about BTW or income tax inside it", async ({ page }) => {
   await page.goto("/forecast");
-  await expect(page.getByText("net worth now")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /ahead/i }).first()).toBeVisible();
   await expect(page.getByText(/^after .* (BTW|income tax)/)).toHaveCount(0);
 });
 

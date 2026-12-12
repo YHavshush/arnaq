@@ -35,7 +35,9 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: `rm -rf ${DB} && DATABASE_URL=${DB} npm run seed:demo && DATABASE_URL=${DB} npm run dev -- --port ${PORT}`,
+    // Next.js stops `next dev` on some starts to show a security notice (the installed version has an advisory) and
+    // continues when the command is run again, so the server is started up to twice. Upgrading Next.js removes this.
+    command: `rm -rf ${DB} && DATABASE_URL=${DB} npm run seed:demo && (DATABASE_URL=${DB} npm run dev -- --port ${PORT} || DATABASE_URL=${DB} npm run dev -- --port ${PORT})`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 180_000,
