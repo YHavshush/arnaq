@@ -51,7 +51,7 @@ export const view = {
         `Still expecting ${name}: ${amount} on ${date}.`,
       fixed: (n: number, amount: string) =>
         `${n} fixed ${n === 1 ? "cost" : "costs"} still to pay (${amount}).`,
-      unbudgeted: (amount: string) => `${amount} more went to categories without a budget.`,
+      unbudgeted: (amount: string) => `${amount} of it went to categories without a budget.`,
     },
     ofIncome: (spent: string, income: string): Sentence => [
       plain("You've spent "),

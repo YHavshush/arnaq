@@ -52,7 +52,7 @@ export const view: typeof en = {
         `Nog te verwachten: ${name}, ${amount} op ${date}.`,
       fixed: (n: number, amount: string) =>
         `Nog ${n} ${n === 1 ? "vaste last" : "vaste lasten"} te betalen (${amount}).`,
-      unbudgeted: (amount: string) => `Nog ${amount} ging naar categorieën zonder budget.`,
+      unbudgeted: (amount: string) => `Daarvan ging ${amount} naar categorieën zonder budget.`,
     },
     ofIncome: (spent: string, income: string): Sentence => [
       plain("Je hebt "),
