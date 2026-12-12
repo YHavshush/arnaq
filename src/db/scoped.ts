@@ -45,7 +45,7 @@ export async function assertTenantRole(root: Db): Promise<void> {
       const [row] = rowsOf<{ privileged: boolean; owns: boolean; rls: boolean | null }>(result);
       if (!row || row.privileged || row.owns || !row.rls)
         throw new Error(
-          "The database connection is not the restricted tenant role (kasboek_app), so row level security would not apply. Refusing to serve requests. See docs/auth-setup.md.",
+          "The database connection is not the restricted tenant role (arnaq_app), so row level security would not apply. Refusing to serve requests. See docs/auth-setup.md.",
         );
     })();
     roleChecked.set(root, checking);

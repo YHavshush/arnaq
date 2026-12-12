@@ -1,4 +1,22 @@
-import { vi } from "vitest";
+import { afterAll, afterEach, beforeEach, vi } from "vitest";
+import type { openMemoryDbs } from "@/db";
+
+// Every throwaway database holds a few hundred MB until closed; without this one test file could reach 8 GB and
+// the CI runner was killed. A database opened during a test (or its beforeEach) is closed when the test ends; one
+// opened in beforeAll lives until the file ends.
+let openBefore: ReturnType<typeof openMemoryDbs> = new Set();
+beforeEach(async () => {
+  const { openMemoryDbs } = await import("@/db");
+  openBefore = openMemoryDbs();
+});
+afterEach(async () => {
+  const { closeMemoryDbs } = await import("@/db");
+  await closeMemoryDbs((c) => !openBefore.has(c));
+});
+afterAll(async () => {
+  const { closeMemoryDbs } = await import("@/db");
+  await closeMemoryDbs();
+});
 
 // connection() only works inside a Next.js request. Route handlers are called directly in tests.
 vi.mock("next/server", async (importOriginal) => ({

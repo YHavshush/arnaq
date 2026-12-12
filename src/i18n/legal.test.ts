@@ -17,10 +17,15 @@ describe("the privacy notice and the terms", () => {
     it(`${locale}: has no blanks or brackets left to fill in`, () => {
       expect(text).not.toMatch(/\[[^\]]*\]|TODO|\.\.\.|lorem/i);
     });
-    it(`${locale}: names who is responsible and how to reach them`, () => {
-      expect(text).toContain("Yonathan Havshush");
-      expect(text).toContain("Uilenstede 207");
-      expect(text).toContain("yonathanhav@gmail.com");
+    it(`${locale}: leaves who is responsible to the operator settings (src/lib/operator.test.ts)`, () => {
+      const slots = [privacy, terms].flatMap((d) =>
+        d.sections.flatMap((sec) => sec.paragraphs.filter((p) => typeof p !== "string")),
+      );
+      expect(slots).toEqual([
+        { operator: "controller" },
+        { operator: "rights" },
+        { operator: "contact" },
+      ]);
     });
     it(`${locale}: every table row has a cell for every column`, () => {
       for (const sec of privacy.sections)

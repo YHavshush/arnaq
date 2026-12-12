@@ -14,6 +14,9 @@ describe("devAuthEnabled", () => {
   const on = { KASBOEK_DEV_AUTH: "1", NODE_ENV: "development" } as NodeJS.ProcessEnv;
   it("only in development, on a local database, and only when asked", () => {
     expect(real.devAuthEnabled(on)).toBe(true);
+    expect(
+      real.devAuthEnabled({ ARNAQ_DEV_AUTH: "1", NODE_ENV: "development" } as NodeJS.ProcessEnv),
+    ).toBe(true);
     expect(real.devAuthEnabled({ ...on, DATABASE_URL: "./data/pglite" })).toBe(true);
     expect(real.devAuthEnabled({ ...on, KASBOEK_DEV_AUTH: "0" })).toBe(false);
     expect(real.devAuthEnabled({ ...on, NODE_ENV: "production" })).toBe(false);

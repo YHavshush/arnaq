@@ -113,6 +113,13 @@
       "when": 1795035027665,
       "tag": "0015_enable_banking",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795035028665,
+      "tag": "0016_rename_app_role",
+      "breakpoints": true
     }
   ]
 }

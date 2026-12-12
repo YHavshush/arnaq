@@ -19,7 +19,7 @@ import {
 // Conventions:
 // - Money is integer cents, never floats. Stored as bigint, read back as a JS number (safe: MAX_CENTS is far below 2^53).
 // - Every table has row level security enabled and a policy that only lets a user see and change their
-//   own rows (migration 0003). The app connects as `kasboek_app` (not the owner, no BYPASSRLS) and each
+//   own rows (migration 0003). The app connects as `arnaq_app` (not the owner, no BYPASSRLS; `kasboek_app` before migration 0016) and each
 //   request sets `app.user_id` for its transaction; `user_id` is filled by the column default and is
 //   never written by app code. Without a user the default raises, so a forgotten wrapper fails closed.
 // - Foreign keys are composite (user_id, x_id): a row can never point at another user's row.

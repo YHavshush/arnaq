@@ -45,7 +45,7 @@ describe("the database enforces who owns a row", () => {
       db,
       sql`select current_user as who, r.rolsuper, r.rolbypassrls from pg_roles r where r.rolname = current_user`,
     );
-    expect(role).toEqual({ who: "kasboek_app", rolsuper: false, rolbypassrls: false });
+    expect(role).toEqual({ who: "arnaq_app", rolsuper: false, rolbypassrls: false });
   });
 
   it("without a user every query fails closed (no tenant)", async () => {

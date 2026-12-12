@@ -1,6 +1,6 @@
 import { asc } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { schema, type Db } from "@/db";
+import { closeMemoryDbs, schema, type Db } from "@/db";
 import { setBudget } from "@/lib/budget/budgets";
 import { getMonthOverview } from "@/lib/budget/overview";
 import { addMonths, clampDay } from "@/lib/recurring/dates";
@@ -218,6 +218,7 @@ describe("getForecast invariants over random histories", () => {
         expect(await getForecast(w.db, opts), `seed ${seed}: deterministic`).toEqual(f);
         expect(f.months).toHaveLength(w.pastMonths + 1 + w.months);
         await checkInvariants(w.db, f);
+        await closeMemoryDbs(); // each world's database holds ~200 MB until closed
       }
     },
   );

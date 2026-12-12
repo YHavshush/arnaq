@@ -54,10 +54,12 @@ export interface CreateOptions {
    * ":memory:", none for a stored database (its requests use withUser).
    */
   user?: string | null;
+  /** The app's root handle, cached for the process: never closed by the test setup. */
+  shared?: boolean;
 }
 
 /** The role the app runs as: not the owner, no BYPASSRLS, so the row level policies apply to it. */
-const APP_ROLE = "kasboek_app";
+const APP_ROLE = "arnaq_app";
 
 /**
  * Open a database.
@@ -107,10 +109,32 @@ export async function createDb(location: string, opts: CreateOptions = {}): Prom
       });
   }
 
+  if (memory && !opts.shared) openMemoryClients.add(client);
   await client.exec(`SET ROLE ${APP_ROLE}`);
   const user = opts.user === undefined ? (memory ? TEST_USER_A : null) : opts.user;
   if (user) await client.query("select set_config('app.user_id', $1, false)", [user]);
   return drizzlePglite(client, { schema });
+}
+
+/**
+ * Throwaway (":memory:") databases still open. Each holds a few hundred MB of WebAssembly memory until it is closed,
+ * so the test setup closes the ones a test opened when that test ends (tests/setup.ts). A shared handle (the app's
+ * root database, cached for the whole process) is not listed.
+ */
+const openMemoryClients = new Set<PGlite>();
+
+/** The throwaway databases open right now. */
+export function openMemoryDbs(): ReadonlySet<PGlite> {
+  return new Set(openMemoryClients);
+}
+
+/** Close the open throwaway databases that `which` picks (all by default). */
+export async function closeMemoryDbs(
+  which: (client: PGlite) => boolean = () => true,
+): Promise<void> {
+  const picked = [...openMemoryClients].filter(which);
+  for (const c of picked) openMemoryClients.delete(c);
+  await Promise.all(picked.map(async (c) => await c.close().catch(() => undefined)));
 }
 
 let templateDump: Promise<Blob | File> | undefined;

@@ -56,7 +56,7 @@ describe("incomeParts", () => {
       parts: {
         income: [
           { name: "Featurn B.V.", amount: 96800, categoryId: null, settled: false },
-          { name: "Oren Havshush", amount: 50000, categoryId: null, settled: false },
+          { name: "Mila Jansen", amount: 50000, categoryId: null, settled: false },
         ],
         fixed: [],
       },
@@ -65,7 +65,7 @@ describe("incomeParts", () => {
     expect(parts.total).toBe(146800);
     expect(parts.lines.map((l) => [l.label, l.amount, l.tag])).toEqual([
       ["Featurn B.V.", 96800, "expected"],
-      ["Oren Havshush", 50000, "expected"],
+      ["Mila Jansen", 50000, "expected"],
     ]);
     expect(parts.lines[0].share).toBeCloseTo(0.66, 2);
     expect(sum(parts.lines)).toBe(m.income);
