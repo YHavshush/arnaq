@@ -98,6 +98,7 @@ const existing = (
     amount: number;
     balanceAfter: number | null;
     counterparty: string | null;
+    bankLink: boolean;
   }>,
 ) => ({
   date: "2026-10-01",
@@ -196,6 +197,31 @@ describe("the same payment read by a statement file and by the bank link", () =>
     expect(sameShop("Mol*abc", "Ccv*xyz")).toBe(false); // only codes on both sides: not the same unless equal
     expect(sameShop("Action 1373", "Action")).toBe(true);
     expect(sameShop("Action", "Kruidvat")).toBe(false);
+  });
+});
+
+describe("the loose match only crosses sources", () => {
+  const link = (over: Partial<ParsedRow> = {}) => row({ balanceAfter: null, ...over });
+  const stored = (bankLink: boolean) =>
+    existing({ balanceAfter: null, date: "2026-10-01", bankLink });
+  it("does not merge two purchases of the same size read by the bank link on neighbouring days", () => {
+    expect(
+      matchExisting([stored(true)], [link({ date: "2026-10-02", counterparty: "Shop" })], {
+        bankLink: true,
+      }).size,
+    ).toBe(0);
+  });
+  it("still recognises the bank link's copy of a payment a file already holds, and the other way round", () => {
+    expect(
+      matchExisting([stored(false)], [link({ date: "2026-10-02", counterparty: "Shop" })], {
+        bankLink: true,
+      }).size,
+    ).toBe(1);
+    expect(
+      matchExisting([stored(true)], [link({ date: "2026-10-02", counterparty: "Shop" })], {
+        bankLink: false,
+      }).size,
+    ).toBe(1);
   });
 });
 

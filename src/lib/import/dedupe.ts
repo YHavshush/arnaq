@@ -11,6 +11,8 @@ export interface ExistingRow {
   amount: number;
   balanceAfter: number | null;
   counterparty: string | null;
+  /** Fetched by the bank link (true) or read from a file (false); unknown when left out. */
+  bankLink?: boolean;
 }
 
 const nameOf = (s: string | null) => (s ?? "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -50,7 +52,11 @@ export function sameShop(a: string | null, b: string | null): boolean {
  * shop name are the same. Each stored row absorbs at most one incoming row, so two identical coffees stay two.
  * Returns the positions (in `incoming`) of the rows that are already there.
  */
-export function matchExisting(existing: ExistingRow[], incoming: ParsedRow[]): Set<number> {
+export function matchExisting(
+  existing: ExistingRow[],
+  incoming: ParsedRow[],
+  opts: { bankLink?: boolean } = {},
+): Set<number> {
   const byAmount = new Map<number, { row: ExistingRow; used: boolean }[]>();
   for (const row of existing) {
     const list = byAmount.get(row.amount) ?? [];
@@ -95,6 +101,9 @@ export function matchExisting(existing: ExistingRow[], incoming: ParsedRow[]): S
     let bestGap = Infinity;
     for (const c of candidates) {
       if (c.used) continue;
+      // The loose rule is for the same payment seen by two sources. Two purchases of the same size at the same shop
+      // within a day or two, read by the same source, are two purchases.
+      if (opts.bankLink !== undefined && c.row.bankLink === opts.bankLink) continue;
       if (
         c.row.balanceAfter != null &&
         r.balanceAfter != null &&
@@ -120,6 +129,7 @@ export async function findExistingDuplicates(
   db: Db,
   accountId: number,
   incoming: ParsedRow[],
+  opts: { bankLink?: boolean } = {},
 ): Promise<Set<number>> {
   if (incoming.length === 0) return new Set();
   const dates = incoming.map((r) => r.date).sort();
@@ -129,8 +139,10 @@ export async function findExistingDuplicates(
       amount: schema.transactions.amount,
       balanceAfter: schema.transactions.balanceAfter,
       counterparty: schema.transactions.counterparty,
+      filename: schema.imports.filename,
     })
     .from(schema.transactions)
+    .leftJoin(schema.imports, eq(schema.imports.id, schema.transactions.importId))
     .where(
       and(
         eq(schema.transactions.accountId, accountId),
@@ -138,5 +150,12 @@ export async function findExistingDuplicates(
         lte(schema.transactions.date, addDays(dates[dates.length - 1], DATE_SLACK_DAYS)),
       ),
     );
-  return matchExisting(stored, incoming);
+  return matchExisting(
+    stored.map(({ filename, ...row }) => ({
+      ...row,
+      bankLink: /Enable Banking/.test(filename ?? ""),
+    })),
+    incoming,
+    opts,
+  );
 }

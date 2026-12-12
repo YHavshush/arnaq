@@ -292,7 +292,9 @@ export async function importRows(db: Db, input: ImportRowsInput): Promise<Import
     };
     const hashes = buildImportHashes(accountId, parsed.rows);
     // Money the account already holds, even from a differently laid-out file, is not stored twice.
-    const alreadyThere = await findExistingDuplicates(tx, account.id, parsed.rows);
+    const alreadyThere = await findExistingDuplicates(tx, account.id, parsed.rows, {
+      bankLink: /Enable Banking/.test(input.filename),
+    });
     const fresh = parsed.rows
       .map((row, i) => ({ row, hash: hashes[i] }))
       .filter((_, i) => !alreadyThere.has(i));
