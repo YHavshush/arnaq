@@ -69,6 +69,19 @@ describe("teaching a shop", () => {
     expect((await get(other.id)).categoryId).toBeNull();
   });
 
+  it("never files money going out under an income category, whatever was taught for the shop", async () => {
+    const { db, cat, tx, get } = await setup();
+    const income = await cat("Overig inkomen");
+    // The landlord paid back 244.05: taught as income. The rent paid to the same landlord is not income.
+    const back = await tx("Stichting Verhuurder", { amount: 24405 });
+    await assignCategory(db, back.id, income, { learn: true });
+    const comingIn = await tx("Stichting Verhuurder", { amount: 25000, date: "2026-11-02" });
+    const rent = await tx("Stichting Verhuurder", { amount: -48145, date: "2026-12-01" });
+    expect(await applyLearned(db)).toBe(1);
+    expect(await get(comingIn.id)).toMatchObject({ categoryId: income, categorySource: "learned" });
+    expect((await get(rent.id)).categoryId).toBeNull();
+  });
+
   it("without learn nothing is remembered", async () => {
     const { db, cat, tx } = await setup();
     const t = await tx("Spar City");

@@ -104,6 +104,15 @@ async function setCategory(db: Db, ids: number[], categoryId: number, source: st
       .where(inArray(schema.transactions.id, ids.slice(i, i + BATCH)));
 }
 
+/** The ids of the income categories. */
+async function incomeCategoryIds(db: Db): Promise<Set<number>> {
+  const rows = await db
+    .select({ id: schema.categories.id })
+    .from(schema.categories)
+    .where(eq(schema.categories.type, "income"));
+  return new Set(rows.map((r) => r.id));
+}
+
 /**
  * Apply what the person has taught: uncategorised transactions of a remembered shop get that
  * shop's category (source `learned`). Never touches a transaction that has a category, an internal
@@ -126,6 +135,7 @@ export async function applyLearned(db: Db, opts: { importId?: number } = {}): Pr
     })
     .from(schema.transactions)
     .where(and(...where));
+  const incomeIds = await incomeCategoryIds(db);
   const byCategory = new Map<number, number[]>();
   for (const t of todo) {
     // A transfer the person taught for this direction wins over a plain label of the same shop.
@@ -134,6 +144,9 @@ export async function applyLearned(db: Db, opts: { importId?: number } = {}): Pr
       ? ((direction ? labels.get(transferKey(t.key, direction)) : undefined) ?? labels.get(t.key))
       : undefined;
     if (categoryId === undefined) continue;
+    // Money going out is never income: a shop taught from a payment that came in (a rent allowance from the landlord)
+    // does not file the rent paid to it under an income category. It stays open for the person to sort.
+    if (t.amount < 0 && incomeIds.has(categoryId)) continue;
     const ids = byCategory.get(categoryId);
     if (ids) ids.push(t.id);
     else byCategory.set(categoryId, [t.id]);
@@ -158,6 +171,8 @@ export async function propagateLabel(
   direction?: Direction,
 ): Promise<number> {
   if (!key) return 0;
+  // An income category only follows money coming in (see applyLearned).
+  const incomeOnly = (await incomeCategoryIds(db)).has(categoryId);
   const rows = await db
     .select({ id: schema.transactions.id })
     .from(schema.transactions)
@@ -174,6 +189,7 @@ export async function propagateLabel(
           : direction === "in"
             ? gt(schema.transactions.amount, 0)
             : lt(schema.transactions.amount, 0),
+        incomeOnly ? gt(schema.transactions.amount, 0) : undefined,
       ),
     );
   const ids = rows.map((r) => r.id).filter((id) => id !== exceptId);

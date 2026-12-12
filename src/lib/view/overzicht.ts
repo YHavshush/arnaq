@@ -341,9 +341,22 @@ export function buildOverzicht({
   const planned =
     expenseOcc.filter((o) => o.status === "expected").reduce((s, o) => s + o.expectedAmount, 0) +
     unsetBtw;
-  const paidFixed = expenseOcc
-    .filter((o) => o.status === "matched")
-    .reduce((s, o) => s + (o.actualAmount ?? 0), 0);
+  // What the fixed costs paid took out of the spending counted here. A payment counts only as far as its category holds
+  // it: a rent filed under an income category, or paid just before the month starts, is matched to its fixed item but
+  // is not in this month's spending, so it must not be taken off the everyday spending a second time.
+  const paidByCategory = new Map<number | null, number>();
+  for (const o of expenseOcc)
+    if (o.status === "matched")
+      paidByCategory.set(
+        o.categoryId,
+        (paidByCategory.get(o.categoryId) ?? 0) + (o.actualAmount ?? 0),
+      );
+  const paidFixed = [...paidByCategory].reduce((sum, [categoryId, paid]) => {
+    const line = overview.expenses.find((l) => l.categoryId === categoryId);
+    // With a typed total every line counts toward the spending; with a sum only the lines that have a budget do.
+    const counts = line && (totals.totalBudgetIsExplicit || line.budget !== null);
+    return sum + (line && counts ? Math.min(paid, Math.max(line.actual, 0)) : 0);
+  }, 0);
   const fixedTotal = expenseOcc
     .filter((o) => o.status !== "missed")
     .reduce((s, o) => s + o.amount, 0);

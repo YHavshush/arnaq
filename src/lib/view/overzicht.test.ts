@@ -493,6 +493,17 @@ describe("buildOverzicht: the parts the design adds", () => {
         "Of your €400 budget, €200 is spent and €77 still has to be paid: €63 of fixed costs and €14 to set aside for BTW and income tax. €21 came in.",
       );
     });
+    it("does not take a fixed payment off the everyday spending when its category does not hold it", () => {
+      // The rent was paid (matched to its item) but filed under an income category, so the Huur line holds nothing.
+      const rent = occ(1, "matched", 48145, { actualAmount: 48145, categoryId: 1 });
+      const rows = [line(1, "Huur", 0, 48145), line(2, "Boodschappen", 45035, 75000)];
+      const o = run(overview({ totalBudget: 123145, totalBudgetIsExplicit: false }, rows), {
+        occurrences: [rent],
+        today: "2026-10-12",
+      });
+      expect(o.pace?.spent).toBe(45035);
+      expect(o.pace?.fixed).toBe(0);
+    });
     it("is over budget only when the budgeted categories together are over the sum", () => {
       const o = run(sumOf([line(1, "Boodschappen", 45000, 40000), line(2, "Overig", 1000, null)]));
       expect(o.free).toBe(-5000);
