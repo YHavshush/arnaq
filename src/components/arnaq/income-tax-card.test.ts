@@ -33,17 +33,40 @@ const known: IncomeTaxYearSummary = {
   pocket: 23500,
   toSetAside: 0,
 };
-const html = (year: IncomeTaxYearSummary, locale: "en" | "nl" = "en", pot = 0) =>
-  renderToStaticMarkup(createElement(IncomeTaxCard, { year, pot, t: messages[locale], locale }));
+const html = (
+  year: IncomeTaxYearSummary,
+  locale: "en" | "nl" = "en",
+  pot = 0,
+  today = "2026-12-12",
+) =>
+  renderToStaticMarkup(
+    createElement(IncomeTaxCard, { year, pot, today, t: messages[locale], locale }),
+  );
 
 describe("IncomeTaxCard", () => {
-  it("estimate mode: set aside so far of what the year is expected to come to, the pocket and what is missing", () => {
+  it("estimate mode, year still running: worded like the BTW card, with until when more money still counts", () => {
     const out = html(estimate);
-    expect(out).toContain("Set aside so far €260 of €845 expected for 2027");
-    expect(out).toContain("Set aside €160 more to keep up.");
+    expect(out).toContain(
+      "Set aside €160 more for what has arrived so far. Money arriving until 31 Dec still counts.",
+    );
+    expect(out).toContain("€100 of €260 so far");
+    expect(out).toContain("Expected for 2027");
+    expect(out).toContain("€845");
     expect(out).toContain("6.5% of client income without BTW");
     expect(out).toContain("In the income tax pocket");
     expect(out).toContain("Still to set aside");
+  });
+
+  it("says nothing about an income tax pocket when there is none", () => {
+    expect(html({ ...estimate, pocket: 0, toSetAside: 26000 })).not.toContain(
+      "In the income tax pocket",
+    );
+  });
+
+  it("estimate mode, year over: the plain headline", () => {
+    const out = html(estimate, "en", 0, "2028-01-05");
+    expect(out).toContain("Set aside so far €260 of €845 expected for 2027");
+    expect(out).toContain("Set aside €160 more to keep up.");
   });
 
   it("known mode: the tax bill, what was paid and what is still to pay", () => {
@@ -58,14 +81,17 @@ describe("IncomeTaxCard", () => {
   it("counts the part of the savings that is the income tax pot as set aside", () => {
     const out = html(estimate, "en", 16000);
     expect(out).toContain("Of which in your savings");
-    expect(out).toContain("The pocket covers what is owed so far.");
+    expect(out).toContain(
+      "The pocket covers what has arrived so far. Money arriving until 31 Dec still counts.",
+    );
     // The pot never fills more than the gap.
     expect(html(estimate, "en", 99999)).toBe(out);
   });
 
   it("speaks Dutch with a comma in the rate", () => {
     const out = html(estimate, "nl");
-    expect(out).toContain("Tot nu toe opzij gezet");
+    expect(out).toContain("Geld dat tot en met 31 dec binnenkomt telt nog mee");
+    expect(out).toContain("Verwacht over 2027");
     expect(out).toContain("6,5%");
     expect(html(known, "nl")).toContain("Aanslag over 2026");
   });

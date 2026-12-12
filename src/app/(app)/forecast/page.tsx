@@ -223,22 +223,34 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
           </p>
         )}
       </Section>
-      {btw.hasData && (
-        <Section title={t.ui.btw.title(btw.quarter.label.replace("-", " "))} aside={t.ui.btw.aside}>
-          <BtwCard btw={btw} pot={worth.btwPot.pot} t={t} locale={locale} />
-        </Section>
-      )}
-      {/* One card per open tax year: last year's bill and this year's estimate can both be here. */}
-      {worth.incomeTaxYears.map((y) => (
-        <Section key={y.year} title={t.ui.incomeTax.title(y.year)} aside={t.ui.incomeTax.aside}>
-          <IncomeTaxCard year={y} pot={potByTaxYear.get(y.year) ?? 0} t={t} locale={locale}>
-            <IncomeTaxPayments
-              year={y.year}
-              payments={taxPayments.filter((pay) => pay.date >= `${y.year}-01-01`)}
-            />
-          </IncomeTaxCard>
-        </Section>
-      ))}
+      {/* The BTW and the income tax cards sit next to each other when there is room. */}
+      <div className="@min-[900px]/app:grid @min-[900px]/app:grid-cols-2 @min-[900px]/app:items-start @min-[900px]/app:gap-6">
+        {btw.hasData && (
+          <Section
+            title={t.ui.btw.title(btw.quarter.label.replace("-", " "))}
+            aside={t.ui.btw.aside}
+          >
+            <BtwCard btw={btw} pot={worth.btwPot.pot} t={t} locale={locale} />
+          </Section>
+        )}
+        {/* One card per open tax year: last year's bill and this year's estimate can both be here. */}
+        {worth.incomeTaxYears.map((y) => (
+          <Section key={y.year} title={t.ui.incomeTax.title(y.year)} aside={t.ui.incomeTax.aside}>
+            <IncomeTaxCard
+              year={y}
+              pot={potByTaxYear.get(y.year) ?? 0}
+              today={today}
+              t={t}
+              locale={locale}
+            >
+              <IncomeTaxPayments
+                year={y.year}
+                payments={taxPayments.filter((pay) => pay.date >= `${y.year}-01-01`)}
+              />
+            </IncomeTaxCard>
+          </Section>
+        ))}
+      </div>
       {!p.incomeMissing && (
         <Section title={t.ui.chart.allMonths}>
           <MonthList points={p.points} />

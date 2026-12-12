@@ -238,7 +238,7 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
               title={t.ui.overview.incomeTitle}
               aside={t.ui.overview.incomeAside(f.euro(o.incomeReceived))}
             >
-              <IncomeList rows={o.income} />
+              <IncomeList rows={o.income} month={month} />
             </Section>
           )}
           {o.upcoming.length > 0 && (
