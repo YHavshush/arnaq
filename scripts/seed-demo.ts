@@ -16,13 +16,16 @@ import { todayIso } from "../src/lib/api";
 
 async function main() {
   const url = process.env.DATABASE_URL?.trim();
-  let host = "";
-  try {
-    host = url ? new URL(url).hostname : "";
-  } catch {
-    /* not a URL: treated as non-local below */
+  // Local means: no URL at all, a folder path for the in-process database (no "://" in it), or a URL to this computer.
+  let local = !url || !url.includes("://");
+  if (url && !local) {
+    try {
+      local = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
+    } catch {
+      /* not a URL: treated as non-local */
+    }
   }
-  if (url && !["localhost", "127.0.0.1", "[::1]"].includes(host)) {
+  if (!local) {
     console.error("Refusing to seed demo data into a non-local DATABASE_URL.");
     process.exit(1);
   }
