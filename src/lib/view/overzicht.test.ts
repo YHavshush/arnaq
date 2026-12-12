@@ -446,17 +446,18 @@ describe("buildOverzicht: the parts the design adds", () => {
         ...extra,
       });
 
-    it("compares the sum with spending in the budgeted categories only, and says what is outside", () => {
+    it("compares the sum with everything spent, and says how much of it was outside the budgeted categories", () => {
       const o = run(
         sumOf([line(1, "Boodschappen", 20000, 40000), line(2, "Overig", 150000, null)], 65100),
       );
       expect(o.basis).toBe("budget");
       expect(o.budget).toBe(40000);
       expect(o.spent).toBe(170000);
-      expect(o.budgetSpent).toBe(20000);
-      expect(o.free).toBe(20000);
-      expect(o.used).toBeCloseTo(0.5);
-      expect(o.facts.join(" ")).toContain("€1,500 more went to categories without a budget");
+      // Spent, still to pay and free add up to the budget: 400.00 - 1,700.00 = -1,300.00.
+      expect(o.budgetSpent).toBe(170000);
+      expect(o.free).toBe(40000 - 170000);
+      expect(o.used).toBeCloseTo(4.25);
+      expect(o.facts.join(" ")).toContain("€1,500 of it went to categories without a budget");
       expect(o.detail).toBe("Spent €1,700.00. €651 came in.");
     });
     it("the header line does not repeat what is still to pay, and the facts do not either", () => {
@@ -497,9 +498,9 @@ describe("buildOverzicht: the parts the design adds", () => {
       expect(o.pace?.spent).toBe(45035);
       expect(o.pace?.fixed).toBe(0);
     });
-    it("is over budget only when the budgeted categories together are over the sum", () => {
+    it("is over budget when everything spent is over the sum, categories without a budget included", () => {
       const o = run(sumOf([line(1, "Boodschappen", 45000, 40000), line(2, "Overig", 1000, null)]));
-      expect(o.free).toBe(-5000);
+      expect(o.free).toBe(-6000);
       expect(o.tone).toBe("bad");
     });
   });

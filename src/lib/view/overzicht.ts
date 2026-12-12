@@ -109,7 +109,7 @@ export interface Overzicht {
   netWorth: { accounts: number; savings: number; total: number } | null;
   budget: number | null;
   spent: number;
-  /** What the budget is compared with: all spending for a typed total, the budgeted categories only for a sum. */
+  /** What the budget is compared with: all spending, so spent, still to pay and free add up to the budget. */
   budgetSpent: number;
   /** Fixed expenses still to come (expected, not yet matched). */
   planned: number;
@@ -322,12 +322,12 @@ export function buildOverzicht({
       ? totals.totalBudget
       : null;
   const budget = totals.totalBudgetIsExplicit ? totals.totalBudget : sumBudget;
-  // A sum covers only the categories that have a budget, so it is compared with their spending only; the rest is
-  // reported next to it, never called "over budget".
+  // The budget is compared with everything spent, so spent + still to pay + free always add up to the budget. A sum of
+  // category budgets covers only the categories that have one, so what went to the others is also named next to it.
   const budgetedSpent = overview.expenses
     .filter((l) => l.budget !== null)
     .reduce((s, l) => s + l.actual, 0);
-  const budgetSpent = sumBudget !== null ? budgetedSpent : spent;
+  const budgetSpent = spent;
   const unbudgeted = sumBudget !== null ? spent - budgetedSpent : 0;
   // The header with days to go and the facts: for a budget that is a sum, and when there is only income to go by.
   const compact = sumBudget !== null || (budget === null && totals.incomeActual > 0);
