@@ -272,7 +272,9 @@ export const ui = {
     subOf: (budget: string) => `of ${budget}`,
     subOver: (amount: string) => `${amount} over`,
     whereTitle: "Where it went",
-    whereTotal: (spent: string, budget: string) => `${spent} of ${budget}`,
+    /** `planned` is null when nothing is still to pay. */
+    whereTotal: (spent: string, planned: string | null, budget: string) =>
+      planned === null ? `${spent} of ${budget}` : `${spent} + ${planned} to pay of ${budget}`,
     tagFixed: "fixed",
     allCategories: (n: number) => `All ${n} categories`,
     savingsRow: {
