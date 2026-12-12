@@ -233,7 +233,8 @@ describe("buildOverzicht: the parts the design adds", () => {
 
   it("explains the sentence: percent used, days left, per day, what is over budget", () => {
     const o = base();
-    expect(o.detail).toMatch(/^\d+% van je budget is besteed of al gepland, met 9 dagen te gaan/);
+    expect(o.detail).toMatch(/^Uitgegeven /);
+    expect(o.detail).toMatch(/\d+% van je budget is besteed of al gepland, met 9 dagen te gaan/);
     expect(o.detail).toMatch(/Eten|Boodschappen|zit boven budget/);
     expect(base({ locale: "en" as const }).detail).toMatch(
       /of your budget is spent or already planned, with 9 days to go/,
@@ -456,31 +457,25 @@ describe("buildOverzicht: the parts the design adds", () => {
       expect(o.free).toBe(20000);
       expect(o.used).toBeCloseTo(0.5);
       expect(o.facts.join(" ")).toContain("€1,500 more went to categories without a budget");
-      expect(o.detail).toBe("Of your €400 budget, €200 is spent. €651 came in.");
+      expect(o.detail).toBe("Spent €1,700.00. €651 came in.");
     });
-    it("says what is still to pay once: in the header sentence, not again in the facts", () => {
+    it("the header line does not repeat what is still to pay, and the facts do not either", () => {
       const occurrences = [occ(1, "expected", 10000), occ(2, "expected", 5000)];
       for (const today of ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05"]) {
         const o = run(sumOf([line(1, "Boodschappen", 20000, 40000)], 2100), { occurrences, today });
-        expect(o.detail).toBe(
-          "Of your €400 budget, €200 is spent and €150 still has to be paid. €21 came in.",
-        );
+        expect(o.detail).toBe("Spent €200.00. €21 came in.");
         expect(o.facts.join(" ")).not.toMatch(/fixed costs? still to pay/);
       }
     });
-    it("says what the still-to-pay amount is made of when BTW and income tax are still to be set aside", () => {
+    it("what is still to be paid, tax set-aside included, comes off what is free", () => {
       const taxed = { ...line(1, "Boodschappen", 20000, 40000), btw: 15000, incomeTax: 5700 };
+      // 400.00 budget - 200.00 spent - (63.00 fixed still to pay + 207.00 tax to set aside).
       const withFixed = run(sumOf([taxed], 2100), {
         occurrences: [occ(1, "expected", 6300)],
         today: "2026-10-05",
       });
-      expect(withFixed.detail).toBe(
-        "Of your €400 budget, €200 is spent and €270 still has to be paid: €63 of fixed costs and €207 to set aside for BTW and income tax. €21 came in.",
-      );
-      const onlyTax = run(sumOf([taxed], 2100), { today: "2026-10-05" });
-      expect(onlyTax.detail).toBe(
-        "Of your €400 budget, €200 is spent and €207 still has to be paid: BTW and income tax to set aside. €21 came in.",
-      );
+      expect(withFixed.free).toBe(40000 - 20000 - 6300 - 20700);
+      expect(run(sumOf([taxed], 2100), { today: "2026-10-05" }).free).toBe(40000 - 20000 - 20700);
     });
     it("counts the tax still to be put aside from the tax cards when the pot sits in the savings, not the budget share", () => {
       const taxed = { ...line(1, "Boodschappen", 20000, 40000), btw: 15000, incomeTax: 5700 };
@@ -489,9 +484,7 @@ describe("buildOverzicht: the parts the design adds", () => {
         today: "2026-10-05",
         taxLeft: { btw: 0, incomeTax: 1400 },
       });
-      expect(o.detail).toBe(
-        "Of your €400 budget, €200 is spent and €77 still has to be paid: €63 of fixed costs and €14 to set aside for BTW and income tax. €21 came in.",
-      );
+      expect(o.free).toBe(40000 - 20000 - 6300 - 1400);
     });
     it("does not take a fixed payment off the everyday spending when its category does not hold it", () => {
       // The rent was paid (matched to its item) but filed under an income category, so the Huur line holds nothing.
@@ -664,7 +657,7 @@ describe("buildOverzicht: the parts the design adds", () => {
       expect(seen.size).toBeGreaterThan(1);
     });
     it("the line under it gives the totals", () => {
-      expect(header("2026-10-19").detail).toBe("You spent €580; €1,851 came in.");
+      expect(header("2026-10-19").detail).toBe("Spent €580.00. €1,851 came in.");
     });
     it("offers at most two facts, from over budget, under budget, income to come and fixed costs to pay", () => {
       const facts = header("2026-10-19").facts;

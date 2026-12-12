@@ -40,8 +40,11 @@ export const view: typeof en = {
     headerNotStarted: [plain("Deze maand is nog niet begonnen")] as Sentence,
     headerTotals: (spent: string, income: string) =>
       `Je gaf ${spent} uit; er kwam ${income} binnen.`,
-    headerSpentSplit: (spent: string, fixed: string, everyday: string, income: string) =>
-      `Uitgegeven ${spent}: ${fixed} vast en ${everyday} dagelijks. Er kwam ${income} binnen.`,
+    /** `fixed` is null when er geen vaste last is betaald: dan valt er niets te splitsen. */
+    headerSpentSplit: (spent: string, fixed: string | null, everyday: string, income: string) =>
+      fixed === null
+        ? `Uitgegeven ${spent}. Er kwam ${income} binnen.`
+        : `Uitgegeven ${spent}: ${fixed} vast en ${everyday} dagelijks. Er kwam ${income} binnen.`,
     facts: {
       over: (name: string, amount: string) => `Over budget bij ${name} (+${amount}).`,
       under: (name: string, amount: string) => `Onder budget bij ${name}, nog ${amount} over.`,

@@ -654,7 +654,7 @@ export function buildOverzicht({
         ? [
             messages[locale].view.overzicht.headerSpentSplit(
               euroExact(spent),
-              euroExact(Math.min(paidFixed, spent)),
+              paidFixed > 0 ? euroExact(Math.min(paidFixed, spent)) : null,
               euroExact(Math.max(spent - paidFixed, 0)),
               euro(totals.incomeActual),
             ),
@@ -662,7 +662,9 @@ export function buildOverzicht({
           ]
             .filter(Boolean)
             .join(" ")
-        : messages[locale].view.overzicht.headerTotals(euro(spent), euro(totals.incomeActual)),
+        : compact
+          ? messages[locale].view.overzicht.headerTotals(euro(spent), euro(totals.incomeActual))
+          : detail,
     attention,
     tiles,
     pace,
