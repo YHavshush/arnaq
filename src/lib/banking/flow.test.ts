@@ -528,6 +528,96 @@ describe("sync", () => {
     const [row] = await asA((db) => db.select().from(schema.transactions));
     expect(row.balanceAfter).toBe(98765);
   });
+
+  /** The booked balance as Rabobank and Revolut send it: no transaction named. */
+  const booked = (amount: string, referenceDate?: string) => ({
+    body: {
+      balances: [
+        {
+          name: "Booked",
+          balance_type: "CLBD",
+          balance_amount: { currency: "EUR", amount },
+          ...(referenceDate ? { reference_date: referenceDate } : {}),
+        },
+      ],
+    },
+  });
+
+  it("a balance on a refresh that brings nothing new goes on the newest stored transaction", async () => {
+    let balance: ReturnType<typeof booked> = { body: { balances: [] } };
+    let txs = page([t("r1", "-12.50", "2026-11-02"), t("r2", "-3.00", "2026-11-04")]);
+    const calls = baseRoutes([
+      [/transactions$/, () => txs],
+      [/balances$/, () => balance],
+    ]);
+    await linkRabobank(calls);
+    const sync = (today: string, now: number) =>
+      syncBankLinks(config(), asA, { presence: BG, environment: "PRODUCTION", today, now });
+    await sync(TODAY, NOW);
+    // The bank sends the same two rows again (both duplicates) and now a balance.
+    balance = booked("640.00");
+    const second = await sync("2026-11-20", NOW + 2 * 86_400_000);
+    expect(second[0]).toMatchObject({ status: "ok", imported: 0, duplicate: 2 });
+    const rows = await asA((db) =>
+      db.select().from(schema.transactions).orderBy(schema.transactions.date),
+    );
+    expect(rows.map((r) => r.balanceAfter)).toEqual([null, 64000]);
+    // The bank sends nothing at all: a stated balance is never overwritten.
+    txs = page([]);
+    balance = booked("1.00");
+    await sync("2026-11-21", NOW + 3 * 86_400_000);
+    const after = await asA((db) =>
+      db.select().from(schema.transactions).orderBy(schema.transactions.date),
+    );
+    expect(after.map((r) => r.balanceAfter)).toEqual([null, 64000]);
+  });
+
+  it("a balance with nothing new and no stated balance yet fills the newest row; one older than it does not", async () => {
+    let balance: ReturnType<typeof booked> = { body: { balances: [] } };
+    let txs = page([t("r1", "-12.50", "2026-11-02")]);
+    const calls = baseRoutes([
+      [/transactions$/, () => txs],
+      [/balances$/, () => balance],
+    ]);
+    await linkRabobank(calls);
+    const sync = (today: string, now: number) =>
+      syncBankLinks(config(), asA, { presence: BG, environment: "PRODUCTION", today, now });
+    await sync(TODAY, NOW);
+    txs = page([]);
+    balance = booked("640.00", "2026-11-01"); // older than the newest row: it says nothing about it
+    await sync("2026-11-20", NOW + 2 * 86_400_000);
+    expect((await asA((db) => db.select().from(schema.transactions)))[0].balanceAfter).toBeNull();
+    balance = booked("640.00", "2026-11-20");
+    await sync("2026-11-21", NOW + 3 * 86_400_000);
+    expect((await asA((db) => db.select().from(schema.transactions)))[0].balanceAfter).toBe(64000);
+  });
+
+  it("logs per bank whether a balance came, never an amount or an account", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    let balance: ReturnType<typeof booked> = booked("640.00");
+    const calls = baseRoutes([
+      [/transactions$/, page([t("r1", "-12.50", "2026-11-02")])],
+      [/balances$/, () => balance],
+    ]);
+    await linkRabobank(calls);
+    const sync = (today: string, now: number) =>
+      syncBankLinks(config(), asA, { presence: BG, environment: "PRODUCTION", today, now });
+    await sync(TODAY, NOW);
+    expect(info.mock.calls.map((c) => c.join(" "))).toEqual([
+      "Rabobank: the bank reported a balance.",
+    ]);
+    balance = { body: { balances: [] } };
+    await sync("2026-11-20", NOW + 2 * 86_400_000);
+    expect(warn.mock.calls.map((c) => c.join(" "))).toEqual([
+      "Rabobank: the bank reported no balances for an account.",
+    ]);
+    for (const line of [...info.mock.calls, ...warn.mock.calls].flat().map(String)) {
+      expect(line).not.toMatch(/640|acc-1|NL\d\d/);
+    }
+    info.mockRestore();
+    warn.mockRestore();
+  });
 });
 
 describe("disconnect", () => {

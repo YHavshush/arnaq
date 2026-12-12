@@ -177,3 +177,22 @@ export function applyReportedBalance(rows: ParsedRow[], balances: Balance[]): vo
     return;
   }
 }
+
+/**
+ * The booked balance to keep when the bank names no transaction for it (Rabobank and Revolut): it is the balance now,
+ * so after an import it belongs on the newest stored transaction of the account, also when this refresh brought nothing
+ * new. Null when the bank sent none, or names the transaction (applyReportedBalance places that one exactly).
+ */
+export function unnamedBookedBalance(
+  balances: Balance[],
+): { cents: number; currency: string; referenceDate: string | null } | null {
+  for (const type of BOOKED)
+    if (balances.some((x) => x.type === type && x.lastCommittedTransaction)) return null;
+  for (const type of BOOKED) {
+    const b = balances.find((x) => x.type === type);
+    const cents = b ? decimalToCents(b.amount) : null;
+    if (!b || cents === null) continue;
+    return { cents, currency: b.currency, referenceDate: b.referenceDate?.slice(0, 10) ?? null };
+  }
+  return null;
+}
