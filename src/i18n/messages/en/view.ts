@@ -39,21 +39,11 @@ export const view = {
     headerDone: (month: string): Sentence => [em(cap(month)), plain(" is done")],
     headerNotStarted: [plain("This month hasn't started yet")] as Sentence,
     headerTotals: (spent: string, income: string) => `You spent ${spent}; ${income} came in.`,
-    headerTotalsPlanned: (spent: string, planned: string, budget: string, income: string) =>
-      `Of your ${budget} budget, ${spent} is spent and ${planned} still has to be paid. ${income} came in.`,
-    headerTotalsPlannedTax: (
-      spent: string,
-      planned: string,
-      budget: string,
-      income: string,
-      fixed: string | null,
-      tax: string,
-    ) =>
+    /** `fixed` is null when no fixed cost was paid: then there is nothing to split. */
+    headerSpentSplit: (spent: string, fixed: string | null, everyday: string, income: string) =>
       fixed === null
-        ? `Of your ${budget} budget, ${spent} is spent and ${planned} still has to be paid: BTW and income tax to set aside. ${income} came in.`
-        : `Of your ${budget} budget, ${spent} is spent and ${planned} still has to be paid: ${fixed} of fixed costs and ${tax} to set aside for BTW and income tax. ${income} came in.`,
-    headerTotalsBudget: (spent: string, budget: string, income: string) =>
-      `Of your ${budget} budget, ${spent} is spent. ${income} came in.`,
+        ? `Spent ${spent}. ${income} came in.`
+        : `Spent ${spent}: ${fixed} fixed and ${everyday} everyday. ${income} came in.`,
     facts: {
       over: (name: string, amount: string) => `Over budget on ${name} (+${amount}).`,
       under: (name: string, amount: string) => `Under budget on ${name}, ${amount} left.`,

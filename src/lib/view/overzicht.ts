@@ -67,6 +67,8 @@ export interface IncomeRow {
   name: string;
   /** Stored category name for the icon; null for none. */
   category: string | null;
+  /** The category to open when the row is tapped (its transactions); null when there is none. */
+  categoryId: number | null;
   status: "received" | "expected" | "missing";
   date: string | null;
   amount: number;
@@ -311,7 +313,7 @@ export function buildOverzicht({
   taxLeft,
 }: Input): Overzicht {
   const t = messages[locale].view.overzicht;
-  const { euro, dayLabel } = formatter(locale);
+  const { euro, euroExact, dayLabel } = formatter(locale);
   const { month, totals } = overview;
   const spent = totals.expenseActual;
   // The total budget is the one typed, else the sum of the category budgets (fixed costs included).
@@ -463,7 +465,8 @@ export function buildOverzicht({
 
   const progress = monthProgress(month, today);
   const variableBudget = budget === null ? null : budget - fixedTotal;
-  const variableSpent = Math.max(budgetSpent - paidFixed, 0);
+  // Everyday spending: everything spent (categories without a budget too) except the fixed costs paid.
+  const variableSpent = Math.max(spent - paidFixed, 0);
   const attention = buildAttention({ overview, occurrences, today, locale });
 
   // A line or two under the sentence: how much of the budget is gone and what is over.
@@ -506,8 +509,8 @@ export function buildOverzicht({
       hasVariableBudget && progress > 0 ? variableSpent / variableBudget / progress : null;
     pace = {
       spent: variableSpent,
-      total: budgetSpent,
-      fixed: Math.min(paidFixed, budgetSpent),
+      total: spent,
+      fixed: Math.min(paidFixed, spent),
       budget: hasVariableBudget ? variableBudget : null,
       schedule,
       ahead: schedule === null ? null : schedule - variableSpent,
@@ -532,6 +535,7 @@ export function buildOverzicht({
       key: `occ${o.id}`,
       name: o.itemName,
       category: nameById.get(o.categoryId) ?? null,
+      categoryId: o.categoryId,
       status: o.status === "matched" ? "received" : overdue ? "missing" : "expected",
       date: o.status === "matched" ? (o.actualDate ?? o.expectedDate) : o.expectedDate,
       amount: o.status === "matched" ? (o.actualAmount ?? o.amount) : o.expectedAmount,
@@ -542,6 +546,7 @@ export function buildOverzicht({
       key: `cat${l.categoryId ?? "none"}`,
       name: l.name === null ? t.uncategorised : categoryLabel(l.name, locale),
       category: l.name,
+      categoryId: l.categoryId,
       status: "received",
       date: l.lastDate,
       amount: l.amount,
@@ -642,32 +647,24 @@ export function buildOverzicht({
     free,
     sentence: compact
       ? daysToGo(month, today, locale, used)
-      : sentenceFor({ month, today, budget, spent: budgetSpent, fixedTotal, paidFixed, locale }),
-    detail: compact
-      ? budget !== null
-        ? planned > 0 && unsetBtw > 0
-          ? messages[locale].view.overzicht.headerTotalsPlannedTax(
-              euro(budgetSpent),
-              euro(planned),
-              euro(budget),
+      : sentenceFor({ month, today, budget, spent, fixedTotal, paidFixed, locale }),
+    // One line under the ring: what was spent, how much of it is fixed and how much everyday, and what came in.
+    detail:
+      spent > 0
+        ? [
+            messages[locale].view.overzicht.headerSpentSplit(
+              euroExact(spent),
+              paidFixed > 0 ? euroExact(Math.min(paidFixed, spent)) : null,
+              euroExact(Math.max(spent - paidFixed, 0)),
               euro(totals.incomeActual),
-              planned - unsetBtw > 0 ? euro(planned - unsetBtw) : null,
-              euro(unsetBtw),
-            )
-          : planned > 0
-            ? messages[locale].view.overzicht.headerTotalsPlanned(
-                euro(budgetSpent),
-                euro(planned),
-                euro(budget),
-                euro(totals.incomeActual),
-              )
-            : messages[locale].view.overzicht.headerTotalsBudget(
-                euro(budgetSpent),
-                euro(budget),
-                euro(totals.incomeActual),
-              )
-        : messages[locale].view.overzicht.headerTotals(euro(spent), euro(totals.incomeActual))
-      : detail,
+            ),
+            compact ? null : detail,
+          ]
+            .filter(Boolean)
+            .join(" ")
+        : compact
+          ? messages[locale].view.overzicht.headerTotals(euro(spent), euro(totals.incomeActual))
+          : detail,
     attention,
     tiles,
     pace,

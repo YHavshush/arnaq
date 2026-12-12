@@ -181,6 +181,13 @@ export const ui = {
     bill: (amount: string, year: number) => `Tax bill for ${year}: ${amount}`,
     sentenceMissing: (amount: string) => `Set aside ${amount} more to keep up.`,
     sentenceCovered: "The pocket covers what is owed so far.",
+    /** Estimate mode while the tax year is still running, worded like the BTW card. */
+    sentenceMissingSoFar: (amount: string, until: string) =>
+      `Set aside ${amount} more for what has arrived so far. Money arriving until ${until} still counts.`,
+    sentenceCoveredSoFar: (until: string) =>
+      `The pocket covers what has arrived so far. Money arriving until ${until} still counts.`,
+    coveredOfSoFar: (covered: string, owed: string) => `${covered} of ${owed} so far`,
+    expected: (year: number) => `Expected for ${year}`,
     sentenceBillMissing: (amount: string) => `Set aside ${amount} more for the tax bill.`,
     sentenceBillCovered: "The pocket covers the rest of the tax bill.",
     rate: (rate: string) => `${rate}% of client income without BTW`,

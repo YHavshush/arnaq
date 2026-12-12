@@ -48,7 +48,19 @@ export const CATEGORY_SOURCES = [
   "confirmed",
   "undone",
 ] as const;
-export const AUTOMATIC_SOURCES = ["catalog", "history", "model"] as const;
+/**
+ * What a machine decided, for the person to look over on the Add screen: the catalog, the history of the shop, the model,
+ * a shop the person taught once ("learned"), a rule, and a fixed item that sorted its payment. A person's own choice
+ * and an approved one are never in it.
+ */
+export const AUTOMATIC_SOURCES = [
+  "catalog",
+  "history",
+  "model",
+  "learned",
+  "rule",
+  "recurring",
+] as const;
 export const LABEL_SOURCES = ["user", "model"] as const;
 export const SMART_PROVIDERS = ["off", "claude", "chatgpt"] as const;
 
