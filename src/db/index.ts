@@ -59,7 +59,7 @@ export interface CreateOptions {
 }
 
 /** The role the app runs as: not the owner, no BYPASSRLS, so the row level policies apply to it. */
-const APP_ROLE = "kasboek_app";
+const APP_ROLE = "arnaq_app";
 
 /**
  * Open a database.
@@ -129,7 +129,9 @@ export function openMemoryDbs(): ReadonlySet<PGlite> {
 }
 
 /** Close the open throwaway databases that `which` picks (all by default). */
-export async function closeMemoryDbs(which: (client: PGlite) => boolean = () => true): Promise<void> {
+export async function closeMemoryDbs(
+  which: (client: PGlite) => boolean = () => true,
+): Promise<void> {
   const picked = [...openMemoryClients].filter(which);
   for (const c of picked) openMemoryClients.delete(c);
   await Promise.all(picked.map(async (c) => await c.close().catch(() => undefined)));

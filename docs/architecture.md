@@ -27,5 +27,5 @@ GITHUB (public: YHavshush/arnaq) ---(auto deploy)--> VERCEL (hosts the Next.js a
   Supabase MCP), not through the Supabase CLI. Automatic migrations on deploy would put the database owner role in
   GitHub as a secret; keep them manual until that is worth it.
 - **No Edge Functions:** the server side lives in Next.js on Vercel.
-- **No Realtime or REST:** the app talks SQL to the database through the pooler as the restricted role `kasboek_app`
+- **No Realtime or REST:** the app talks SQL to the database through the pooler as the restricted role `arnaq_app`
   (row level security decides who sees what). The Data API stays switched off.

@@ -40,7 +40,7 @@ Fork the repository on GitHub (or clone it and push it to your own repository). 
    npm ci
    # Creates the tables, row level security and the restricted role the app uses.
    DATABASE_URL='<owner connection>?sslmode=require' npm run db:migrate
-   # Gives that role (kasboek_app) a random password and writes the app's connection string to .env.hosted.
+   # Gives that role (arnaq_app) a random password and writes the app's connection string to .env.hosted.
    OWNER_URL='<owner connection>' npm run db:app-role
    ```
 
@@ -48,7 +48,7 @@ Fork the repository on GitHub (or clone it and push it to your own repository). 
    in it. Or run `scripts/db-migrate-hosted.sh` and `scripts/db-app-role.sh` (bash), which do the same and ask
    for the string without showing it.
 
-4. `.env.hosted` now holds `DATABASE_URL` for the app. It connects as `kasboek_app`, which cannot bypass row
+4. `.env.hosted` now holds `DATABASE_URL` for the app. It connects as `arnaq_app`, which cannot bypass row
    level security, so every person only ever sees their own rows. The app refuses to run as a role that could.
 
 ## 3. Set up sign-in (Supabase Auth)
@@ -73,22 +73,22 @@ When everyone you want has registered, turn off "Allow new users to sign up".
 On Vercel: **Add New > Project**, import your repository (Next.js is detected), add the variables below under
 **Settings > Environment Variables** for Production, and deploy.
 
-| Variable                   | Value                                                                 |
-| -------------------------- | --------------------------------------------------------------------- |
-| `SUPABASE_URL`             | `https://<project-ref>.supabase.co`                                   |
-| `SUPABASE_PUBLISHABLE_KEY` | the `sb_publishable_...` key                                          |
-| `DATABASE_URL`             | the line from `.env.hosted` (the `kasboek_app` connection). A secret. |
-| `APP_URL`                  | the address the app is served from, `https://...`, no trailing slash  |
-| `ARNAQ_OPERATOR_NAME`      | your name (or your company's), shown on the privacy and terms pages   |
-| `ARNAQ_OPERATOR_ADDRESS`   | your postal address, for the same pages                               |
-| `ARNAQ_OPERATOR_EMAIL`     | the email address people can write to about their data                |
-| `ARNAQ_SOURCE_URL`         | optional: your fork's address, if you changed the code (see Licence)  |
+| Variable                   | Value                                                                |
+| -------------------------- | -------------------------------------------------------------------- |
+| `SUPABASE_URL`             | `https://<project-ref>.supabase.co`                                  |
+| `SUPABASE_PUBLISHABLE_KEY` | the `sb_publishable_...` key                                         |
+| `DATABASE_URL`             | the line from `.env.hosted` (the `arnaq_app` connection). A secret.  |
+| `APP_URL`                  | the address the app is served from, `https://...`, no trailing slash |
+| `ARNAQ_OPERATOR_NAME`      | your name (or your company's), shown on the privacy and terms pages  |
+| `ARNAQ_OPERATOR_ADDRESS`   | your postal address, for the same pages                              |
+| `ARNAQ_OPERATOR_EMAIL`     | the email address people can write to about their data               |
+| `ARNAQ_SOURCE_URL`         | optional: your fork's address, if you changed the code (see Licence) |
 
 Until all three `ARNAQ_OPERATOR_*` variables are set, the privacy and terms pages say that the contact details
 have not been filled in.
 
 `vercel.json` pins the functions to Frankfurt (`fra1`). Change `regions` if your database is elsewhere.
-Never set `KASBOEK_DEV_AUTH` on a server.
+Never set `ARNAQ_DEV_AUTH` on a server.
 
 Check it: open the address, register, confirm the email, upload a bank file. Then register a second account and
 check it sees none of the first account's data.
@@ -173,5 +173,5 @@ and set `ARNAQ_SOURCE_URL` to its address, so the "Source code" links (sign-in p
 | The bank says the redirect URL is wrong           | the redirect URL in the control panel is exactly `APP_URL/api/banking/callback`            |
 | "No accounts are linked" after agreeing           | link the account in the Enable Banking control panel first (5b)                            |
 | Invalid key or credentials                        | the whole PEM including `-----BEGIN` and `-----END` lines, `\n` for line breaks, no spaces |
-| The app serves nothing and says the role is wrong | `DATABASE_URL` must be the `kasboek_app` connection from `.env.hosted`, not `postgres`     |
+| The app serves nothing and says the role is wrong | `DATABASE_URL` must be the `arnaq_app` connection from `.env.hosted`, not `postgres`       |
 | Confirmation emails do not arrive                 | Supabase's built-in sender only mails your team; set up SMTP (step 3)                      |

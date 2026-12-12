@@ -9,15 +9,15 @@ settings, the app's database role, the migration). Nothing here contains a secre
 | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | `SUPABASE_URL`                                                          | the project URL                                                                                                                          | Supabase > Project Settings > API                   |
 | `SUPABASE_PUBLISHABLE_KEY`                                              | the publishable key (`sb_publishable_...`), never a secret or service_role key                                                           | same page                                           |
-| `DATABASE_URL`                                                          | the pooler string for the restricted role `kasboek_app`                                                                                  | `scripts/db-app-role.sh` writes it to `.env.hosted` |
+| `DATABASE_URL`                                                          | the pooler string for the restricted role `arnaq_app`                                                                                    | `scripts/db-app-role.sh` writes it to `.env.hosted` |
 | `APP_URL`                                                               | the address the app is served from, e.g. `https://kasboek.example`; redirects and the cross-site check use it instead of the Host header | your own address; leave unset on a local machine    |
 | `ARNAQ_OPERATOR_NAME`, `ARNAQ_OPERATOR_ADDRESS`, `ARNAQ_OPERATOR_EMAIL` | who runs this copy, shown on the privacy and terms pages; until all three are set they say the details are missing                       | your own details                                    |
 | `ARNAQ_SOURCE_URL`                                                      | optional: where the "Source code" links point; default the public repository. Set it to your fork if you run changed code (AGPL)         | your fork                                           |
-| `KASBOEK_AI_USERS`                                                      | optional: user ids that may use arnaq AI                                                                                                 | Supabase > Authentication > Users                   |
+| `ARNAQ_AI_USERS`                                                        | optional: user ids that may use arnaq AI                                                                                                 | Supabase > Authentication > Users                   |
 | `ANTHROPIC_API_KEY`                                                     | only when the Claude provider exists; server side only                                                                                   | console.anthropic.com, with a spend limit           |
 
 The app refuses to run over a database role that bypasses row level security (it says so and serves
-nothing), and refuses to start in production without `DATABASE_URL`. Never set `KASBOEK_DEV_AUTH` anywhere
+nothing), and refuses to start in production without `DATABASE_URL`. Never set `ARNAQ_DEV_AUTH` anywhere
 but a local development machine.
 
 ## Vercel (the least work)
