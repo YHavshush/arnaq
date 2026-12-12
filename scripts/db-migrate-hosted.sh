@@ -1,11 +1,12 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Migrates (and seeds) the hosted Postgres. Asks for the connection string without showing it, so it
 # never ends up in the shell history, the terminal scrollback or a chat.
 # Use the Supabase "Session pooler" string (port 5432) if your network has no IPv6.
-export PATH="$HOME/.nvm/versions/node/v22.22.3/bin:$PATH"
+# Node from nvm when it is not on the PATH already (nvm only loads in interactive shells).
+command -v node >/dev/null 2>&1 || { [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"; }
 cd "$(dirname "$0")/.." || exit 1
 
-read -s "URL?Plak je Supabase-string (je ziet niets verschijnen) en druk Enter: "
+read -rsp "Paste your Supabase connection string (nothing will appear) and press Enter: " URL
 echo
 
 # Forgive a pasted "DATABASE_URL=", surrounding quotes and stray whitespace or newlines.
@@ -18,10 +19,10 @@ case "$URL" in
   postgres://*|postgresql://*) ;;
   *)
     case "$URL" in
-      *://*) echo "Dat is een URL, maar niet postgresql:// (het is een ander soort adres)." ;;
-      *) echo "Er staat geen '://' in wat je plakte: dat lijkt geen verbindingsadres (alleen een wachtwoord?)." ;;
+      *://*) echo "That is a URL, but not a postgresql:// one." ;;
+      *) echo "There is no '://' in what you pasted: it does not look like a connection string (only a password?)." ;;
     esac
-    echo "Neem in Supabase bij Connect het tabblad URI, niet 'psql' of 'Key-value'. Er is niets gedaan."
+    echo "In Supabase, use Connect > the URI tab, not 'psql' or 'Key-value'. Nothing was changed."
     exit 1
     ;;
 esac

@@ -1,10 +1,10 @@
-import type { LegalSection } from "../en/legal";
+import type { LegalSection, OperatorSlot } from "../en/legal";
 import type { legal as legalEn } from "../en/legal";
 
 /** De privacyverklaring en de gebruiksvoorwaarden, in dezelfde opbouw als de Engelse tekst. */
 const s = (
   heading: string,
-  paragraphs: string[] = [],
+  paragraphs: (string | OperatorSlot)[] = [],
   bullets: string[] = [],
   table: LegalSection["table"] = null,
 ): LegalSection => ({ heading, paragraphs, bullets, table });
@@ -14,14 +14,27 @@ export const legal: typeof legalEn = {
   back: "Terug naar arnaq",
   privacyLink: "Privacy",
   termsLink: "Voorwaarden",
+  sourceLink: "Broncode",
+  operator: {
+    controller: (name, address, email) =>
+      `${name}, ${address}. E-mail: ${email}. Deze persoon is de verwerkingsverantwoordelijke voor de persoonsgegevens die hier staan.`,
+    controllerUnset:
+      "Wie dit exemplaar van arnaq draait, is de verwerkingsverantwoordelijke voor de persoonsgegevens die hier staan. De contactgegevens zijn nog niet ingevuld.",
+    rights: (email) =>
+      `Je kunt je gegevens inzien en downloaden (Instellingen, back-up en CSV), verbeteren en verwijderen. Je kunt vragen om je account te verwijderen, bezwaar maken tegen of beperking vragen van de verwerking, en een klacht indienen bij de Autoriteit Persoonsgegevens. Mail naar ${email} voor al dit soort verzoeken.`,
+    rightsUnset:
+      "Je kunt je gegevens inzien en downloaden (Instellingen, back-up en CSV), verbeteren en verwijderen. Je kunt vragen om je account te verwijderen, bezwaar maken tegen of beperking vragen van de verwerking, en een klacht indienen bij de Autoriteit Persoonsgegevens. Voor al dit soort verzoeken kun je terecht bij wie dit exemplaar van arnaq draait.",
+    contact: (name, address, email) =>
+      `Nederlands recht is van toepassing. Contact: ${name}, ${address}, ${email}.`,
+    contactUnset:
+      "Nederlands recht is van toepassing. Contact: wie dit exemplaar van arnaq draait.",
+  },
   privacy: {
     title: "Privacyverklaring",
     intro:
       "arnaq is een persoonlijke budgetapp. Deze verklaring zegt wat arnaq over je bewaart, waarom, wie het verder ontvangt en wat je ermee kunt doen.",
     sections: [
-      s("Wie verantwoordelijk is", [
-        "Yonathan Havshush, Uilenstede 207, Amstelveen, Nederland (het adres dat bij de Kamer van Koophandel, KvK, staat ingeschreven). E-mail: yonathanhav@gmail.com. Deze persoon is de verwerkingsverantwoordelijke voor de persoonsgegevens die hier staan.",
-      ]),
+      s("Wie verantwoordelijk is", [{ operator: "controller" }]),
       s("Wat arnaq is", [
         "Je maakt een account, voegt je eigen bankgegevens toe (door afschriften te uploaden of je bank te koppelen) en arnaq laat zien waar je geld naartoe gaat en hoe de komende maanden eruitzien.",
       ]),
@@ -90,9 +103,7 @@ export const legal: typeof legalEn = {
       s("Hoe lang we het bewaren", [
         'Zolang je een account hebt. "Mijn gegevens verwijderen" bij Instellingen haalt alles weg wat je hebt opgeslagen, inclusief je bankkoppelingen, en beëindigt je banktoestemmingen. Je login zelf verwijderen we als je dat per e-mail vraagt. Back-ups bij Supabase worden een beperkte tijd bewaard en verdwijnen daarna.',
       ]),
-      s("Je rechten", [
-        "Je kunt je gegevens inzien en downloaden (Instellingen, back-up en CSV), verbeteren en verwijderen. Je kunt vragen om je account te verwijderen, bezwaar maken tegen of beperking vragen van de verwerking, en een klacht indienen bij de Autoriteit Persoonsgegevens. Mail naar yonathanhav@gmail.com voor al dit soort verzoeken.",
-      ]),
+      s("Je rechten", [{ operator: "rights" }]),
       s("Beveiliging", [
         "Elke rij hoort bij één account en de database zelf weigert die aan anderen te tonen (row level security). Verbindingen zijn versleuteld. De app heeft nooit een beheerderssleutel. Geüploade afschriften worden gelezen om transacties eruit te halen en de bestanden zelf worden niet bewaard. De sleutel waarmee arnaq met Enable Banking praat staat op de server en komt nooit in je browser.",
       ]),
@@ -135,9 +146,7 @@ export const legal: typeof legalEn = {
       s("Wijzigingen", [
         "We mogen deze voorwaarden wijzigen. Bij belangrijke wijzigingen laten we het je vooraf weten.",
       ]),
-      s("Recht en contact", [
-        "Nederlands recht is van toepassing. Contact: Yonathan Havshush, Uilenstede 207, Amstelveen, Nederland, yonathanhav@gmail.com.",
-      ]),
+      s("Recht en contact", [{ operator: "contact" }]),
     ],
   },
 };

@@ -20,10 +20,10 @@ data and a local database. You do not need any of the steps below for that.
 > **Tax cards are estimates.** The BTW and income tax cards use rates you type in yourself and do no tax
 > maths of their own. They are not tax advice. Check the numbers with your adviser or accountant.
 
-> **Privacy and terms pages.** The pages at `/privacy` and `/terms` currently name the original author as the
-> provider. If you let anyone other than yourself use your copy, replace them with your own texts
-> (`src/i18n/messages/en/legal.ts` and `src/i18n/messages/nl/legal.ts`). For your own use only, this does not
-> matter.
+> **Privacy and terms pages.** The pages at `/privacy` and `/terms` name whoever runs the copy, from the
+> `ARNAQ_OPERATOR_*` variables in step 4. They are drafts that no lawyer has reviewed. If you let other people
+> use your copy, read them and change what does not fit (`src/i18n/messages/en/legal.ts` and
+> `src/i18n/messages/nl/legal.ts`).
 
 ## 1. Get the code
 
@@ -45,8 +45,8 @@ Fork the repository on GitHub (or clone it and push it to your own repository). 
    ```
 
    Start the line with a space, or clear your shell history afterwards, so the connection string does not stay
-   in it. On macOS, `scripts/db-migrate-hosted.sh` and `scripts/db-app-role.sh` do the same and ask for the
-   string without showing it (they are zsh scripts with Dutch prompts).
+   in it. Or run `scripts/db-migrate-hosted.sh` and `scripts/db-app-role.sh` (bash), which do the same and ask
+   for the string without showing it.
 
 4. `.env.hosted` now holds `DATABASE_URL` for the app. It connects as `kasboek_app`, which cannot bypass row
    level security, so every person only ever sees their own rows. The app refuses to run as a role that could.
@@ -79,6 +79,13 @@ On Vercel: **Add New > Project**, import your repository (Next.js is detected), 
 | `SUPABASE_PUBLISHABLE_KEY` | the `sb_publishable_...` key                                          |
 | `DATABASE_URL`             | the line from `.env.hosted` (the `kasboek_app` connection). A secret. |
 | `APP_URL`                  | the address the app is served from, `https://...`, no trailing slash  |
+| `ARNAQ_OPERATOR_NAME`      | your name (or your company's), shown on the privacy and terms pages   |
+| `ARNAQ_OPERATOR_ADDRESS`   | your postal address, for the same pages                               |
+| `ARNAQ_OPERATOR_EMAIL`     | the email address people can write to about their data                |
+| `ARNAQ_SOURCE_URL`         | optional: your fork's address, if you changed the code (see Licence)  |
+
+Until all three `ARNAQ_OPERATOR_*` variables are set, the privacy and terms pages say that the contact details
+have not been filled in.
 
 `vercel.json` pins the functions to Frankfurt (`fra1`). Change `regions` if your database is elsewhere.
 Never set `KASBOEK_DEV_AUTH` on a server.
@@ -155,7 +162,8 @@ Good to know:
 ## Licence
 
 arnaq is AGPL-3.0-or-later. Running your own copy, changed or not, is fine. If you change the code and let other
-people use your changed copy over the network, you must offer them the source code of your version.
+people use your changed copy over the network, you must offer them the source code of your version: publish it
+and set `ARNAQ_SOURCE_URL` to its address, so the "Source code" links (sign-in pages and Settings) point there.
 
 ## Troubleshooting
 

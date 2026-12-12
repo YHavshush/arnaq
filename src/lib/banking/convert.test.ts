@@ -177,14 +177,14 @@ describe("a refund from a shop", () => {
       tx({
         entry_reference: "ref-2",
         credit_debit_indicator: "CRDT",
-        debtor: { name: "Oren Habshus Ltd" },
-        remittance_information: ["Payment from Oren Habshus Ltd"],
+        debtor: { name: "Mila Jansen Ltd" },
+        remittance_information: ["Payment from Mila Jansen Ltd"],
       }),
       tx({ entry_reference: "ref-3", remittance_information: ["Refund from Pastapas"] }),
     ]);
     expect(rows[0]).toMatchObject({ counterparty: "Pastapas", bankCategory: "Refund" });
     // A payment from someone keeps the name the bank sent; money going out is never read as a refund.
-    expect(rows[1]).toMatchObject({ counterparty: "Oren Habshus Ltd", bankCategory: null });
+    expect(rows[1]).toMatchObject({ counterparty: "Mila Jansen Ltd", bankCategory: null });
     expect(rows[2].bankCategory).toBeNull();
   });
 });

@@ -3,22 +3,30 @@
  * the source; Dutch must have the same number of sections, paragraphs and rows (the language test checks the shape).
  * Update the date and the text whenever a processor or a data flow changes.
  */
-export interface LegalSection {
+/**
+ * A paragraph that names whoever runs this copy of arnaq. The page fills it in from the operator settings
+ * (`src/lib/operator.ts`) with a whole sentence from `legal.operator`, so the catalogs hold no one's address.
+ */
+export interface OperatorSlot {
+  operator: "controller" | "rights" | "contact";
+}
+
+export interface LegalSection<P = string | OperatorSlot> {
   heading: string;
-  paragraphs: string[];
+  paragraphs: P[];
   bullets: string[];
   table: { head: string[]; rows: string[][] } | null;
 }
 
-export interface LegalDoc {
+export interface LegalDoc<P = string | OperatorSlot> {
   title: string;
   intro: string;
-  sections: LegalSection[];
+  sections: LegalSection<P>[];
 }
 
 const s = (
   heading: string,
-  paragraphs: string[] = [],
+  paragraphs: (string | OperatorSlot)[] = [],
   bullets: string[] = [],
   table: LegalSection["table"] = null,
 ): LegalSection => ({ heading, paragraphs, bullets, table });
@@ -28,6 +36,15 @@ export const legal: {
   back: string;
   privacyLink: string;
   termsLink: string;
+  sourceLink: string;
+  operator: {
+    controller: (name: string, address: string, email: string) => string;
+    controllerUnset: string;
+    rights: (email: string) => string;
+    rightsUnset: string;
+    contact: (name: string, address: string, email: string) => string;
+    contactUnset: string;
+  };
   privacy: LegalDoc;
   terms: LegalDoc;
 } = {
@@ -35,14 +52,25 @@ export const legal: {
   back: "Back to arnaq",
   privacyLink: "Privacy",
   termsLink: "Terms",
+  sourceLink: "Source code",
+  operator: {
+    controller: (name, address, email) =>
+      `${name}, ${address}. Email: ${email}. This person is the controller of the personal data described here.`,
+    controllerUnset:
+      "Whoever runs this copy of arnaq is the controller of the personal data described here. They have not filled in their contact details yet.",
+    rights: (email) =>
+      `You can see and download your data (Settings, backup and CSV), correct it and delete it. You can ask for your account to be deleted, object to or limit the processing, and complain to the Dutch Data Protection Authority (Autoriteit Persoonsgegevens). Email ${email} for any of this.`,
+    rightsUnset:
+      "You can see and download your data (Settings, backup and CSV), correct it and delete it. You can ask for your account to be deleted, object to or limit the processing, and complain to the Dutch Data Protection Authority (Autoriteit Persoonsgegevens). Ask whoever runs this copy of arnaq for any of this.",
+    contact: (name, address, email) => `Dutch law applies. Contact: ${name}, ${address}, ${email}.`,
+    contactUnset: "Dutch law applies. Contact: whoever runs this copy of arnaq.",
+  },
   privacy: {
     title: "Privacy notice",
     intro:
       "arnaq is a personal budget tracker. This notice says what it stores about you, why, who else receives it, and what you can do about it.",
     sections: [
-      s("Who is responsible", [
-        "Yonathan Havshush, Uilenstede 207, Amstelveen, the Netherlands (the address registered with the Chamber of Commerce, KvK). Email: yonathanhav@gmail.com. This person is the controller of the personal data described here.",
-      ]),
+      s("Who is responsible", [{ operator: "controller" }]),
       s("What arnaq is", [
         "You create an account, add your own bank data (by uploading statements or by linking your bank), and arnaq shows where your money goes and how the coming months look.",
       ]),
@@ -111,9 +139,7 @@ export const legal: {
       s("How long we keep it", [
         'As long as you have an account. "Delete my data" in Settings removes everything you stored, including your bank connection records, and ends your bank agreements. Your login itself is removed when you ask by email. Backups at Supabase are kept for a limited time and then disappear.',
       ]),
-      s("Your rights", [
-        "You can see and download your data (Settings, backup and CSV), correct it and delete it. You can ask for your account to be deleted, object to or limit the processing, and complain to the Dutch Data Protection Authority (Autoriteit Persoonsgegevens). Email yonathanhav@gmail.com for any of this.",
-      ]),
+      s("Your rights", [{ operator: "rights" }]),
       s("Security", [
         "Every row belongs to one account, and the database itself refuses to show it to anyone else (row level security). Connections are encrypted. The app never holds an administrator key. Uploaded statements are read to extract transactions, and the files themselves are not kept. The key arnaq uses to talk to Enable Banking is kept on the server and never reaches your browser.",
       ]),
@@ -154,9 +180,7 @@ export const legal: {
         "You can stop at any time and delete your data in Settings. We may suspend an account that breaks these terms.",
       ]),
       s("Changes", ["We may change these terms. For changes that matter, we tell you in advance."]),
-      s("Law and contact", [
-        "Dutch law applies. Contact: Yonathan Havshush, Uilenstede 207, Amstelveen, the Netherlands, yonathanhav@gmail.com.",
-      ]),
+      s("Law and contact", [{ operator: "contact" }]),
     ],
   },
 };

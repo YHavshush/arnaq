@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getI18n } from "@/i18n/server";
+import { sourceUrl } from "@/lib/operator";
 import { LanguageSwitcher } from "./language-switcher";
 import { WordmarkReveal } from "./motion";
 import { ThemeSwitcher } from "./theme-switcher";
@@ -31,6 +32,9 @@ export async function AuthShell({ children }: { children: ReactNode }) {
         <Link href="/terms" className="underline underline-offset-4">
           {t.legal.termsLink}
         </Link>
+        <a href={sourceUrl()} className="underline underline-offset-4" rel="noopener noreferrer">
+          {t.legal.sourceLink}
+        </a>
       </footer>
     </div>
   );
