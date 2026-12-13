@@ -233,7 +233,7 @@ describe("buildOverzicht: the parts the design adds", () => {
 
   it("one short line under the sentence: per day, days left, what is over budget", () => {
     // Budget 2,000, spent 1,210 with 9 days to go: 790 free, 88 a day. Groceries is 70 over its 240.
-    expect(base().detail).toBe("€\u00a088 per dag · nog 9 dagen · Boodschappen erover");
+    expect(base().detail).toBe("€\u00a088 per dag · nog 9 dagen · Boodschappen te veel");
     expect(base({ locale: "en" as const }).detail).toBe(
       "€88 a day · 9 days to go · Groceries over",
     );

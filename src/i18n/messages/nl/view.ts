@@ -163,7 +163,7 @@ export const view: typeof en = {
       view: "Bekijk",
     },
     detail: {
-      /** De ene regel onder de zin, in zijn geheel: wat er per dag vrij is, de dagen die nog komen, en wat erover zit. */
+      /** De ene regel onder de zin, in zijn geheel: wat er per dag vrij is, de dagen die nog komen, en wat te veel is. */
       line: (days: number, perDay: string | null, over: string[]) =>
         [
           perDay === null ? null : `${perDay} per dag`,
@@ -171,10 +171,10 @@ export const view: typeof en = {
           over.length === 0
             ? null
             : over.length === 1
-              ? `${over[0]} erover`
+              ? `${over[0]} te veel`
               : over.length === 2
-                ? `${over[0]} en ${over[1]} erover`
-                : `${over[0]}, ${over[1]} en ${over.length - 2} andere erover`,
+                ? `${over[0]} en ${over[1]} te veel`
+                : `${over[0]}, ${over[1]} en ${over.length - 2} andere te veel`,
         ]
           .filter(Boolean)
           .join(" · "),
