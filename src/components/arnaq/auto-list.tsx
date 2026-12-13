@@ -24,8 +24,11 @@ type Cat = PickerCategory;
 
 /**
  * What arnaq categorised by itself, for the person to check. Each row says so ("Automatic"), has
- * the category to change and an Undo; "All correct" approves the lot. A correction is remembered.
+ * the category to change and an Undo; "All correct" approves the rows on view. Only the newest few are on view
+ * until "Show all", so a long list is checked a handful at a time. A correction is remembered.
  */
+const FIRST = 5;
+
 export function AutoList({
   items,
   categories,
@@ -44,6 +47,8 @@ export function AutoList({
   const [note, setNote] = useState<string | null>(null);
   const [sheetFor, setSheetFor] = useState<Item | null>(null);
   const [sending, setSending] = useState(false);
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, FIRST);
   const byId = new Map(categories.map((c) => [c.id, c]));
 
   const { toast } = useToast();
@@ -80,7 +85,7 @@ export function AutoList({
     <div className="glass overflow-hidden">
       <p className="text-ink-muted border-hair border-b px-4 py-3 text-[14px]">{m.auto.intro}</p>
       <ul className="divide-hair divide-y">
-        {items.map((it) => {
+        {shown.map((it) => {
           const name = it.counterparty || it.description || msg.ui.common.unknown;
           const cat = byId.get(it.categoryId);
           return (
@@ -127,6 +132,15 @@ export function AutoList({
           );
         })}
       </ul>
+      {shown.length < items.length && (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className="text-accent border-hair active:bg-soft min-h-11 w-full border-t px-4 text-[15px] font-semibold transition-colors motion-reduce:transition-none"
+        >
+          {m.auto.showAll(items.length)}
+        </button>
+      )}
       <div className="border-hair flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
         <span className="text-ink-muted text-[13px]" aria-live="polite">
           {note}
@@ -137,7 +151,7 @@ export function AutoList({
           onClick={async () => {
             setError(null);
             done(
-              await api("POST", "/api/transactions/confirm", { ids: items.map((i) => i.id) }),
+              await api("POST", "/api/transactions/confirm", { ids: shown.map((i) => i.id) }),
               toasts.confirmed,
             );
           }}
