@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/client";
 import { formatter } from "@/lib/view/format";
+import { lineSplit } from "@/lib/view/chart-line";
 import type { PrognosePoint } from "@/lib/view/prognose";
 import { MonthDetail } from "./month-detail";
 
@@ -63,7 +64,7 @@ function curve(p: Pt[], t: number[], a: number, b: number): string {
 
 /**
  * Money month by month, in two views. "Total": a smooth line of the running total with a soft fill
- * under it; real months are solid, forecast months dashed. "Per month": the growth of each month as a
+ * under it; solid up to this month (partly real), dashed for the months ahead. "Per month": the growth of each month as a
  * bar. Every value is printed (total above each point, growth below, green for plus and red for
  * minus) until there are too many months to read; then only the selected one. Tap a month, or use
  * the left and right arrow keys, to see its details underneath.
@@ -111,8 +112,7 @@ export function PrognoseChart({
   // Print every value while a column is wide enough for a number like "1,234"; otherwise only the selected one.
   const crowded = step < 40;
   const labelEvery = Math.max(1, Math.ceil(34 / step));
-  const firstProjected = points.findIndex((p) => p.projected);
-  const solidTo = firstProjected === -1 ? n - 1 : Math.max(firstProjected - 1, 0);
+  const { solidTo, dashFrom } = lineSplit(points);
 
   const dips = view === "total" && points.some((p) => p.low !== null && p.low.amount < 0);
   const height = H + (dips ? LOW_ROW : 0);
@@ -195,9 +195,9 @@ export function PrognoseChart({
                 style={{ stroke: "var(--mark)" }}
               />
             )}
-            {firstProjected !== -1 && (
+            {dashFrom !== null && (
               <path
-                d={curve(pts, slopes, Math.max(firstProjected - 1, 0), n - 1)}
+                d={curve(pts, slopes, dashFrom, n - 1)}
                 fill="none"
                 strokeWidth="2.5"
                 strokeLinecap="round"

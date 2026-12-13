@@ -50,9 +50,9 @@ describe("IncomeTaxCard", () => {
       "Set aside €160 more for what has arrived so far. Money arriving until 31 Dec still counts.",
     );
     expect(out).toContain("€100 of €260 so far");
-    expect(out).toContain("Expected for 2027");
+    expect(out).toContain("Expected for all of 2027");
     expect(out).toContain("€845");
-    expect(out).toContain("6.5% of client income without BTW");
+    expect(out).toContain("6.5% of client income so far, without BTW");
     expect(out).toContain("In the income tax pocket");
     expect(out).toContain("Still to set aside");
   });
@@ -91,7 +91,7 @@ describe("IncomeTaxCard", () => {
   it("speaks Dutch with a comma in the rate", () => {
     const out = html(estimate, "nl");
     expect(out).toContain("Geld dat tot en met 31 dec binnenkomt telt nog mee");
-    expect(out).toContain("Verwacht over 2027");
+    expect(out).toContain("Verwacht over heel 2027");
     expect(out).toContain("6,5%");
     expect(html(known, "nl")).toContain("Aanslag over 2026");
   });

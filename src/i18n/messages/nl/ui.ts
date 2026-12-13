@@ -186,10 +186,10 @@ export const ui: typeof en = {
     sentenceCoveredSoFar: (until: string) =>
       `De pot dekt wat er tot nu toe binnen is. Geld dat tot en met ${until} binnenkomt telt nog mee.`,
     coveredOfSoFar: (covered: string, owed: string) => `${covered} van ${owed} tot nu toe`,
-    expected: (year: number) => `Verwacht over ${year}`,
+    expected: (year: number) => `Verwacht over heel ${year}`,
     sentenceBillMissing: (amount: string) => `Zet nog ${amount} opzij voor de aanslag.`,
     sentenceBillCovered: "De pot dekt de rest van de aanslag.",
-    rate: (rate: string) => `${rate}% van wat klanten betalen, zonder BTW`,
+    rate: (rate: string) => `${rate}% van wat klanten tot nu toe betaalden, zonder BTW`,
     pocket: "In de pot voor inkomstenbelasting",
     fromSavings: "Waarvan in je spaargeld",
     missing: "Nog opzij te zetten",
