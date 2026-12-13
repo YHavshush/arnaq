@@ -11,7 +11,7 @@ describe("displayName", () => {
   it("leaves a name that already has lower case, and very short names, alone", () => {
     expect(displayName("Stichting DUWO")).toBe("Stichting DUWO");
     expect(displayName("featurn B.V.")).toBe("featurn");
-    expect(displayName("Payment from OREN HAVSHUSH")).toBe("Payment from OREN HAVSHUSH");
+    expect(displayName("Payment from MILA JANSEN")).toBe("Payment from MILA JANSEN");
     expect(displayName("ING")).toBe("ING");
   });
 });

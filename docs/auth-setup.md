@@ -73,15 +73,15 @@ expose the `public` schema.
 
 ## 2. The app's database role
 
-The migration creates the role `kasboek_app` without a login. Give it one, with a password only you know,
+The migration creates the role `arnaq_app` without a login. Give it one, with a password only you know,
 in **SQL Editor** (never in a migration or a file):
 
 ```sql
-alter role kasboek_app login password '<a long random password>';
+alter role arnaq_app login password '<a long random password>';
 ```
 
 The app connects as this role through the pooler (**Connect > Session pooler or Transaction pooler**; user
-`kasboek_app.<project-ref>`). It cannot bypass row level security and does not own the tables.
+`arnaq_app.<project-ref>`). It cannot bypass row level security and does not own the tables.
 
 ## 3. Apply the migration and claim the existing data
 
@@ -100,9 +100,9 @@ The data uploaded before accounts existed becomes owned by a placeholder nobody 
 | -------------------------- | --------------------------------------------------------------------------------- |
 | `SUPABASE_URL`             | `https://<project-ref>.supabase.co`                                               |
 | `SUPABASE_PUBLISHABLE_KEY` | the `sb_publishable_...` key (Project Settings > API Keys). Never the secret key. |
-| `DATABASE_URL`             | the `kasboek_app` pooler string, with `?sslmode=require`                          |
+| `DATABASE_URL`             | the `arnaq_app` pooler string, with `?sslmode=require`                            |
 
-Never set `KASBOEK_DEV_AUTH` on a server; it is ignored there anyway.
+Never set `ARNAQ_DEV_AUTH` on a server; it is ignored there anyway.
 
 ## 5. Check it
 

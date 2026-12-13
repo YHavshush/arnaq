@@ -18,6 +18,7 @@ describe("isEntitled", () => {
       true,
     );
     expect(isEntitled(USER, { KASBOEK_AI_USERS: "someone-else" } as never)).toBe(false);
+    expect(isEntitled(USER, { ARNAQ_AI_USERS: USER } as never)).toBe(true);
     expect(isEntitled(USER, {} as never)).toBe(false);
     expect(isEntitled(USER, { KASBOEK_AI_USERS: "" } as never)).toBe(false);
   });

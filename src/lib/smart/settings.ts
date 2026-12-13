@@ -1,3 +1,4 @@
+import { setting } from "@/lib/env-setting";
 import { schema, type Db } from "@/db";
 import type { SMART_PROVIDERS } from "@/db/schema";
 import type { CategoriserProvider } from "./provider";
@@ -16,9 +17,9 @@ export interface SmartSettings {
   consentVersion: number | null;
 }
 
-/** Paying customers (for now: a list of user ids in KASBOEK_AI_USERS, comma separated). No billing yet. */
+/** Paying customers (for now: a list of user ids in ARNAQ_AI_USERS, old name KASBOEK_AI_USERS, comma separated). No billing yet. */
 export function isEntitled(userId: string, env: NodeJS.ProcessEnv = process.env): boolean {
-  return (env.KASBOEK_AI_USERS ?? "")
+  return (setting(env, "AI_USERS") ?? "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean)

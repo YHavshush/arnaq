@@ -48,7 +48,7 @@ A hosted setup uses a Supabase project that has the schema applied through `npm 
 
 3. Start the app with `DATABASE_URL` set to the pooled string. The app never changes a hosted schema by itself; `db:migrate` does that.
 
-In production the app refuses to start without `DATABASE_URL` (set `KASBOEK_ALLOW_LOCAL_DB=1` only if you really want PGlite there), and a value that looks like a URL but is not `postgres://` is rejected. Connections to a non-local host use TLS. Also switch on "Enforce SSL" in the Supabase project.
+In production the app refuses to start without `DATABASE_URL` (set `ARNAQ_ALLOW_LOCAL_DB=1` only if you really want PGlite there), and a value that looks like a URL but is not `postgres://` is rejected. Connections to a non-local host use TLS. Also switch on "Enforce SSL" in the Supabase project.
 
 Keep the password out of the repo (`.env*` is git-ignored). The app connects as the `postgres` role, which bypasses RLS; the public `anon` and `authenticated` roles see nothing.
 
@@ -56,7 +56,7 @@ Keep the password out of the repo (`.env*` is git-ignored). The app connects as 
 
 Several people can have an account, and each sees only their own data. This is enforced by the database, not just by the code: every table has an owner (`user_id`) and a row level security policy, and the app connects as a role (`kasboek_app`) that cannot bypass it. Each request runs as one user in one transaction (`userDb` in `src/lib/auth/request.ts`); a query that runs without a user fails instead of showing data. Foreign keys include the owner, so a row can never point at another user's row. The design and its reasons are in [docs/plans/auth-tenancy.md](docs/plans/auth-tenancy.md); `src/app/api/tenancy.test.ts` proves isolation through every route and loader.
 
-- **Local development without sign-in:** `npm run dev` sets `KASBOEK_DEV_AUTH=1`, which signs you in as one development user. It only works with `next dev` on the local database; a hosted database or a production build ignores it. `npm run seed:demo` fills that user's data.
+- **Local development without sign-in:** `npm run dev` sets `ARNAQ_DEV_AUTH=1`, which signs you in as one development user. It only works with `next dev` on the local database; a hosted database or a production build ignores it. `npm run seed:demo` fills that user's data.
 - **Rows from before accounts existed** belong to a sentinel owner nobody can see. Move them to a real user with `DATABASE_URL=<direct connection as postgres> npm run db:claim -- <user id>`.
 - App code must not import `@/db/admin` (ESLint and a test enforce it).
 - **Real sign-in** is Supabase Auth (email and password, email confirmation, password reset). Setup for the hosted project: [docs/auth-setup.md](docs/auth-setup.md). To try it locally, run `npx next dev` (without the dev bypass; `.env.local` holds the public Supabase values).

@@ -33,7 +33,7 @@ describe("claiming the rows that existed before accounts did", () => {
     const moved = await claimSentinelRows(db, TEST_USER_B);
     expect(moved).toMatchObject({ accounts: 1, categories: 1, transactions: 1, budgets: 1 });
 
-    await db.execute(sql`set role kasboek_app`);
+    await db.execute(sql`set role arnaq_app`);
     const seen = await withUser(db, TEST_USER_B, async (tx) => ({
       tx: (await tx.select().from(schema.transactions)).length,
       acct: (await tx.select().from(schema.accounts)).map((a) => a.name),
@@ -55,7 +55,7 @@ describe("claiming the rows that existed before accounts did", () => {
     const moved = await claimSentinelRows(db, TEST_USER_B);
     expect(moved.categories).toBe(1);
 
-    await db.execute(sql`set role kasboek_app`);
+    await db.execute(sql`set role arnaq_app`);
     const names = await withUser(db, TEST_USER_B, async (tx) =>
       (await tx.select().from(schema.categories)).map((c) => c.name),
     );
