@@ -7,7 +7,7 @@ export function LegalDocument({
   updated,
   back,
 }: {
-  doc: LegalDoc;
+  doc: LegalDoc<string>;
   updated: string;
   back: string;
 }) {

@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { Download } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 import { schema } from "@/db";
 import { GhostButton } from "@/components/arnaq/form";
@@ -24,6 +25,7 @@ import { SmartSettings } from "@/components/arnaq/smart-settings";
 import { RulesManager } from "@/components/arnaq/rules-manager";
 import { HeroSkeleton } from "@/components/arnaq/states";
 import { getI18n } from "@/i18n/server";
+import { sourceUrl } from "@/lib/operator";
 import { requestTime, todayIso } from "@/lib/api";
 import { categoryLabel } from "@/lib/view/categories";
 import { sortRules } from "@/lib/categories/categorise";
@@ -255,6 +257,18 @@ async function Content() {
           />
         </Section>
       </details>
+
+      <footer className="text-ink-muted flex flex-wrap gap-x-4 gap-y-1 px-1 pt-8 text-[13px]">
+        <Link href="/privacy" className="underline underline-offset-4">
+          {t.legal.privacyLink}
+        </Link>
+        <Link href="/terms" className="underline underline-offset-4">
+          {t.legal.termsLink}
+        </Link>
+        <a href={sourceUrl()} className="underline underline-offset-4" rel="noopener noreferrer">
+          {t.legal.sourceLink}
+        </a>
+      </footer>
     </div>
   );
 }

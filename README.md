@@ -45,8 +45,16 @@ Good to know:
 - In Settings you can make a full backup, restore one, and delete all your data.
 - The app never needs your bank login. You bring the files, or link your own accounts through Enable Banking (see "Linking banks with Enable Banking" in `docs/deploy.md`); arnaq then only reads, and never moves money.
 
-## Source available, not open source
+## Run your own
 
-The code is public so you can read how arnaq works. It is **not open source**: all rights are reserved (see [LICENSE](LICENSE)), so please do not copy, host or redistribute it without asking first. Ideas, bug reports and bank-file problems are welcome as [issues](../../issues).
+arnaq is meant to be self-hosted: you run your own copy, with your own database and, if you want bank linking, your own free Enable Banking application that can only read the accounts you link to it yourself. Nobody else holds your financial data. The step-by-step guide is [docs/self-hosting.md](docs/self-hosting.md).
 
-Notes on how the code is organised are in [docs/development.md](docs/development.md); the look of the app is described in [DESIGN.md](DESIGN.md).
+The BTW and income tax cards are estimates based on rates you type in yourself. They are not tax advice; check the numbers with your adviser or accountant.
+
+## Licence
+
+arnaq is open source under the [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later). You may use, change and share it, including running it for yourself or others. If you change it and let other people use your changed version over a network, you must offer them the source code of your version under the same licence.
+
+Copyright (c) 2026 Yonathan Havshush.
+
+Ideas, bug reports and bank-file problems are welcome as [issues](../../issues). Notes on how the code is organised are in [docs/development.md](docs/development.md); the look of the app is described in [DESIGN.md](DESIGN.md).

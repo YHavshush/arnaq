@@ -90,7 +90,7 @@ describe("migration 0013: the single BTW client becomes the first entry of the l
     expect(old.rows).toEqual([{ btw_client: "Acme BV", btw_payment_lag: 1 }]);
 
     // As the app: a person sees and changes only their own clients.
-    await client.exec("SET ROLE kasboek_app");
+    await client.exec("SET ROLE arnaq_app");
     await client.query("select set_config('app.user_id', $1, false)", [U(1)]);
     expect((await client.query("select name from btw_clients")).rows).toEqual([
       { name: "Acme BV" },

@@ -4,7 +4,7 @@
 CLAUDE CODE (local CLI)
       |  writes the code and the database migrations (Drizzle)
       v
-GITHUB (private: YHavshush/arnaq) --(auto deploy)--> VERCEL (hosts the Next.js app)
+GITHUB (public: YHavshush/arnaq) ---(auto deploy)--> VERCEL (hosts the Next.js app)
                                                               |
                                                               |  server side SQL (pooler) + Auth
                                                               v
@@ -16,7 +16,7 @@ GITHUB (private: YHavshush/arnaq) --(auto deploy)--> VERCEL (hosts the Next.js a
 | Part                         | State                                                                                                                                                                    |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Claude Code writes the code  | done                                                                                                                                                                     |
-| GitHub                       | done, private repo `YHavshush/arnaq`, `main` pushed                                                                                                                      |
+| GitHub                       | done, public repo `YHavshush/arnaq`, `main` pushed                                                                                                                       |
 | GitHub to Vercel auto deploy | not connected yet (see `docs/deploy.md`)                                                                                                                                 |
 | Vercel hosts the app         | not yet                                                                                                                                                                  |
 | Supabase Postgres and Auth   | done: project `kasboek`, migrations 0000 to 0005, row level security on every table. Dashboard settings (Site URL, mail templates) still to do, see `docs/auth-setup.md` |
@@ -27,5 +27,5 @@ GITHUB (private: YHavshush/arnaq) --(auto deploy)--> VERCEL (hosts the Next.js a
   Supabase MCP), not through the Supabase CLI. Automatic migrations on deploy would put the database owner role in
   GitHub as a secret; keep them manual until that is worth it.
 - **No Edge Functions:** the server side lives in Next.js on Vercel.
-- **No Realtime or REST:** the app talks SQL to the database through the pooler as the restricted role `kasboek_app`
+- **No Realtime or REST:** the app talks SQL to the database through the pooler as the restricted role `arnaq_app`
   (row level security decides who sees what). The Data API stays switched off.

@@ -1,3 +1,4 @@
+import { setting } from "@/lib/env-setting";
 import { cache } from "react";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -12,12 +13,12 @@ export class UnauthenticatedError extends Error {
 export const DEV_USER_ID = "00000000-0000-0000-0000-0000000000d1";
 
 /**
- * Local development without an auth server: `KASBOEK_DEV_AUTH=1`, only while running `next dev` on
+ * Local development without an auth server: `ARNAQ_DEV_AUTH=1` (old name `KASBOEK_DEV_AUTH`), only while running `next dev` on
  * a local database. A hosted database or a production build never accepts it, so this cannot
  * become a back door by a stray environment variable.
  */
 export function devAuthEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.KASBOEK_DEV_AUTH !== "1") return false;
+  if (setting(env, "DEV_AUTH") !== "1") return false;
   if (env.NODE_ENV !== "development") return false;
   return !/^postgres(ql)?:\/\//i.test(env.DATABASE_URL?.trim() ?? "");
 }
