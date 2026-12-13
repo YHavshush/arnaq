@@ -66,7 +66,7 @@ export function SavingsBalanceCard({ prompt }: { prompt: NonNullable<SavingsProm
   }
 
   return (
-    <section className="glass mb-6 grid gap-3 p-4" aria-labelledby="savings-balance-title">
+    <section className="glass mt-4 mb-6 grid gap-3 p-4" aria-labelledby="savings-balance-title">
       <h2 id="savings-balance-title" className="text-[17px] font-semibold">
         {prompt.kind === "setup" ? s.setupTitle : s.checkTitle}
       </h2>

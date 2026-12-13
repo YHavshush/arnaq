@@ -78,7 +78,7 @@ export function SavingsGoal({
         />
       </Field>
       {known && (
-        <p className="text-ink-muted max-w-[56ch] px-1 text-[14px]">
+        <p className="text-ink-muted max-w-[56ch] text-[14px]">
           {s.anchorNote(formatter(locale).euro(anchor), formatter(locale).dayLabel(anchorDate))}
         </p>
       )}
