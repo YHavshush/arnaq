@@ -161,7 +161,14 @@ interface Input {
  * The header's main line: the days left in the month, worded for how the month is going (the ring already shows how
  * much is over or under). The wording rotates with the day, so the page is not the same every time.
  */
-function daysToGo(month: string, today: string, locale: Locale, used: number | null): Sentence {
+/** `aheadOfPace`: everyday spending is well ahead of schedule, so "plenty of room" would not be true. */
+function daysToGo(
+  month: string,
+  today: string,
+  locale: Locale,
+  used: number | null,
+  aheadOfPace: boolean,
+): Sentence {
   const t = messages[locale].view.overzicht;
   if (today.slice(0, 7) !== month)
     return today > month ? t.headerDone(formatter(locale).monthName(month)) : t.headerNotStarted;
@@ -173,7 +180,9 @@ function daysToGo(month: string, today: string, locale: Locale, used: number | n
       ? t.headerOver
       : used !== null && used > 0.85
         ? t.headerTight
-        : t.headerOk;
+        : aheadOfPace
+          ? t.headerAheadOfPace
+          : t.headerOk;
   return variants[day % variants.length](t.daysText(days));
 }
 
@@ -354,10 +363,9 @@ export function buildOverzicht({
         (paidByCategory.get(o.categoryId) ?? 0) + (o.actualAmount ?? 0),
       );
   const paidFixed = [...paidByCategory].reduce((sum, [categoryId, paid]) => {
+    // Every line counts toward the spending, so a fixed cost stays fixed whether or not its category has a budget.
     const line = overview.expenses.find((l) => l.categoryId === categoryId);
-    // With a typed total every line counts toward the spending; with a sum only the lines that have a budget do.
-    const counts = line && (totals.totalBudgetIsExplicit || line.budget !== null);
-    return sum + (line && counts ? Math.min(paid, Math.max(line.actual, 0)) : 0);
+    return sum + (line ? Math.min(paid, Math.max(line.actual, 0)) : 0);
   }, 0);
   const fixedTotal = expenseOcc
     .filter((o) => o.status !== "missed")
@@ -646,7 +654,7 @@ export function buildOverzicht({
     mood: moodForTone(tone),
     free,
     sentence: compact
-      ? daysToGo(month, today, locale, used)
+      ? daysToGo(month, today, locale, used, pace?.budget != null && pace.tone === "warn")
       : sentenceFor({ month, today, budget, spent, fixedTotal, paidFixed, locale }),
     // One line under the ring: what was spent, how much of it is fixed and how much everyday, and what came in.
     detail:

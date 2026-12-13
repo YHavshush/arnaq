@@ -275,7 +275,11 @@ export const ui: typeof en = {
     subOf: (budget: string) => `van ${budget}`,
     subOver: (amount: string) => `${amount} te veel`,
     whereTitle: "Waar het heen ging",
-    whereTotal: (spent: string, budget: string) => `${spent} van ${budget}`,
+    /** `planned` is null when nothing is still to pay. */
+    whereTotal: (spent: string, planned: string | null, budget: string) =>
+      planned === null
+        ? `${spent} van ${budget}`
+        : `${spent} + ${planned} te betalen van ${budget}`,
     tagFixed: "vast",
     allCategories: (n: number) => `Alle ${n} categorieën`,
     savingsRow: {

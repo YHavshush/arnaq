@@ -42,6 +42,15 @@ describe("catalogs", () => {
     }
     for (const locale of LOCALES) walk(messages[locale], locale);
   });
+
+  it("the Where it went total names what is spent and what is still to pay, so it adds up", () => {
+    const en = messages.en.ui.overview.whereTotal;
+    const nl = messages.nl.ui.overview.whereTotal;
+    expect(en("€1,005", "€69", "€1,476")).toBe("€1,005 + €69 to pay of €1,476");
+    expect(en("€1,005", null, "€1,476")).toBe("€1,005 of €1,476");
+    expect(nl("€1.005", "€69", "€1.476")).toBe("€1.005 + €69 te betalen van €1.476");
+    expect(nl("€1.005", null, "€1.476")).toBe("€1.005 van €1.476");
+  });
 });
 
 describe("formatting follows the language", () => {

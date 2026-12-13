@@ -22,6 +22,14 @@ export const view = {
       ],
       (d: string): Sentence => [em(d), plain(" to go, and it looks fine")],
     ],
+    headerAheadOfPace: [
+      (d: string): Sentence => [plain("Spending faster than planned, "), em(d), plain(" to go")],
+      (d: string): Sentence => [
+        plain("Going faster than planned: ease off a little, "),
+        em(d),
+        plain(" left"),
+      ],
+    ],
     headerTight: [
       (d: string): Sentence => [plain("Getting close, "), em(d), plain(" to go")],
       (d: string): Sentence => [plain("Keep an eye on it: "), em(d), plain(" left")],

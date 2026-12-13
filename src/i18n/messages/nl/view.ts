@@ -18,6 +18,17 @@ export const view: typeof en = {
       (d: string): Sentence => [plain("Rustig: nog "), em(d), plain(", en het ziet er goed uit")],
       (d: string): Sentence => [em(d), plain(" te gaan, en het ziet er prima uit")],
     ],
+    headerAheadOfPace: [
+      (d: string): Sentence => [
+        plain("Sneller uitgegeven dan gepland, nog "),
+        em(d),
+        plain(" te gaan"),
+      ],
+      (d: string): Sentence => [
+        plain("Sneller dan gepland: doe het wat rustiger aan, nog "),
+        em(d),
+      ],
+    ],
     headerTight: [
       (d: string): Sentence => [plain("Het wordt krap, nog "), em(d), plain(" te gaan")],
       (d: string): Sentence => [plain("Houd het in de gaten: nog "), em(d)],

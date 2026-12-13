@@ -498,6 +498,60 @@ describe("buildOverzicht: the parts the design adds", () => {
       expect(o.pace?.spent).toBe(45035);
       expect(o.pace?.fixed).toBe(0);
     });
+    it("a fixed cost paid into a category without a budget is still fixed, not everyday", () => {
+      const rent = occ(1, "matched", 50000, { actualAmount: 50000, categoryId: 2 });
+      const rows = [line(1, "Boodschappen", 20000, 40000), line(2, "Huur", 50000, null)];
+      const o = run(overview({ totalBudget: 140000, totalBudgetIsExplicit: false }, rows), {
+        occurrences: [rent],
+        today: "2026-10-12",
+      });
+      expect(o.pace).toMatchObject({ total: 70000, fixed: 50000, spent: 20000 });
+      expect(o.detail).toBe("Spent €700.00: €500.00 fixed and €200.00 everyday. €0 came in.");
+    });
+    it("the main line does not say there is plenty of room when everyday spending is well ahead of pace", () => {
+      // Budget 1,476 with 724 fixed: 752 for everyday. On 12 Dec the schedule is 291; 501 is spent.
+      const rows = [line(1, "Huur", 72400, 72400), line(2, "Boodschappen", 50100, 75200)];
+      const fixed = occ(1, "matched", 72400, { month: "2026-12", categoryId: 1 });
+      const o = buildOverzicht({
+        overview: {
+          ...overview({ totalBudget: 147600, totalBudgetIsExplicit: false }, rows),
+          month: "2026-12",
+        },
+        occurrences: [fixed],
+        today: "2026-12-12",
+        locale: "en" as const,
+      });
+      expect(o.used).toBeLessThan(0.85);
+      expect(o.pace?.tone).toBe("warn");
+      expect(text(o.sentence)).not.toMatch(/plenty|calm|looks fine/i);
+      expect(text(o.sentence)).toMatch(/19 days/);
+      for (const day of ["2026-12-12", "2026-12-13"]) {
+        const nl = buildOverzicht({
+          overview: {
+            ...overview({ totalBudget: 147600, totalBudgetIsExplicit: false }, rows),
+            month: "2026-12",
+          },
+          occurrences: [fixed],
+          today: day,
+          locale: "nl" as const,
+        });
+        expect(text(nl.sentence)).not.toMatch(/ruim genoeg|rustig:|prima/i);
+      }
+    });
+    it("keeps the calm line when everyday spending is on pace", () => {
+      const rows = [line(1, "Huur", 72400, 72400), line(2, "Boodschappen", 25000, 75200)];
+      const o = buildOverzicht({
+        overview: {
+          ...overview({ totalBudget: 147600, totalBudgetIsExplicit: false }, rows),
+          month: "2026-12",
+        },
+        occurrences: [occ(1, "matched", 72400, { month: "2026-12", categoryId: 1 })],
+        today: "2026-12-12",
+        locale: "en" as const,
+      });
+      expect(o.pace?.tone).toBe("good");
+      expect(text(o.sentence)).toMatch(/plenty|calm|looks fine/i);
+    });
     it("is over budget when everything spent is over the sum, categories without a budget included", () => {
       const o = run(sumOf([line(1, "Boodschappen", 45000, 40000), line(2, "Overig", 1000, null)]));
       expect(o.free).toBe(-6000);
