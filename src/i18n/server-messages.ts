@@ -161,6 +161,11 @@ const NL: Rule[] = [
     () => "Het spaardoel moet een bedrag boven nul zijn.",
   ],
   [
+    /^The savings balance must be a positive amount\.$/,
+    () => "Het spaarsaldo moet een bedrag van nul of meer zijn.",
+  ],
+  [/^The savings balance needs a date\.$/, () => "Het spaarsaldo heeft een datum nodig."],
+  [
     /^The amount already saved cannot be negative\.$/,
     () => "Het al gespaarde bedrag kan niet negatief zijn.",
   ],

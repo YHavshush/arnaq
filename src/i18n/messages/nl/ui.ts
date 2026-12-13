@@ -806,10 +806,11 @@ export const ui: typeof en = {
       goalLabel: "Spaardoel (€)",
       goalHint: "Het totaal dat je gespaard wilt hebben. Laat leeg als je geen doel hebt.",
       goalPlaceholder: "5000",
-      startLabel: "Al gespaard voor je eerste upload (€)",
-      startHint: "Je voortgang begint bij dit bedrag. Laat leeg als je bij nul begon.",
-      fromStatement: (amount: string, day: string) =>
-        `Je spaarsaldo komt uit je laatste afschrift: ${amount} op ${day}. Nieuwe spaarbewegingen komen erbij.`,
+      balanceLabel: "Spaargeld vandaag (€)",
+      balanceHint:
+        "Wat je bank-app nu voor je spaargeld toont, belastinggeld inbegrepen. Pas het aan zodra het niet meer klopt.",
+      anchorNote: (amount: string, day: string) =>
+        `Geteld vanaf ${amount} op ${day}, plus de spaarbewegingen sindsdien.`,
       potNote:
         "Je BTW-pot zit in je spaargeld (zie BTW hieronder), dus je doel telt alleen het spaargeld dat na de BTW overblijft.",
       incomeTaxPotNote:
@@ -989,6 +990,27 @@ export const ui: typeof en = {
         "De bank gaf geen rekeningen om te lezen. Voeg je rekeningen eerst toe in het Enable Banking-controlepaneel en koppel dan opnieuw.",
       unavailable: "Banken koppelen is op deze server niet ingesteld.",
     },
+  },
+  savingsBalance: {
+    setupTitle: "Hoeveel staat er nu op je spaarrekening?",
+    setupBody:
+      "Vul het totaal in dat je bank-app toont voor je spaarrekening of spaarpot, belastinggeld inbegrepen. Dit doe je één keer: vanaf vandaag telt arnaq elke storting en opname erbij.",
+    checkTitle: "Klopt je spaargeld nog?",
+    checkBody: (amount: string, day: string) =>
+      `arnaq telt ${amount} aan spaargeld: je saldo van ${day} plus de bewegingen sindsdien. Zegt je bank-app hetzelfde?`,
+    label: "Spaargeld vandaag (€)",
+    placeholder: "2500",
+    save: "Opslaan",
+    yes: "Ja, dat klopt",
+    no: "Nee, het is anders",
+    none: "Ik heb geen spaargeld",
+    first: (amount: string) => `Opgeslagen. Je spaargeld telt verder vanaf ${amount}.`,
+    match: "Dank je, je spaargeld klopt.",
+    interest: (diff: string) => `Bijgewerkt. ${diff} meer dan arnaq telde, waarschijnlijk rente.`,
+    more: (diff: string) =>
+      `Bijgewerkt. ${diff} meer dan arnaq telde: er mist misschien een storting, of die staat onder een andere categorie.`,
+    less: (diff: string) =>
+      `Bijgewerkt. ${diff} minder dan arnaq telde: er mist misschien een opname, of die staat onder een andere categorie.`,
   },
   sample: {
     banner: "Voorbeeldgegevens. Verzonnen betalingen, niets hiervan is van jou.",

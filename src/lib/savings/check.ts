@@ -60,11 +60,15 @@ export async function checkSavingsBalance(
     difference,
     from: settings.anchorDate,
     asOf: reported.asOf,
-    status:
-      Math.abs(difference) <= SAME
-        ? "match"
-        : difference > 0 && difference <= INTEREST
-          ? "interest"
-          : "off",
+    status: savingsStatus(difference),
   };
+}
+
+/** How a reported balance compares with the expected one, from `actual - expected` (cents). */
+export function savingsStatus(difference: number): SavingsCheck["status"] {
+  return Math.abs(difference) <= SAME
+    ? "match"
+    : difference > 0 && difference <= INTEREST
+      ? "interest"
+      : "off";
 }

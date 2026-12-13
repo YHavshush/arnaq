@@ -258,7 +258,7 @@ export async function loadNetWorth(db: Db, today: string) {
     accountsTotal,
     savings: {
       saved: savings.saved,
-      /** The balance a statement reported (or what was typed as already saved) and the day it is for. */
+      /** The balance the total counts on from (from a statement or typed), or the old typed start, and its day. */
       base,
       baseDate: settings.anchorDate,
       fromStatement: settings.anchor !== null,
