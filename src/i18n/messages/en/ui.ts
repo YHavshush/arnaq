@@ -187,10 +187,10 @@ export const ui = {
     sentenceCoveredSoFar: (until: string) =>
       `The pocket covers what has arrived so far. Money arriving until ${until} still counts.`,
     coveredOfSoFar: (covered: string, owed: string) => `${covered} of ${owed} so far`,
-    expected: (year: number) => `Expected for ${year}`,
+    expected: (year: number) => `Expected for all of ${year}`,
     sentenceBillMissing: (amount: string) => `Set aside ${amount} more for the tax bill.`,
     sentenceBillCovered: "The pocket covers the rest of the tax bill.",
-    rate: (rate: string) => `${rate}% of client income without BTW`,
+    rate: (rate: string) => `${rate}% of client income so far, without BTW`,
     pocket: "In the income tax pocket",
     fromSavings: "Of which in your savings",
     missing: "Still to set aside",
