@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { IncomeTaxSettings, IncomeTaxYears } from "@/components/arnaq/income-tax-settings";
 import { MoodSetter } from "@/components/arnaq/mood";
 import { PageHeader } from "@/components/arnaq/page-header";
-import { SettingsBack } from "@/components/arnaq/settings-list";
+import { CardTitle, SettingsBack } from "@/components/arnaq/settings-list";
 import { HeroSkeleton } from "@/components/arnaq/states";
 import { getI18n } from "@/i18n/server";
 import { requestTime, todayIso } from "@/lib/api";
@@ -31,23 +31,14 @@ async function Content() {
       <MoodSetter mood="neutral" />
       <SettingsBack label={t.ui.settings.back} />
       <PageHeader title={it.title} />
+      <p className="text-ink-muted -mt-2 mb-5 max-w-[52ch] px-1 text-[15px]">{it.lead}</p>
       <div className="grid gap-6">
-        <section className="grid gap-2" aria-labelledby="income-tax-years">
-          <h2
-            id="income-tax-years"
-            className="text-ink-muted px-2 text-[13px] font-semibold tracking-wide uppercase"
-          >
-            {it.yearsTitle}
-          </h2>
+        <section aria-labelledby="income-tax-years">
+          <CardTitle id="income-tax-years">{it.yearsTitle}</CardTitle>
           <IncomeTaxYears years={years} thisYear={Number(todayIso().slice(0, 4))} />
         </section>
-        <section className="grid gap-2" aria-labelledby="income-tax-money">
-          <h2
-            id="income-tax-money"
-            className="text-ink-muted px-2 text-[13px] font-semibold tracking-wide uppercase"
-          >
-            {it.settingsTitle}
-          </h2>
+        <section aria-labelledby="income-tax-money">
+          <CardTitle id="income-tax-money">{it.settingsTitle}</CardTitle>
           <IncomeTaxSettings
             on={settings.on}
             pocket={settings.pocket}

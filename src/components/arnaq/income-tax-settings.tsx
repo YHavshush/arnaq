@@ -12,7 +12,17 @@ import {
 import type { IncomeTaxYear } from "@/lib/income-tax/years";
 import { amountToInput, parseAmountInput } from "@/lib/view/plan-grid";
 import { formatter } from "@/lib/view/format";
-import { ErrorLine, Field, GhostButton, PrimaryButton, inputClass } from "./form";
+import { ChevronRight, Plus } from "lucide-react";
+import {
+  ErrorLine,
+  Field,
+  GhostButton,
+  PrimaryButton,
+  Switch,
+  SwitchRow,
+  inputClass,
+} from "./form";
+import { CardField, HowItWorks, SettingsCard } from "./settings-list";
 import { SlideOrButton } from "./slide-to-confirm";
 import { useAction } from "./use-action";
 
@@ -35,107 +45,98 @@ export function IncomeTaxYears({ years, thisYear }: { years: IncomeTaxYear[]; th
   }
 
   return (
-    <div className="glass grid gap-4 p-4">
-      <p className="text-ink-muted max-w-[56ch] text-[15px]">{s.intro}</p>
-      {years.length === 0 ? (
-        <p className="text-ink-muted text-[15px]">{s.noYears}</p>
-      ) : (
-        <ul className="divide-hair -mx-4 divide-y">
-          {years.map((y) => (
-            <li key={y.id} className="grid gap-3 px-4 py-3">
-              {editing === y.id ? (
-                <YearForm year={y} thisYear={thisYear} onDone={() => setEditing(null)} />
-              ) : (
-                <>
-                  <div className="min-w-0">
-                    <p className="num font-semibold">{y.year}</p>
-                    <p className="text-ink-muted text-[14px]">
-                      {s.rateSummary(formatRatePercent(y.rate, locale))}
-                    </p>
-                    <p className="text-ink-muted text-[14px]">
-                      {y.knownAmount === null
-                        ? s.estimateSummary
-                        : s.knownSummary(euro(y.knownAmount))}
-                    </p>
-                  </div>
-                  {confirming === y.id ? (
-                    <div className="grid gap-2">
-                      <p className="text-[15px]">{s.removeQuestion(y.year)}</p>
-                      <div className="flex flex-wrap gap-2">
-                        <SlideOrButton
-                          label={t.ui.common.slide.remove}
-                          disabled={pending}
-                          onConfirm={() => void remove(y.id)}
-                        >
-                          <PrimaryButton
-                            type="button"
-                            disabled={pending}
-                            onClick={() => void remove(y.id)}
-                          >
-                            {s.confirmRemoveYear}
-                          </PrimaryButton>
-                        </SlideOrButton>
-                        <GhostButton type="button" onClick={() => setConfirming(null)}>
-                          {t.ui.common.cancel}
-                        </GhostButton>
-                      </div>
-                      <ErrorLine message={error} />
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      <GhostButton
-                        type="button"
-                        disabled={pending}
-                        aria-label={s.editYearLabel(y.year)}
-                        onClick={() => {
-                          setConfirming(null);
-                          setAdding(false);
-                          setEditing(y.id);
-                        }}
-                      >
-                        {s.editYear}
-                      </GhostButton>
-                      <GhostButton
-                        type="button"
-                        disabled={pending}
-                        aria-label={s.removeYearLabel(y.year)}
-                        onClick={() => {
-                          setEditing(null);
-                          setConfirming(y.id);
-                        }}
-                      >
-                        {s.removeYear}
-                      </GhostButton>
-                    </div>
-                  )}
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+    <SettingsCard>
+      {years.length === 0 && !adding && (
+        <p className="text-ink-muted px-4 py-3 text-[15px]">{s.noYears}</p>
+      )}
+      {years.map((y) =>
+        editing === y.id ? (
+          <div key={y.id} className="grid gap-4 px-4 py-3">
+            <YearForm year={y} thisYear={thisYear} onDone={() => setEditing(null)} />
+            {confirming === y.id ? (
+              <div className="grid gap-2">
+                <p className="text-[15px]">{s.removeQuestion(y.year)}</p>
+                <div className="flex flex-wrap gap-2">
+                  <SlideOrButton
+                    label={t.ui.common.slide.remove}
+                    disabled={pending}
+                    onConfirm={() => void remove(y.id)}
+                  >
+                    <PrimaryButton
+                      type="button"
+                      disabled={pending}
+                      onClick={() => void remove(y.id)}
+                    >
+                      {s.confirmRemoveYear}
+                    </PrimaryButton>
+                  </SlideOrButton>
+                  <GhostButton type="button" onClick={() => setConfirming(null)}>
+                    {t.ui.common.cancel}
+                  </GhostButton>
+                </div>
+                <ErrorLine message={error} />
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="text-bad justify-self-start text-[15px] font-semibold"
+                aria-label={s.removeYearLabel(y.year)}
+                onClick={() => setConfirming(y.id)}
+              >
+                {s.removeYear}
+              </button>
+            )}
+          </div>
+        ) : (
+          <button
+            key={y.id}
+            type="button"
+            aria-label={s.editYearLabel(y.year)}
+            onClick={() => {
+              setAdding(false);
+              setConfirming(null);
+              setEditing(y.id);
+            }}
+            className="active:bg-soft flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors motion-reduce:transition-none"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="num block text-[16px]">{y.year}</span>
+              <span className="text-ink-muted block text-[13px]">
+                {s.yearSummary(
+                  formatRatePercent(y.rate, locale),
+                  y.knownAmount === null ? null : euro(y.knownAmount),
+                )}
+              </span>
+            </span>
+            <ChevronRight className="text-ink-muted size-4 shrink-0 opacity-60" aria-hidden />
+          </button>
+        ),
       )}
       {adding ? (
-        <div className="border-hair grid gap-3 border-t pt-4">
+        <div className="px-4 py-3">
           <YearForm thisYear={thisYear} onDone={() => setAdding(false)} />
         </div>
       ) : years.length >= MAX_YEARS ? (
-        <p className="text-ink-muted text-[14px]">{s.yearLimit(MAX_YEARS)}</p>
+        <p className="text-ink-muted px-4 py-3 text-[14px]">{s.yearLimit(MAX_YEARS)}</p>
       ) : (
-        <div>
-          <GhostButton
-            type="button"
-            onClick={() => {
-              setEditing(null);
-              setConfirming(null);
-              setAdding(true);
-            }}
-          >
-            {s.addYear}
-          </GhostButton>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(null);
+            setConfirming(null);
+            setAdding(true);
+          }}
+          className="text-accent active:bg-soft flex min-h-12 w-full items-center gap-2 px-4 text-left text-[15px] font-semibold transition-colors motion-reduce:transition-none"
+        >
+          <Plus className="size-4" aria-hidden />
+          {s.addYear}
+        </button>
       )}
-      <p className="text-ink-muted max-w-[56ch] text-[14px]">{s.rule}</p>
-    </div>
+      <HowItWorks title={s.how}>
+        <p>{s.intro}</p>
+        <p>{s.rule}</p>
+      </HowItWorks>
+    </SettingsCard>
   );
 }
 
@@ -256,46 +257,30 @@ export function IncomeTaxSettings({
   }
 
   return (
-    <form onSubmit={submit} className="glass grid gap-4 p-4">
-      <div className="grid gap-1.5">
-        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={isOn}
-            onChange={(e) => setOn(e.target.checked)}
-            aria-describedby={onHint}
-            className="size-5"
-          />
-          {s.onLabel}
-        </label>
-        <span id={onHint} className="text-ink-muted text-[13px]">
-          {s.onHint}
-        </span>
-      </div>
-      <Field label={s.pocketLabel} hint={s.pocketHint}>
-        <input
-          value={pocketText}
-          onChange={(e) => setPocketText(e.target.value)}
-          placeholder={DEFAULT_POCKET}
-          maxLength={60}
-          className={inputClass}
-        />
-      </Field>
-      <div className="grid gap-1.5">
-        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={pot}
-            onChange={(e) => setPot(e.target.checked)}
-            aria-describedby={potHint}
-            className="size-5"
-          />
-          {s.potLabel}
-        </label>
-        <span id={potHint} className="text-ink-muted text-[13px]">
-          {s.potHint}
-        </span>
-      </div>
+    <form onSubmit={submit} className="grid gap-4">
+      <SettingsCard>
+        <SwitchRow label={s.onLabel} hint={s.onHint} hintId={onHint}>
+          <Switch checked={isOn} onChange={setOn} describedBy={onHint} />
+        </SwitchRow>
+        <CardField>
+          <Field label={s.pocketLabel}>
+            <input
+              value={pocketText}
+              onChange={(e) => setPocketText(e.target.value)}
+              placeholder={DEFAULT_POCKET}
+              maxLength={60}
+              className={inputClass}
+            />
+          </Field>
+        </CardField>
+        <SwitchRow label={s.potLabel} hint={s.potShort} hintId={potHint}>
+          <Switch checked={pot} onChange={setPot} describedBy={potHint} />
+        </SwitchRow>
+        <HowItWorks title={s.moneyHow}>
+          <p>{s.pocketHint}</p>
+          <p>{s.potHint}</p>
+        </HowItWorks>
+      </SettingsCard>
       <ErrorLine message={error} />
       <div>
         <PrimaryButton type="submit" disabled={pending}>

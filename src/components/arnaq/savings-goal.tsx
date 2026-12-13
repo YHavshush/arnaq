@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/config";
 import { api, euroInputToCents } from "@/lib/client/api";
 import { formatter } from "@/lib/view/format";
 import { ErrorLine, Field, PrimaryButton, inputClass } from "./form";
+import { CardField, HowItWorks, SettingsCard } from "./settings-list";
 import { useToast } from "./toast";
 
 const toInput = (cents: number | null, locale: Locale) =>
@@ -59,33 +60,47 @@ export function SavingsGoal({
     startTransition(() => router.refresh());
   }
 
+  const fromStatement = anchor !== null && anchorDate !== null;
   return (
-    <form onSubmit={submit} className="glass grid gap-4 p-4">
-      <p className="text-ink-muted max-w-[56ch] text-[15px]">{s.intro}</p>
-      <Field label={s.goalLabel} hint={s.goalHint}>
-        <input
-          inputMode="decimal"
-          value={goalText}
-          onChange={(e) => setGoalText(e.target.value)}
-          placeholder={s.goalPlaceholder}
-          className={inputClass}
-        />
-      </Field>
-      {anchor !== null && anchorDate !== null ? (
-        <p className="text-ink-muted max-w-[56ch] text-[15px]">
-          {s.fromStatement(formatter(locale).euro(anchor), formatter(locale).dayLabel(anchorDate))}
-        </p>
-      ) : (
-        <Field label={s.startLabel} hint={s.startHint}>
-          <input
-            inputMode="decimal"
-            value={startText}
-            onChange={(e) => setStartText(e.target.value)}
-            placeholder="0"
-            className={inputClass}
-          />
-        </Field>
-      )}
+    <form onSubmit={submit} className="grid gap-4">
+      <SettingsCard>
+        <CardField>
+          <Field label={s.goalLabel}>
+            <input
+              inputMode="decimal"
+              value={goalText}
+              onChange={(e) => setGoalText(e.target.value)}
+              placeholder={s.goalPlaceholder}
+              className={inputClass}
+            />
+          </Field>
+        </CardField>
+        {fromStatement ? (
+          <p className="text-ink-muted px-4 py-3 text-[14px]">
+            {s.fromStatement(
+              formatter(locale).euro(anchor),
+              formatter(locale).dayLabel(anchorDate),
+            )}
+          </p>
+        ) : (
+          <CardField>
+            <Field label={s.startLabel}>
+              <input
+                inputMode="decimal"
+                value={startText}
+                onChange={(e) => setStartText(e.target.value)}
+                placeholder="0"
+                className={inputClass}
+              />
+            </Field>
+          </CardField>
+        )}
+        <HowItWorks title={s.how}>
+          <p>{s.intro}</p>
+          <p>{s.goalHint}</p>
+          {!fromStatement && <p>{s.startHint}</p>}
+        </HowItWorks>
+      </SettingsCard>
       <ErrorLine message={error} />
       <div className="flex flex-wrap items-center gap-3">
         <PrimaryButton type="submit" disabled={busy}>

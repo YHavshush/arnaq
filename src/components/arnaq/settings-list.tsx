@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -77,5 +77,52 @@ export function SettingsBack({ label }: { label: string }) {
       <ChevronLeft className="size-4" aria-hidden />
       {label}
     </Link>
+  );
+}
+
+/** A settings card: rows on glass with hairlines between them (fields, switches, a fold). */
+export function SettingsCard({
+  children,
+  as = "div",
+}: {
+  children: ReactNode;
+  as?: "div" | "form";
+}) {
+  const Tag = as;
+  return <Tag className="glass divide-hair divide-y overflow-hidden">{children}</Tag>;
+}
+
+/** A field inside a settings card, with the card's padding. */
+export function CardField({ children }: { children: ReactNode }) {
+  return <div className="px-4 py-3">{children}</div>;
+}
+
+/** The long explanation, folded away behind one line ("How … works"). */
+export function HowItWorks({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="text-accent flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown
+          className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+          aria-hidden
+        />
+      </summary>
+      <div className="text-ink-muted grid max-w-[60ch] gap-2 px-4 pb-4 text-[14px] leading-snug">
+        {children}
+      </div>
+    </details>
+  );
+}
+
+/** The small uppercase title above a card on a settings screen. */
+export function CardTitle({ id, children }: { id?: string; children: ReactNode }) {
+  return (
+    <h2
+      id={id}
+      className="text-ink-muted mb-2 px-2 text-[13px] font-semibold tracking-wide uppercase"
+    >
+      {children}
+    </h2>
   );
 }

@@ -48,6 +48,7 @@ async function Content() {
       <MoodSetter mood="neutral" />
       <SettingsBack label={s.back} />
       <PageHeader title={s.savings.title} />
+      <p className="text-ink-muted -mt-2 mb-5 max-w-[52ch] px-1 text-[15px]">{s.savings.lead}</p>
       {goal !== null && (
         <SavingsProgress
           variant="card"
@@ -61,20 +62,20 @@ async function Content() {
           tone={reached ? "good" : "accent"}
         />
       )}
-      {btwSettings.potInSavings && (
-        <p className="text-ink-muted mb-3 max-w-[56ch] px-1 text-[15px]">{s.savings.potNote}</p>
-      )}
-      {incomeTaxSettings.potInSavings && incomeTaxYears.length > 0 && (
-        <p className="text-ink-muted mb-3 max-w-[56ch] px-1 text-[15px]">
-          {s.savings.incomeTaxPotNote}
-        </p>
-      )}
       <SavingsGoal
         goal={savingsSettings.goal}
         start={savingsSettings.start}
         anchor={savingsSettings.anchor}
         anchorDate={savingsSettings.anchorDate}
       />
+      {btwSettings.potInSavings && (
+        <p className="text-ink-muted mt-4 max-w-[56ch] px-1 text-[14px]">{s.savings.potNote}</p>
+      )}
+      {incomeTaxSettings.potInSavings && incomeTaxYears.length > 0 && (
+        <p className="text-ink-muted mt-2 max-w-[56ch] px-1 text-[14px]">
+          {s.savings.incomeTaxPotNote}
+        </p>
+      )}
     </div>
   );
 }

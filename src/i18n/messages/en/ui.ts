@@ -109,6 +109,12 @@ export const ui = {
     fromSavings: "Of which in your savings",
     settings: {
       title: "BTW",
+      lead: "arnaq keeps the BTW on your invoices apart, so it never looks like money to spend.",
+      how: "How BTW is worked out",
+      clientsHow: "How payments are matched",
+      potShort: "Your savings count toward the BTW first",
+      clientSummary: (lag: 0 | 1 | 2, rate: 21 | 0): string =>
+        `${rate}% BTW · ${lag === 0 ? "pays in the same month" : lag === 1 ? "pays about a month later" : "pays about two months later"}`,
       intro:
         "arnaq sets aside the BTW inside what your clients pay you (the payment includes BTW), and counts a move to savings as BTW money when its name has the BTW word in it. That money is owed, so it is not part of your savings or net worth.",
       clientsTitle: "Clients who pay your invoices",
@@ -210,6 +216,14 @@ export const ui = {
     unpicked: "No longer counted as income tax",
     settings: {
       title: "Income tax",
+      lead: "arnaq keeps part of your client income apart for the tax bill, at the rate you type in.",
+      how: "How income tax is set aside",
+      moneyHow: "How the income tax money is found",
+      potShort: "Counted after the BTW",
+      yearSummary: (rate: string, known: string | null) =>
+        known === null
+          ? `${rate}% of client income without BTW · estimate`
+          : `${rate}% of client income without BTW · aanslag ${known}`,
       intro:
         "arnaq does no tax maths. Type the rate your adviser gives you for each tax year, and later the amount on the aanslag. arnaq applies the rate to what your BTW clients pay you, without the BTW, and keeps that apart like the BTW, so it never looks like money to spend.",
       rule: "A payment to the Belastingdienst counts as BTW unless you pick it as income tax on the year card on Ahead. Bank statements do not say which tax a payment is for, so arnaq never guesses.",
@@ -789,6 +803,7 @@ export const ui = {
       linked: (n: number) => `${n} linked`,
       learned: (n: number) => `${n} learned`,
     },
+    backupHow: "What is in a backup",
     backupTitle: "Backup and restore",
     categoriesTitle: "Categories and rules",
     backup: "Backup",
@@ -799,6 +814,8 @@ export const ui = {
     appearance: "Language and theme",
     savings: {
       title: "Savings goal",
+      lead: "Money you move to savings counts toward it.",
+      how: "How savings are counted",
       toGo: (amount: string) => `${amount} to go`,
       intro:
         "Money you put into savings counts towards your goal, and money you take out of savings counts against it. Mark those lines as Savings when you sort them.",
@@ -810,9 +827,9 @@ export const ui = {
       fromStatement: (amount: string, day: string) =>
         `Your savings balance comes from your latest statement: ${amount} on ${day}. New savings moves are added to it.`,
       potNote:
-        "Your BTW pot is part of your savings (see BTW below), so your goal counts only the savings left after the BTW.",
+        "Your BTW pot is part of your savings (set under BTW in Settings), so your goal counts only the savings left after the BTW.",
       incomeTaxPotNote:
-        "Your income tax pot is part of your savings (see Income tax below), so your goal counts only the savings left after it.",
+        "Your income tax pot is part of your savings (set under Income tax in Settings), so your goal counts only the savings left after it.",
       save: "Save",
       saved: "Saved",
       errAmount: "Enter an amount, for example 1250 or 1250.50.",

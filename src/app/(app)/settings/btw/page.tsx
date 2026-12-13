@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { BtwClients, BtwSettings } from "@/components/arnaq/btw-settings";
 import { MoodSetter } from "@/components/arnaq/mood";
 import { PageHeader } from "@/components/arnaq/page-header";
-import { SettingsBack } from "@/components/arnaq/settings-list";
+import { CardTitle, SettingsBack } from "@/components/arnaq/settings-list";
 import { HeroSkeleton } from "@/components/arnaq/states";
 import { getI18n } from "@/i18n/server";
 import { requestTime } from "@/lib/api";
@@ -31,23 +31,14 @@ async function Content() {
       <MoodSetter mood="neutral" />
       <SettingsBack label={t.ui.settings.back} />
       <PageHeader title={b.title} />
+      <p className="text-ink-muted -mt-2 mb-5 max-w-[52ch] px-1 text-[15px]">{b.lead}</p>
       <div className="grid gap-6">
-        <section className="grid gap-2" aria-labelledby="btw-clients">
-          <h2
-            id="btw-clients"
-            className="text-ink-muted px-2 text-[13px] font-semibold tracking-wide uppercase"
-          >
-            {b.clientsTitle}
-          </h2>
+        <section aria-labelledby="btw-clients">
+          <CardTitle id="btw-clients">{b.clientsTitle}</CardTitle>
           <BtwClients clients={clients} />
         </section>
-        <section className="grid gap-2" aria-labelledby="btw-money">
-          <h2
-            id="btw-money"
-            className="text-ink-muted px-2 text-[13px] font-semibold tracking-wide uppercase"
-          >
-            {b.settingsTitle}
-          </h2>
+        <section aria-labelledby="btw-money">
+          <CardTitle id="btw-money">{b.settingsTitle}</CardTitle>
           <BtwSettings pocket={settings.pocket} potInSavings={settings.potInSavings} />
         </section>
       </div>

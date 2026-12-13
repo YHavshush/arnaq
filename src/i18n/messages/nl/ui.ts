@@ -112,6 +112,12 @@ export const ui: typeof en = {
     fromSavings: "Waarvan in je spaargeld",
     settings: {
       title: "BTW",
+      lead: "arnaq houdt de BTW op je facturen apart, zodat het nooit lijkt op geld dat je kunt uitgeven.",
+      how: "Hoe de BTW wordt berekend",
+      clientsHow: "Hoe betalingen worden herkend",
+      potShort: "Je spaargeld telt eerst mee voor de BTW",
+      clientSummary: (lag: 0 | 1 | 2, rate: 21 | 0): string =>
+        `${rate}% BTW · ${lag === 0 ? "betaalt in dezelfde maand" : lag === 1 ? "betaalt ongeveer een maand later" : "betaalt ongeveer twee maanden later"}`,
       intro:
         "arnaq zet de BTW opzij die in wat je klanten je betalen zit (de betaling is inclusief BTW), en telt een overboeking naar sparen als BTW-geld wanneer het BTW-woord in de naam staat. Dat geld is verschuldigd, dus het telt niet mee in je spaargeld of vermogen.",
       clientsTitle: "Klanten die je facturen betalen",
@@ -210,6 +216,14 @@ export const ui: typeof en = {
     unpicked: "Telt niet meer als inkomstenbelasting",
     settings: {
       title: "Inkomstenbelasting",
+      lead: "arnaq houdt een deel van je klantinkomsten apart voor de aanslag, tegen het percentage dat je invult.",
+      how: "Hoe inkomstenbelasting apart wordt gezet",
+      moneyHow: "Hoe het belastinggeld wordt herkend",
+      potShort: "Telt mee na de BTW",
+      yearSummary: (rate: string, known: string | null) =>
+        known === null
+          ? `${rate}% van klantinkomsten zonder BTW · schatting`
+          : `${rate}% van klantinkomsten zonder BTW · aanslag ${known}`,
       intro:
         "arnaq rekent zelf geen belasting uit. Typ per belastingjaar het percentage dat je adviseur je geeft, en later het bedrag van de aanslag. arnaq past het percentage toe op wat je BTW-klanten je betalen, zonder de BTW, en houdt dat apart zoals de BTW, zodat het nooit lijkt op geld om uit te geven.",
       rule: "Een betaling aan de Belastingdienst telt als BTW, tenzij je hem op de jaarkaart bij Vooruit kiest als inkomstenbelasting. Een bankafschrift zegt niet voor welke belasting een betaling is, dus arnaq gokt nooit.",
@@ -812,6 +826,7 @@ export const ui: typeof en = {
       linked: (n: number) => `${n} gekoppeld`,
       learned: (n: number) => `${n} geleerd`,
     },
+    backupHow: "Wat zit er in een back-up",
     backupTitle: "Back-up en terugzetten",
     categoriesTitle: "Categorieën en regels",
     backup: "Back-up",
@@ -822,6 +837,8 @@ export const ui: typeof en = {
     appearance: "Taal en thema",
     savings: {
       title: "Spaardoel",
+      lead: "Geld dat je naar sparen zet telt mee.",
+      how: "Hoe sparen wordt geteld",
       toGo: (amount: string) => `nog ${amount}`,
       intro:
         "Geld dat je op sparen zet telt mee voor je doel, en geld dat je van je spaargeld haalt gaat eraf. Zet die regels op Sparen als je ze sorteert.",
@@ -833,9 +850,9 @@ export const ui: typeof en = {
       fromStatement: (amount: string, day: string) =>
         `Je spaarsaldo komt uit je laatste afschrift: ${amount} op ${day}. Nieuwe spaarbewegingen komen erbij.`,
       potNote:
-        "Je BTW-pot zit in je spaargeld (zie BTW hieronder), dus je doel telt alleen het spaargeld dat na de BTW overblijft.",
+        "Je BTW-pot zit in je spaargeld (in te stellen onder BTW in Instellingen), dus je doel telt alleen het spaargeld dat na de BTW overblijft.",
       incomeTaxPotNote:
-        "Je pot voor inkomstenbelasting zit in je spaargeld (zie Inkomstenbelasting hieronder), dus je doel telt alleen het spaargeld dat daarna overblijft.",
+        "Je pot voor inkomstenbelasting zit in je spaargeld (in te stellen onder Inkomstenbelasting in Instellingen), dus je doel telt alleen het spaargeld dat daarna overblijft.",
       save: "Opslaan",
       saved: "Opgeslagen",
       errAmount: "Vul een bedrag in, bijvoorbeeld 1250 of 1250,50.",

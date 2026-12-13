@@ -1,12 +1,17 @@
 import { Download } from "lucide-react";
 import { MoodSetter } from "@/components/arnaq/mood";
-import { PageHeader, Section } from "@/components/arnaq/page-header";
+import { PageHeader } from "@/components/arnaq/page-header";
 import { RestoreBackup } from "@/components/arnaq/restore-backup";
-import { SettingsBack } from "@/components/arnaq/settings-list";
+import {
+  CardTitle,
+  HowItWorks,
+  SettingsBack,
+  SettingsCard,
+} from "@/components/arnaq/settings-list";
 import { getI18n } from "@/i18n/server";
 
-const download =
-  "glass inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[15px] font-semibold";
+const row =
+  "active:bg-soft flex min-h-14 w-full items-center gap-3 px-4 text-[16px] transition-colors motion-reduce:transition-none";
 
 export default async function BackupSettings() {
   const { t } = await getI18n();
@@ -16,18 +21,23 @@ export default async function BackupSettings() {
       <MoodSetter mood="neutral" />
       <SettingsBack label={s.back} />
       <PageHeader title={s.backupTitle} />
-      <p className="text-ink-muted mb-3 max-w-[52ch] px-1 text-[15px]">{s.backupBody}</p>
-      <div className="flex flex-wrap gap-3">
-        <a href="/api/export" download className={download}>
-          <Download className="size-4" /> {s.backupFull}
+      <SettingsCard>
+        <a href="/api/export" download className={row}>
+          <Download className="text-accent size-[18px] shrink-0" aria-hidden />
+          <span className="flex-1">{s.backupFull}</span>
         </a>
-        <a href="/api/export/csv" download className={download}>
-          <Download className="size-4" /> {s.backupCsv}
+        <a href="/api/export/csv" download className={row}>
+          <Download className="text-accent size-[18px] shrink-0" aria-hidden />
+          <span className="flex-1">{s.backupCsv}</span>
         </a>
-      </div>
-      <Section title={s.restore.title}>
+        <HowItWorks title={s.backupHow}>
+          <p>{s.backupBody}</p>
+        </HowItWorks>
+      </SettingsCard>
+      <section className="mt-6" aria-labelledby="restore">
+        <CardTitle id="restore">{s.restore.title}</CardTitle>
         <RestoreBackup />
-      </Section>
+      </section>
     </div>
   );
 }

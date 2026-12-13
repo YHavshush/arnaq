@@ -12,7 +12,17 @@ import {
   type BtwPaymentLag,
 } from "@/lib/btw/defaults";
 import { BTW_VAT_PERCENTS, isBtwVatPercent, type BtwVatPercent } from "@/lib/btw/rate";
-import { ErrorLine, Field, GhostButton, PrimaryButton, inputClass } from "./form";
+import { ChevronRight, Plus } from "lucide-react";
+import {
+  ErrorLine,
+  Field,
+  GhostButton,
+  PrimaryButton,
+  Switch,
+  SwitchRow,
+  inputClass,
+} from "./form";
+import { CardField, HowItWorks, SettingsCard } from "./settings-list";
 import { SlideOrButton } from "./slide-to-confirm";
 import { useAction } from "./use-action";
 
@@ -29,105 +39,101 @@ export function BtwClients({ clients }: { clients: BtwClient[] }) {
   const { run, pending, error } = useAction();
 
   async function remove(id: number) {
-    if (await run(() => api("DELETE", `/api/btw/clients/${id}`), { success: s.clientRemoved }))
+    if (await run(() => api("DELETE", `/api/btw/clients/${id}`), { success: s.clientRemoved })) {
       setConfirming(null);
+      setEditing(null);
+    }
   }
 
   return (
-    <div className="glass grid gap-4 p-4">
-      <p className="text-ink-muted max-w-[56ch] text-[15px]">{s.clientsIntro}</p>
-      {clients.length === 0 ? (
-        <p className="text-ink-muted text-[15px]">{s.noClients}</p>
-      ) : (
-        <ul className="divide-hair -mx-4 divide-y">
-          {clients.map((c) => (
-            <li key={c.id} className="grid gap-3 px-4 py-3">
-              {editing === c.id ? (
-                <ClientForm client={c} onDone={() => setEditing(null)} />
-              ) : (
-                <>
-                  <div className="min-w-0">
-                    <p className="font-semibold break-words">{c.name}</p>
-                    <p className="text-ink-muted text-[14px]">{s.lagSummary(c.paymentLag)}</p>
-                    <p className="text-ink-muted text-[14px]">{s.rateSummary(c.vatPercent)}</p>
-                  </div>
-                  {confirming === c.id ? (
-                    <div className="grid gap-2">
-                      <p className="text-[15px]">{s.removeQuestion(c.name)}</p>
-                      <div className="flex flex-wrap gap-2">
-                        <SlideOrButton
-                          label={t.ui.common.slide.remove}
-                          disabled={pending}
-                          onConfirm={() => void remove(c.id)}
-                        >
-                          <PrimaryButton
-                            type="button"
-                            disabled={pending}
-                            onClick={() => void remove(c.id)}
-                          >
-                            {s.confirmRemoveClient}
-                          </PrimaryButton>
-                        </SlideOrButton>
-                        <GhostButton type="button" onClick={() => setConfirming(null)}>
-                          {t.ui.common.cancel}
-                        </GhostButton>
-                      </div>
-                      <ErrorLine message={error} />
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      <GhostButton
-                        type="button"
-                        disabled={pending}
-                        aria-label={s.editClientLabel(c.name)}
-                        onClick={() => {
-                          setConfirming(null);
-                          setAdding(false);
-                          setEditing(c.id);
-                        }}
-                      >
-                        {s.editClient}
-                      </GhostButton>
-                      <GhostButton
-                        type="button"
-                        disabled={pending}
-                        aria-label={s.removeClientLabel(c.name)}
-                        onClick={() => {
-                          setEditing(null);
-                          setConfirming(c.id);
-                        }}
-                      >
-                        {s.removeClient}
-                      </GhostButton>
-                    </div>
-                  )}
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+    <SettingsCard>
+      {clients.length === 0 && !adding && (
+        <p className="text-ink-muted px-4 py-3 text-[15px]">{s.noClients}</p>
+      )}
+      {clients.map((c) =>
+        editing === c.id ? (
+          <div key={c.id} className="grid gap-4 px-4 py-3">
+            <ClientForm client={c} onDone={() => setEditing(null)} />
+            {confirming === c.id ? (
+              <div className="grid gap-2">
+                <p className="text-[15px]">{s.removeQuestion(c.name)}</p>
+                <div className="flex flex-wrap gap-2">
+                  <SlideOrButton
+                    label={t.ui.common.slide.remove}
+                    disabled={pending}
+                    onConfirm={() => void remove(c.id)}
+                  >
+                    <PrimaryButton
+                      type="button"
+                      disabled={pending}
+                      onClick={() => void remove(c.id)}
+                    >
+                      {s.confirmRemoveClient}
+                    </PrimaryButton>
+                  </SlideOrButton>
+                  <GhostButton type="button" onClick={() => setConfirming(null)}>
+                    {t.ui.common.cancel}
+                  </GhostButton>
+                </div>
+                <ErrorLine message={error} />
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="text-bad justify-self-start text-[15px] font-semibold"
+                aria-label={s.removeClientLabel(c.name)}
+                onClick={() => setConfirming(c.id)}
+              >
+                {s.removeClient}
+              </button>
+            )}
+          </div>
+        ) : (
+          <button
+            key={c.id}
+            type="button"
+            aria-label={s.editClientLabel(c.name)}
+            onClick={() => {
+              setAdding(false);
+              setConfirming(null);
+              setEditing(c.id);
+            }}
+            className="active:bg-soft flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors motion-reduce:transition-none"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block text-[16px] break-words">{c.name}</span>
+              <span className="text-ink-muted block text-[13px]">
+                {s.clientSummary(c.paymentLag, c.vatPercent)}
+              </span>
+            </span>
+            <ChevronRight className="text-ink-muted size-4 shrink-0 opacity-60" aria-hidden />
+          </button>
+        ),
       )}
       {adding ? (
-        <div className="border-hair grid gap-3 border-t pt-4">
+        <div className="px-4 py-3">
           <ClientForm onDone={() => setAdding(false)} />
         </div>
       ) : clients.length >= MAX_BTW_CLIENTS ? (
-        <p className="text-ink-muted text-[14px]">{s.clientLimit(MAX_BTW_CLIENTS)}</p>
+        <p className="text-ink-muted px-4 py-3 text-[14px]">{s.clientLimit(MAX_BTW_CLIENTS)}</p>
       ) : (
-        <div>
-          <GhostButton
-            type="button"
-            onClick={() => {
-              setEditing(null);
-              setConfirming(null);
-              setAdding(true);
-            }}
-          >
-            {s.addClient}
-          </GhostButton>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setEditing(null);
+            setConfirming(null);
+            setAdding(true);
+          }}
+          className="text-accent active:bg-soft flex min-h-12 w-full items-center gap-2 px-4 text-left text-[15px] font-semibold transition-colors motion-reduce:transition-none"
+        >
+          <Plus className="size-4" aria-hidden />
+          {s.addClient}
+        </button>
       )}
-    </div>
+      <HowItWorks title={s.clientsHow}>
+        <p>{s.clientsIntro}</p>
+      </HowItWorks>
+    </SettingsCard>
   );
 }
 
@@ -232,32 +238,28 @@ export function BtwSettings({ pocket, potInSavings }: { pocket: string; potInSav
   }
 
   return (
-    <form onSubmit={submit} className="glass grid gap-4 p-4">
-      <p className="text-ink-muted max-w-[56ch] text-[15px]">{s.intro}</p>
-      <Field label={s.pocketLabel} hint={s.pocketHint}>
-        <input
-          value={pocketText}
-          onChange={(e) => setPocketText(e.target.value)}
-          placeholder={DEFAULT_BTW_POCKET_MATCH}
-          maxLength={60}
-          className={inputClass}
-        />
-      </Field>
-      <div className="grid gap-1.5">
-        <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={pot}
-            onChange={(e) => setPot(e.target.checked)}
-            aria-describedby={potHint}
-            className="size-5"
-          />
-          {s.potLabel}
-        </label>
-        <span id={potHint} className="text-ink-muted text-[13px]">
-          {s.potHint}
-        </span>
-      </div>
+    <form onSubmit={submit} className="grid gap-4">
+      <SettingsCard>
+        <CardField>
+          <Field label={s.pocketLabel}>
+            <input
+              value={pocketText}
+              onChange={(e) => setPocketText(e.target.value)}
+              placeholder={DEFAULT_BTW_POCKET_MATCH}
+              maxLength={60}
+              className={inputClass}
+            />
+          </Field>
+        </CardField>
+        <SwitchRow label={s.potLabel} hint={s.potShort} hintId={potHint}>
+          <Switch checked={pot} onChange={setPot} describedBy={potHint} />
+        </SwitchRow>
+        <HowItWorks title={s.how}>
+          <p>{s.intro}</p>
+          <p>{s.pocketHint}</p>
+          <p>{s.potHint}</p>
+        </HowItWorks>
+      </SettingsCard>
       <ErrorLine message={error} />
       <div>
         <PrimaryButton type="submit" disabled={pending}>
