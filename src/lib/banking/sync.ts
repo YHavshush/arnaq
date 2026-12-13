@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { schema } from "@/db";
 import { bankName } from "@/lib/import/banks";
 import { ImportError, MAX_IMPORT_ROWS, importRows } from "@/lib/import/service";
@@ -7,7 +7,7 @@ import type { ParsedRow, SkippedRow } from "@/lib/import/types";
 import { addDays, isDate } from "@/lib/recurring/dates";
 import { clearSample } from "@/lib/sample/sample";
 import { instantMs, type RunAsUser } from "./connections";
-import { applyReportedBalance, convertTransactions } from "./convert";
+import { applyReportedBalance, convertTransactions, unnamedBookedBalance } from "./convert";
 import {
   EnableBankingError,
   getBalances,
@@ -225,11 +225,15 @@ export async function syncBankLinks(
           // A balance is a bonus: the transactions still count without it. Only the answer's status and code are
           // logged (never an account id or amount), so a bank that gives no balance can be told from one that fails.
           console.warn(
-            `Bank balance not fetched (${e instanceof EnableBankingError ? `${e.status} ${e.code ?? ""}`.trim() : "error"}).`,
+            `${bankName(link.bank)}: bank balance not fetched (${e instanceof EnableBankingError ? `${e.status} ${e.code ?? ""}`.trim() : "error"}).`,
           );
         }
-      if (balances.length === 0) console.warn("The bank reported no balances for an account.");
+      // Only the bank's name: never an account or an amount.
+      if (balances.length === 0)
+        console.warn(`${bankName(link.bank)}: the bank reported no balances for an account.`);
+      else console.info(`${bankName(link.bank)}: the bank reported a balance.`);
       applyReportedBalance(rows, balances);
+      const current = unnamedBookedBalance(balances);
 
       // Stored now, in a transaction of its own: what was read is kept even if a later account is slow or fails.
       const label = link.environment === "SANDBOX" ? "Enable Banking sandbox" : "Enable Banking";
@@ -258,6 +262,34 @@ export async function syncBankLinks(
                   today,
                 });
               })();
+        // The balance now, also when nothing new came or the row it went on was already stored: on the newest stored
+        // transaction, unless that one states a balance already or is newer than the balance.
+        if (current) {
+          const [newest] = await db
+            .select({
+              id: schema.transactions.id,
+              date: schema.transactions.date,
+              balanceAfter: schema.transactions.balanceAfter,
+            })
+            .from(schema.transactions)
+            .where(
+              and(
+                eq(schema.transactions.accountId, link.accountId),
+                eq(schema.transactions.currency, current.currency),
+              ),
+            )
+            .orderBy(desc(schema.transactions.date), desc(schema.transactions.id))
+            .limit(1);
+          if (
+            newest &&
+            newest.balanceAfter == null &&
+            (current.referenceDate === null || current.referenceDate >= newest.date)
+          )
+            await db
+              .update(schema.transactions)
+              .set({ balanceAfter: current.cents })
+              .where(eq(schema.transactions.id, newest.id));
+        }
         await db
           .update(schema.bankLinks)
           .set({ lastSyncedAt: new Date(now).toISOString() })
