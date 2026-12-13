@@ -68,6 +68,10 @@ describe("localizeMessage", () => {
       "Het spaardoel moet een bedrag boven nul zijn.",
     ],
     [
+      "The savings balance must be a positive amount.",
+      "Het spaarsaldo moet een bedrag van nul of meer zijn.",
+    ],
+    [
       "The amount already saved cannot be negative.",
       "Het al gespaarde bedrag kan niet negatief zijn.",
     ],

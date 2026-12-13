@@ -193,10 +193,10 @@ export const ui = {
     sentenceCoveredSoFar: (until: string) =>
       `The pocket covers what has arrived so far. Money arriving until ${until} still counts.`,
     coveredOfSoFar: (covered: string, owed: string) => `${covered} of ${owed} so far`,
-    expected: (year: number) => `Expected for ${year}`,
+    expected: (year: number) => `Expected for all of ${year}`,
     sentenceBillMissing: (amount: string) => `Set aside ${amount} more for the tax bill.`,
     sentenceBillCovered: "The pocket covers the rest of the tax bill.",
-    rate: (rate: string) => `${rate}% of client income without BTW`,
+    rate: (rate: string) => `${rate}% of client income so far, without BTW`,
     pocket: "In the income tax pocket",
     fromSavings: "Of which in your savings",
     missing: "Still to set aside",
@@ -822,10 +822,11 @@ export const ui = {
       goalLabel: "Savings goal (€)",
       goalHint: "The total you want to have saved. Leave empty for no goal.",
       goalPlaceholder: "5000",
-      startLabel: "Already saved before your first upload (€)",
-      startHint: "Your progress starts from this amount. Leave empty if you started from zero.",
-      fromStatement: (amount: string, day: string) =>
-        `Your savings balance comes from your latest statement: ${amount} on ${day}. New savings moves are added to it.`,
+      balanceLabel: "Savings today (€)",
+      balanceHint:
+        "What your bank app shows for your savings now, tax money included. Change it whenever it no longer matches.",
+      anchorNote: (amount: string, day: string) =>
+        `Counted from ${amount} on ${day}, plus the savings moves since.`,
       potNote:
         "Your BTW pot is part of your savings (set under BTW in Settings), so your goal counts only the savings left after the BTW.",
       incomeTaxPotNote:
@@ -1005,6 +1006,27 @@ export const ui = {
         "The bank gave no accounts to read. Add your accounts in the Enable Banking control panel first, then link again.",
       unavailable: "Linking banks is not set up on this server.",
     },
+  },
+  savingsBalance: {
+    setupTitle: "What's in your savings today?",
+    setupBody:
+      "Type the total your bank app shows for your savings account or pocket, tax money included. You only do this once: after today arnaq adds every move in or out.",
+    checkTitle: "Do your savings still match?",
+    checkBody: (amount: string, day: string) =>
+      `arnaq counts ${amount} in savings: your balance of ${day} plus the moves since. Does your bank app say the same?`,
+    label: "Savings today (€)",
+    placeholder: "2500",
+    save: "Save",
+    yes: "Yes, it matches",
+    no: "No, it's different",
+    none: "I have no savings",
+    first: (amount: string) => `Saved. Your savings count on from ${amount}.`,
+    match: "Thanks, your savings match.",
+    interest: (diff: string) => `Updated. ${diff} more than arnaq counted, probably interest.`,
+    more: (diff: string) =>
+      `Updated. ${diff} more than arnaq counted: a move into savings may be missing or sorted elsewhere.`,
+    less: (diff: string) =>
+      `Updated. ${diff} less than arnaq counted: a move out of savings may be missing or sorted elsewhere.`,
   },
   sample: {
     banner: "Sample data. Invented payments, nothing here is yours.",

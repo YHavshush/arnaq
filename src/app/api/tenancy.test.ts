@@ -39,6 +39,7 @@ const ROUTES: Record<string, string[]> = {
   "recurring/sync": ["POST"],
   "smart/settings": ["GET", "PUT"],
   "savings/settings": ["GET", "PUT"],
+  "savings/balance": ["PUT"],
   "btw/settings": ["GET", "PUT"],
   "btw/clients": ["GET", "POST"],
   "btw/clients/[id]": ["PATCH", "DELETE"],
@@ -566,6 +567,19 @@ describe("savings settings are per person", () => {
     expect(await get()).toMatchObject({ goal: null, start: 0 });
     setTestUser(TEST_USER_A);
     expect(await get()).toMatchObject({ goal: 123456, start: 7000 });
+  });
+
+  it("B does not see the savings balance A typed", async () => {
+    const get = async () =>
+      await (
+        await call("savings/settings", "GET", new Request(url("/api/savings/settings")))
+      ).json();
+    setTestUser(TEST_USER_A);
+    const put = json("PUT", "/api/savings/balance", { amount: 250000 });
+    expect((await call("savings/balance", "PUT", put)).status).toBe(200);
+    expect(await get()).toMatchObject({ anchor: 250000 });
+    setTestUser(TEST_USER_B);
+    expect(await get()).toMatchObject({ anchor: null });
   });
 });
 

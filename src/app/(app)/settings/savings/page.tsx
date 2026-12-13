@@ -64,7 +64,7 @@ async function Content() {
       )}
       <SavingsGoal
         goal={savingsSettings.goal}
-        start={savingsSettings.start}
+        saved={savingsNow.saved}
         anchor={savingsSettings.anchor}
         anchorDate={savingsSettings.anchorDate}
       />

@@ -573,7 +573,16 @@ async function buildMonth(
         ).get(month)
       : undefined;
 
-  const categories = categoryLines(ctx, month, kind, { overview, soFar, projectedExpenses });
+  // Fixed expenses already paid in this month: with basis "budget" they use up their category's budget too.
+  const paidExpenses = occurrences.filter(
+    (o) => o.counted === "actual" && o.type === "expense" && !isDeposit(o),
+  );
+  const categories = categoryLines(ctx, month, kind, {
+    overview,
+    soFar,
+    projectedExpenses,
+    paidExpenses,
+  });
   const actual = {
     income: overview?.totals.incomeActual ?? 0,
     expenses: overview?.totals.expenseActual ?? 0,
@@ -670,14 +679,21 @@ function categoryLines(
     overview: Awaited<ReturnType<typeof getMonthOverview>> | null;
     soFar: MonthSums | undefined;
     projectedExpenses: ForecastOccurrence[];
+    paidExpenses: ForecastOccurrence[];
   },
 ): ForecastCategory[] {
   const known = new Set(ctx.categories.map((c) => c.id));
-  const recurringBy = new Map<number | null, number>();
-  for (const o of data.projectedExpenses) {
-    const id = o.categoryId !== null && known.has(o.categoryId) ? o.categoryId : null;
-    recurringBy.set(id, (recurringBy.get(id) ?? 0) + o.amount);
-  }
+  const byCategory = (os: ForecastOccurrence[]) => {
+    const out = new Map<number | null, number>();
+    for (const o of os) {
+      const id = o.categoryId !== null && known.has(o.categoryId) ? o.categoryId : null;
+      out.set(id, (out.get(id) ?? 0) + o.amount);
+    }
+    return out;
+  };
+  const recurringBy = byCategory(data.projectedExpenses);
+  // A budget covers the category's fixed items, paid or still expected; only the rest is everyday spending.
+  const fixedBy = byCategory([...data.paidExpenses, ...data.projectedExpenses]);
   const actualBy = new Map<number | null, number>(
     (data.overview?.expenses ?? []).map((l) => [l.categoryId, l.actual]),
   );
@@ -699,7 +715,7 @@ function categoryLines(
       : typed !== null
         ? typed
         : budgeted !== null
-          ? Math.max(0, budgeted - (recurringBy.get(id) ?? 0))
+          ? Math.max(0, budgeted - (fixedBy.get(id) ?? 0))
           : id === null
             ? ctx.averages.uncategorised
             : (ctx.averages.byCategory.get(id) ?? 0);

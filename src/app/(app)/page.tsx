@@ -5,6 +5,7 @@ import { AttentionList } from "@/components/arnaq/attention-list";
 import { Hero } from "@/components/arnaq/hero";
 import { IncomeList } from "@/components/arnaq/income-list";
 import { MoodSetter } from "@/components/arnaq/mood";
+import { SavingsBalanceCard } from "@/components/arnaq/savings-balance";
 import { SavingsProgress } from "@/components/arnaq/savings-progress";
 import { PaceCard } from "@/components/arnaq/pace-card";
 import { LoadSampleButton } from "@/components/arnaq/sample";
@@ -19,6 +20,8 @@ import { requestTime, todayIso } from "@/lib/api";
 import { categoryLabel } from "@/lib/view/categories";
 import { formatter } from "@/lib/view/format";
 import { canLoadSample } from "@/lib/sample/sample";
+import { savingsPrompt } from "@/lib/savings/balance";
+import { getSavingsSummary } from "@/lib/savings/summary";
 import { loadOverzicht, parseMonth } from "@/lib/view/load";
 import type { OverzichtRow } from "@/lib/view/overzicht";
 
@@ -117,6 +120,11 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       </>
     );
 
+  // Asked on the current month only: once for the savings balance, then now and then whether it still matches.
+  const prompt =
+    month === today.slice(0, 7)
+      ? savingsPrompt(await pageDb((db) => getSavingsSummary(db, { today })), today)
+      : null;
   const shown = o.rows.slice(0, 5);
   const rest = o.rows.slice(5);
   return (
@@ -161,6 +169,7 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         }
       />
       <AttentionList items={o.attention} />
+      {prompt && <SavingsBalanceCard prompt={prompt} />}
 
       <div className="@min-[900px]/app:grid @min-[900px]/app:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] @min-[900px]/app:items-start @min-[900px]/app:gap-8">
         <div className="min-w-0">
