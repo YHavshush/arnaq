@@ -13,7 +13,6 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 /** Reachable without signing in. Everything else, pages and API alike, needs a session. */
 const PUBLIC = [
   /^\/welcome$/,
-  /^\/setup-preview$/,
   /^\/privacy$/,
   /^\/terms$/,
   /^\/login$/,
@@ -41,6 +40,9 @@ export async function proxy(request: NextRequest) {
   if (!SAFE_METHODS.has(request.method) && crossSite(request)) return forbidden();
 
   const path = request.nextUrl.pathname;
+  // MOCK ONLY (branch claude/onboarding-mock): the setup preview needs no sign-in and no Supabase, so a preview
+  // deployment without the production settings can show it. Never on main.
+  if (path === "/setup-preview") return NextResponse.next();
   if (devAuthEnabled()) {
     // Local development: signed in as the dev user. The sign-in pages have nothing to do.
     return GUEST_ONLY.some((re) => re.test(path)) ? redirect(request, "/") : NextResponse.next();
