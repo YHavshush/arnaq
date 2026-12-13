@@ -286,6 +286,30 @@ describe("buildOverzicht: the parts the design adds", () => {
     });
   });
 
+  it("attention: a fixed item paid with another amount asks once, and hides that item's 'not paid yet' line", () => {
+    const o = base({
+      occurrences: [occ(3, "missed", 1099, { itemName: "Spotify", expectedDate: "2026-10-10" })],
+      amountChanges: [
+        {
+          itemId: 3,
+          itemName: "Spotify",
+          type: "expense",
+          transactionId: 77,
+          date: "2026-10-10",
+          oldAmount: 1099,
+          newAmount: 1199,
+          openOccurrenceId: 3,
+        },
+      ],
+    });
+    expect(o.attention.map((a) => a.key)).toEqual(["amount3"]);
+    expect(o.attention[0]).toMatchObject({
+      tone: "accent",
+      title: "Spotify is nu €\u00a011,99 in plaats van €\u00a010,99",
+      amountChange: { itemId: 3, transactionId: 77 },
+    });
+  });
+
   it("income: received first (biggest first), then what is expected or missing; other income grouped by category", () => {
     const o = base({
       occurrences: [

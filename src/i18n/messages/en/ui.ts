@@ -267,6 +267,9 @@ export const ui = {
   },
   overview: {
     title: "today",
+    amountUpdate: "Update",
+    amountOnce: "Just this once",
+    amountUpdated: "Fixed amount updated",
     emptyTitle: (month: string) => `Nothing in ${month} yet`,
     emptyBody:
       "Upload a statement from your bank to see how this month is going. You can set a budget afterwards.",

@@ -161,6 +161,12 @@ export const view = {
       foreignSub: "Look at them in the list",
       sort: "Sort",
       view: "View",
+      amountChanged: (name: string, now: string, was: string) =>
+        `${name} is now ${now} instead of ${was}`,
+      amountChangedSub: (type: "income" | "expense", date: string) =>
+        type === "income"
+          ? `Received on ${date}. Use the new amount from now on?`
+          : `Charged on ${date}. Use the new amount from now on?`,
     },
     detail: {
       /** The one line under the sentence, whole: what is free per day, the days to go, and what is over budget. */

@@ -37,6 +37,7 @@ const ROUTES: Record<string, string[]> = {
   "merchant-labels/[id]": ["DELETE"],
   "recurring/[id]": ["GET", "PATCH", "DELETE"],
   "recurring/sync": ["POST"],
+  "recurring/amount-change": ["POST"],
   "smart/settings": ["GET", "PUT"],
   "savings/settings": ["GET", "PUT"],
   "savings/balance": ["PUT"],
@@ -318,6 +319,19 @@ describe("user B cannot change A's data, even knowing its ids", () => {
         )
       ).status,
     ).toBe(404);
+  });
+
+  it("amount change answers: refused for A's item, whatever the action", async () => {
+    for (const action of ["update", "once"])
+      expect(
+        (
+          await call(
+            "recurring/amount-change",
+            "POST",
+            json("POST", "/x", { itemId: a.itemId, transactionId: 1, action }),
+          )
+        ).status,
+      ).toBe(422);
   });
 
   it("BTW clients: not found, and B's list is B's own", async () => {
