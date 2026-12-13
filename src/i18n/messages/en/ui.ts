@@ -291,7 +291,7 @@ export const ui = {
     },
     paceTitle: "Pace of the month",
     paceAside: "everyday spending only",
-    paceBridge: (fixed: string) => `Fixed costs (${fixed}) are not counted here.`,
+    paceBridge: (fixed: string) => `Fixed costs paid so far (${fixed}) are not counted here.`,
     paceOf: (budget: string) => `of ${budget}`,
     paceAhead: (amount: string) => `${amount} under pace`,
     paceBehind: (amount: string) => `${amount} over pace`,
@@ -634,7 +634,7 @@ export const ui = {
       plain("Everything is in a category. Upload the next month when you have it."),
     ],
     sentenceLeft: (): Sentence => [
-      plain("Pick a category for each transaction; I'll remember your choice."),
+      plain("Pick a category for each transaction; arnaq remembers your choice."),
     ],
     sectionUpload: "Upload a file",
     sectionSort: "To sort",
@@ -736,6 +736,7 @@ export const ui = {
       undo: "Undo",
       undoFor: (name: string) => `Undo the category of ${name}`,
       allCorrect: "All correct",
+      showAll: (n: number) => `Show all ${n}`,
       more: (shown: number) => `The ${shown} newest are shown here.`,
       alsoChanged: (n: number) =>
         n === 1
@@ -769,6 +770,27 @@ export const ui = {
   settings: {
     title: "Settings",
     sub: "Your data and your rules",
+    back: "Settings",
+    groups: { money: "Money", data: "Your banks and data", app: "App" },
+    rows: {
+      account: "Account and password",
+      savings: "Savings goal",
+      banks: "Bank connections",
+      categories: "Categories and rules",
+      backup: "Backup and restore",
+      erase: "Delete all my data",
+    },
+    values: {
+      off: "Off",
+      noGoal: "No goal",
+      goalOf: (saved: string, goal: string) => `${saved} of ${goal}`,
+      clients: (n: number) => (n === 1 ? "1 client" : `${n} clients`),
+      years: (n: number) => (n === 1 ? "1 tax year" : `${n} tax years`),
+      linked: (n: number) => `${n} linked`,
+      learned: (n: number) => `${n} learned`,
+    },
+    backupTitle: "Backup and restore",
+    categoriesTitle: "Categories and rules",
     backup: "Backup",
     backupBody:
       "Keep a copy of everything arnaq knows about you. The backup is one file you store yourself; the list of transactions fits in a spreadsheet.",
@@ -876,11 +898,11 @@ export const ui = {
     screen: (n: number) => `Screen ${n} of 3`,
     s1: {
       title: "track\neffortlessly.",
-      body: "Say goodbye to messy spreadsheets. Streamline your money in one clean space.",
+      body: "Upload a bank statement or link your own bank. arnaq only reads; it never moves money.",
     },
     s2: {
       title: "see what's\nleft.",
-      body: "See where your money goes and set spending budgets that keep you on track.",
+      body: "See where your money goes, set budgets, and keep the BTW apart if you work for yourself.",
     },
     s3: {
       title: "secure your\ngoals.",

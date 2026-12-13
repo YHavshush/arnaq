@@ -163,14 +163,21 @@ export const view: typeof en = {
       view: "Bekijk",
     },
     detail: {
-      withPerDay: (pct: number, days: number, perDay: string) =>
-        `${pct}% van je budget is besteed of al gepland, met ${days} ${days === 1 ? "dag" : "dagen"} te gaan (${perDay} per dag vrij).`,
-      withoutPerDay: (pct: number, days: number) =>
-        `${pct}% van je budget is besteed of al gepland, met ${days} ${days === 1 ? "dag" : "dagen"} te gaan.`,
-      overOne: (a: string) => `${a} zit boven budget.`,
-      overTwo: (a: string, b: string) => `${a} en ${b} zitten boven budget.`,
-      overMany: (a: string, b: string, more: number) =>
-        `${a}, ${b} en ${more} andere zitten boven budget.`,
+      /** De ene regel onder de zin, in zijn geheel: wat er per dag vrij is, de dagen die nog komen, en wat erover zit. */
+      line: (days: number, perDay: string | null, over: string[]) =>
+        [
+          perDay === null ? null : `${perDay} per dag`,
+          `nog ${days} ${days === 1 ? "dag" : "dagen"}`,
+          over.length === 0
+            ? null
+            : over.length === 1
+              ? `${over[0]} erover`
+              : over.length === 2
+                ? `${over[0]} en ${over[1]} erover`
+                : `${over[0]}, ${over[1]} en ${over.length - 2} andere erover`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
     },
   },
   prognose: {

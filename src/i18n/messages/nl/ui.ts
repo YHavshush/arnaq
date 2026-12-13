@@ -296,7 +296,7 @@ export const ui: typeof en = {
     },
     paceTitle: "Tempo van de maand",
     paceAside: "alleen dagelijkse uitgaven",
-    paceBridge: (fixed: string) => `Vaste lasten (${fixed}) tellen hier niet mee.`,
+    paceBridge: (fixed: string) => `Betaalde vaste lasten (${fixed}) tellen hier niet mee.`,
     paceOf: (budget: string) => `van ${budget}`,
     paceAhead: (amount: string) => `${amount} onder het tempo`,
     paceBehind: (amount: string) => `${amount} boven het tempo`,
@@ -655,7 +655,7 @@ export const ui: typeof en = {
       plain("Alles staat in een categorie. Upload de volgende maand zodra je die hebt."),
     ],
     sentenceLeft: (): Sentence => [
-      plain("Kies bij elke transactie een categorie; ik onthoud je keuze."),
+      plain("Kies bij elke transactie een categorie; arnaq onthoudt je keuze."),
     ],
     sectionUpload: "Bestand uploaden",
     sectionSort: "Te sorteren",
@@ -758,6 +758,7 @@ export const ui: typeof en = {
       undo: "Ongedaan maken",
       undoFor: (name: string) => `Maak de categorie van ${name} ongedaan`,
       allCorrect: "Alles klopt",
+      showAll: (n: number) => `Toon alle ${n}`,
       more: (shown: number) => `De ${shown} nieuwste staan hier.`,
       alsoChanged: (n: number) =>
         n === 1
@@ -792,6 +793,27 @@ export const ui: typeof en = {
   settings: {
     title: "Instellingen",
     sub: "Je gegevens en je regels",
+    back: "Instellingen",
+    groups: { money: "Geld", data: "Je banken en gegevens", app: "App" },
+    rows: {
+      account: "Account en wachtwoord",
+      savings: "Spaardoel",
+      banks: "Bankkoppelingen",
+      categories: "Categorieën en regels",
+      backup: "Back-up en terugzetten",
+      erase: "Verwijder al mijn gegevens",
+    },
+    values: {
+      off: "Uit",
+      noGoal: "Geen doel",
+      goalOf: (saved: string, goal: string) => `${saved} van ${goal}`,
+      clients: (n: number) => (n === 1 ? "1 klant" : `${n} klanten`),
+      years: (n: number) => (n === 1 ? "1 belastingjaar" : `${n} belastingjaren`),
+      linked: (n: number) => `${n} gekoppeld`,
+      learned: (n: number) => `${n} geleerd`,
+    },
+    backupTitle: "Back-up en terugzetten",
+    categoriesTitle: "Categorieën en regels",
     backup: "Back-up",
     backupBody:
       "Bewaar een kopie van alles wat arnaq van je weet. De back-up is één bestand dat je zelf bewaart; de lijst met transacties past in een spreadsheet.",
@@ -899,11 +921,11 @@ export const ui: typeof en = {
     screen: (n: number) => `Scherm ${n} van 3`,
     s1: {
       title: "volg het\nmoeiteloos.",
-      body: "Geen rommelige spreadsheets meer. Je geld, overzichtelijk op één plek.",
+      body: "Upload een afschrift of koppel je eigen bank. arnaq leest alleen mee en verplaatst nooit geld.",
     },
     s2: {
       title: "zie wat er\nover is.",
-      body: "Zie waar je geld naartoe gaat en stel budgetten in die je op koers houden.",
+      body: "Zie waar je geld naartoe gaat, stel budgetten in en houd de BTW apart als je voor jezelf werkt.",
     },
     s3: {
       title: "maak je\ndoelen waar.",
