@@ -7,10 +7,8 @@ import { LOCALES, LOCALE_LABEL, type Locale } from "@/i18n/config";
 import { rememberLocale, useI18n } from "@/i18n/client";
 import { SettingsRow } from "./settings-list";
 
-const segment = (on: boolean) =>
-  `min-h-10 rounded-full px-3 text-[14px] transition-colors motion-reduce:transition-none ${
-    on ? "bg-surface text-ink font-semibold shadow-sm" : "text-ink-muted"
-  }`;
+// The app's own segmented control (.seg, as on Ahead): the chosen item is the frosted pill.
+const segment = "seg-item min-h-10 px-3 text-[14px] font-semibold motion-reduce:transition-none";
 
 /** Language and theme, as two rows of the settings list with a segmented choice each. */
 export function AppearanceSettings() {
@@ -40,7 +38,7 @@ export function AppearanceSettings() {
               role="radio"
               aria-checked={locale === value}
               onClick={() => chooseLocale(value)}
-              className={segment(locale === value)}
+              className={segment}
             >
               {LOCALE_LABEL[value]}
             </button>
@@ -60,7 +58,7 @@ export function AppearanceSettings() {
               role="radio"
               aria-checked={theme === value}
               onClick={() => applyTheme(value)}
-              className={segment(theme === value)}
+              className={segment}
             >
               {t.ui.theme[value]}
             </button>
