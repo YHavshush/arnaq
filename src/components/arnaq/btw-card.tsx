@@ -2,6 +2,7 @@ import type { Messages } from "@/i18n/messages";
 import type { Locale } from "@/i18n/config";
 import type { BtwSummary } from "@/lib/btw/summary";
 import { formatter } from "@/lib/view/format";
+import { SetAsideCard } from "./set-aside-card";
 
 /**
  * The BTW for one quarter: what to set aside, what is in the pocket, and what is still missing. `pot` is the part of the
@@ -19,6 +20,7 @@ export function BtwCard({
   locale: Locale;
 }) {
   const b = t.ui.btw;
+  const tc = t.ui.setAside;
   const { euro, dayLabel } = formatter(locale);
   // The pot is never more than what is still to set aside (btwPot), so it only fills the gap.
   const fromSavings = summary.paid ? 0 : Math.min(Math.max(pot, 0), summary.toSetAside);
@@ -32,47 +34,36 @@ export function BtwCard({
   const soFar = !btw.paid && !btw.complete;
   const until = dayLabel(btw.receipts.to);
   const due = dayLabel(btw.quarter.due);
-  const sentence = btw.paid
-    ? b.sentencePaid(dayLabel(btw.paid.date))
-    : btw.toSetAside > 0
-      ? soFar
-        ? b.sentenceMissingSoFar(euro(btw.toSetAside), until, due)
-        : b.sentenceMissing(euro(btw.toSetAside), due)
-      : soFar
-        ? b.sentenceCoveredSoFar(until, due)
-        : b.sentenceCovered(due);
-  const fill = btw.paid ? 1 : btw.owed > 0 ? Math.min(Math.max(btw.pocket, 0) / btw.owed, 1) : 0;
+  const missing = btw.toSetAside > 0;
+  const fill = btw.owed > 0 ? Math.min(Math.max(btw.pocket, 0) / btw.owed, 1) : 0;
   const lines: [string, string][] = [];
-  if (btw.paid) lines.push([b.paid, euro(btw.paid.amount)]);
   if (btw.paid && btw.fromOwnMoney > 0) lines.push([b.ownMoney, euro(btw.fromOwnMoney)]);
   if (btw.paid && btw.pocket > 0) lines.push([b.surplus, euro(btw.pocket)]);
   if (!btw.paid && surplus > 0) lines.push([b.surplus, euro(surplus)]);
   if (fromSavings > 0) lines.push([b.fromSavings, euro(fromSavings)]);
+  if (!btw.paid && !missing) lines.push([b.due, due]);
+  if (btw.paid)
+    return (
+      <SetAsideCard
+        label={b.paid}
+        amount={euro(btw.paid.amount)}
+        chip={{ status: "matched", label: tc.paidOn(dayLabel(btw.paid.date)) }}
+        lines={lines}
+      />
+    );
   return (
-    <div className="glass p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="text-[15px] font-semibold">{sentence}</p>
-        <p className="num text-[15px]">
-          {btw.paid
-            ? b.paidAmount(euro(btw.paid.amount))
-            : soFar
-              ? b.pocketOfSoFar(euro(btw.pocket), euro(btw.owed))
-              : b.pocketOf(euro(btw.pocket), euro(btw.owed))}
-        </p>
-      </div>
-      <div aria-hidden className="bg-track mt-2 h-1.5 overflow-hidden rounded-full">
-        <i className="bg-accent block h-full rounded-full" style={{ width: `${fill * 100}%` }} />
-      </div>
-      {lines.length > 0 && (
-        <dl className="mt-2 grid gap-1 text-[14px]">
-          {lines.map(([label, value]) => (
-            <div key={label} className="flex items-baseline justify-between gap-4">
-              <dt className="text-ink-muted">{label}</dt>
-              <dd className="num">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </div>
+    <SetAsideCard
+      label={missing ? tc.stillToSetAside : tc.setAside}
+      amount={euro(missing ? btw.toSetAside : btw.pocket)}
+      chip={
+        missing
+          ? { status: "expected", label: tc.payBy(due) }
+          : { status: "matched", label: tc.covered }
+      }
+      fill={fill}
+      progress={tc.ofSetAside(euro(btw.pocket), euro(btw.owed))}
+      note={soFar ? tc.countsUntil(until) : undefined}
+      lines={lines}
+    />
   );
 }

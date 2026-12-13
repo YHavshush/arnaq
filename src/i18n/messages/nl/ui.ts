@@ -88,10 +88,20 @@ export const ui: typeof en = {
       undone: "Ongedaan gemaakt",
     } as Record<string, string>,
   },
+  /** What the BTW card and the income tax card say alike (SetAsideCard). */
+  setAside: {
+    stillToSetAside: "Nog opzij te zetten",
+    setAside: "Opzij gezet",
+    covered: "Gedekt",
+    payBy: (date: string) => `Betaal uiterlijk ${date}`,
+    paidOn: (date: string) => `Betaald op ${date}`,
+    ofSetAside: (set: string, owed: string) => `${set} van ${owed} opzij gezet`,
+    countsUntil: (until: string) =>
+      `Telt wat er tot en met ${until} binnenkomt. Meer inkomsten kunnen het verhogen.`,
+  },
   btw: {
     title: (quarter: string) => `BTW ${quarter}`,
     aside: "de BTW in wat binnenkomt",
-    pocketOf: (pocket: string, owed: string) => `${pocket} van ${owed}`,
     owed: "BTW opzij te zetten",
     pocket: "In de BTW-pot",
     missing: "Nog opzij te zetten",
@@ -100,15 +110,6 @@ export const ui: typeof en = {
     due: "Uiterlijk",
     paid: "Betaald",
     ownMoney: "Waarvan eigen geld",
-    sentenceMissing: (amount: string, date: string) => `Zet nog ${amount} opzij vóór ${date}.`,
-    sentenceCovered: (date: string) => `De pot dekt het. Betaal uiterlijk ${date}.`,
-    sentencePaid: (date: string) => `Betaald op ${date}.`,
-    sentenceMissingSoFar: (amount: string, until: string, due: string) =>
-      `Zet nog ${amount} opzij voor wat er tot nu toe binnen is. Geld dat tot en met ${until} binnenkomt telt nog mee; betaal uiterlijk ${due}.`,
-    sentenceCoveredSoFar: (until: string, due: string) =>
-      `De pot dekt wat er tot nu toe binnen is. Geld dat tot en met ${until} binnenkomt telt nog mee; betaal uiterlijk ${due}.`,
-    pocketOfSoFar: (pocket: string, owed: string) => `${pocket} van ${owed} tot nu toe`,
-    paidAmount: (amount: string) => `${amount} betaald`,
     fromSavings: "Waarvan in je spaargeld",
     settings: {
       title: "BTW",
@@ -182,19 +183,8 @@ export const ui: typeof en = {
   incomeTax: {
     title: (year: number) => `Inkomstenbelasting ${year}`,
     aside: "apart gehouden van wat klanten betalen",
-    soFarOf: (soFar: string, expected: string, year: number) =>
-      `Tot nu toe opzij gezet ${soFar} van ${expected} verwacht voor ${year}`,
-    bill: (amount: string, year: number) => `Aanslag over ${year}: ${amount}`,
-    sentenceMissing: (amount: string) => `Zet nog ${amount} opzij om bij te blijven.`,
-    sentenceCovered: "De pot dekt wat je tot nu toe verschuldigd bent.",
-    sentenceMissingSoFar: (amount: string, until: string) =>
-      `Zet nog ${amount} opzij voor wat er tot nu toe binnen is. Geld dat tot en met ${until} binnenkomt telt nog mee.`,
-    sentenceCoveredSoFar: (until: string) =>
-      `De pot dekt wat er tot nu toe binnen is. Geld dat tot en met ${until} binnenkomt telt nog mee.`,
-    coveredOfSoFar: (covered: string, owed: string) => `${covered} van ${owed} tot nu toe`,
+    billLabel: (year: number) => `Aanslag over ${year}`,
     expected: (year: number) => `Verwacht over heel ${year}`,
-    sentenceBillMissing: (amount: string) => `Zet nog ${amount} opzij voor de aanslag.`,
-    sentenceBillCovered: "De pot dekt de rest van de aanslag.",
     rate: (rate: string) => `${rate}% van wat klanten tot nu toe betaalden, zonder BTW`,
     pocket: "In de pot voor inkomstenbelasting",
     fromSavings: "Waarvan in je spaargeld",

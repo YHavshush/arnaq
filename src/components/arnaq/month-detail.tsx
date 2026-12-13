@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { formatter } from "@/lib/view/format";
@@ -9,48 +10,63 @@ import type { PrognosePoint } from "@/lib/view/prognose";
 type Open = "income" | "expenses" | null;
 
 /**
- * The three numbers of one month (income, expenses, growth). Tapping Income or Expenses opens the parts
- * underneath, one at a time; tapping it again closes it.
+ * The three numbers of one month: income and expenses as two bars on one scale, and what is left. Tapping Income or
+ * Expenses (the chevron says so) opens the parts underneath, one at a time; tapping it again closes it.
  */
 export function MonthDetail({ point }: { point: PrognosePoint }) {
   const { locale, t } = useI18n();
   const { euro, euroSigned, dayLabel } = formatter(locale);
   const [open, setOpen] = useState<Open>(null);
   const panel = useId();
-  const tile = (which: Exclude<Open, null>, label: string, value: string) => (
+  // The two bars share one scale, so income against expenses reads at a glance.
+  const scale = Math.max(point.income, point.expenses, 1);
+  const row = (which: Exclude<Open, null>, label: string, value: number, bar: string) => (
     <button
       type="button"
       aria-expanded={open === which}
       aria-controls={panel}
       onClick={() => setOpen(open === which ? null : which)}
-      className={`bg-soft focus-visible:ring-accent grid min-h-14 cursor-pointer content-center justify-items-center gap-0.5 rounded-2xl px-2 py-2 outline-none focus-visible:ring-2 ${open === which ? "ring-accent/60 ring-2" : ""}`}
+      className="focus-visible:ring-accent grid min-h-12 cursor-pointer gap-1.5 rounded-xl px-1 py-1.5 text-left outline-none focus-visible:ring-2 active:opacity-70"
     >
-      <span className="text-ink-muted text-xs">{label}</span>
-      <span className="text-base font-semibold tracking-tight">{value}</span>
+      <span className="flex items-center justify-between gap-3">
+        <span className="flex items-center gap-1 text-[15px]">
+          {label}
+          <ChevronDown
+            aria-hidden
+            className={`text-ink-muted size-4 transition-transform ${open === which ? "rotate-180" : ""}`}
+          />
+        </span>
+        <span className="num text-base font-semibold tracking-tight">{euro(value)}</span>
+      </span>
+      <span aria-hidden className="bg-track block h-1.5 overflow-hidden rounded-full">
+        <i
+          className={`block h-full rounded-full ${bar}`}
+          style={{ width: `${(Math.max(value, 0) / scale) * 100}%` }}
+        />
+      </span>
     </button>
   );
   const growthColour = point.net > 0 ? "text-good" : point.net < 0 ? "text-bad" : "";
+  const estimated = point.kind === "mixed" || point.kind === "forecast";
 
   return (
-    <div className="grid gap-3">
-      <div className="num grid grid-cols-3 gap-2 text-center">
-        {tile(
+    <div className="grid gap-2">
+      <div className="grid gap-1">
+        {row(
           "income",
-          point.kind === "mixed" || point.kind === "forecast"
-            ? t.ui.chart.expectedIncome
-            : t.ui.chart.income,
-          euro(point.income),
+          estimated ? t.ui.chart.expectedIncome : t.ui.chart.income,
+          point.income,
+          "bg-good",
         )}
-        {tile(
+        {row(
           "expenses",
-          point.kind === "mixed" || point.kind === "forecast"
-            ? t.ui.chart.expectedExpenses
-            : t.ui.chart.expenses,
-          euro(point.expenses),
+          estimated ? t.ui.chart.expectedExpenses : t.ui.chart.expenses,
+          point.expenses,
+          "bg-accent",
         )}
-        <div className="bg-soft grid min-h-14 content-center justify-items-center gap-0.5 rounded-2xl px-2 py-2">
-          <span className="text-ink-muted text-xs">{t.ui.chart.growth}</span>
-          <span className={`text-base font-semibold tracking-tight ${growthColour}`}>
+        <div className="border-hair num mt-1 flex items-baseline justify-between gap-3 border-t px-1 pt-2.5">
+          <span className="text-[15px] font-semibold">{t.ui.chart.growth}</span>
+          <span className={`text-lg font-semibold tracking-tight ${growthColour}`}>
             {euroSigned(point.net)}
           </span>
         </div>

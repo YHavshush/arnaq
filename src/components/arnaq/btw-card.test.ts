@@ -31,14 +31,16 @@ const html = (btw: BtwSummary, locale: "en" | "nl" = "en") =>
 describe("BtwCard", () => {
   it("says what is still missing and by when", () => {
     const out = html(base);
-    expect(out).toContain("Set aside");
-    expect(out).toContain("31 Oct");
-    expect(out).toContain("€3,000 of €4,200".replace("€3,000", "€300").replace("€4,200", "€420"));
+    expect(out).toContain("Still to set aside");
+    expect(out).toContain("€120");
+    expect(out).toContain("Pay by 31 Oct");
+    expect(out).toContain("€300 of €420 set aside");
   });
   it("says the pocket covers it, and shows no 'missing' line", () => {
     const out = html({ ...base, pocket: 50000, toSetAside: 0 });
-    expect(out).toContain("The pocket covers it");
-    expect(out).not.toContain("Set aside €");
+    expect(out).toContain("Covered");
+    expect(out).not.toContain("Still to set aside");
+    expect(out).toContain("31 Oct");
   });
   it("shows the payment, own money and what is left once paid", () => {
     const out = html({
@@ -62,27 +64,30 @@ describe("BtwCard", () => {
       paid: { amount: 30000, date: "2026-10-29" },
       fromOwnMoney: 30000,
     });
-    expect(out).toContain("€300 paid");
+    expect(out).toContain("€300");
     expect(out).not.toContain("estimated");
     expect(out).not.toContain("€0 of €238");
   });
   it("speaks Dutch too", () => {
-    expect(html(base, "nl")).toContain("Zet nog");
+    expect(html(base, "nl")).toContain("Nog opzij te zetten");
   });
   it("while the quarter's money is still arriving, says it is what is set aside so far, not the whole quarter", () => {
     const out = html(soFar);
-    expect(out).toContain("Set aside €120 more for what has arrived so far.");
-    expect(out).toContain("Money arriving until 31 Jan still counts; pay by 31 Jan.");
-    expect(out).toContain("€300 of €420 so far");
+    expect(out).toContain("Still to set aside");
+    expect(out).toContain("Counts what arrived until 31 Jan. More income can raise it.");
+    expect(out).toContain("Pay by 31 Jan");
+    expect(out).toContain("€300 of €420 set aside");
     const covered = html({ ...soFar, pocket: 50000, toSetAside: 0 });
-    expect(covered).toContain("The pocket covers what has arrived so far.");
-    expect(covered).not.toContain("The pocket covers it.");
-    expect(html(soFar, "nl")).toContain("tot nu toe");
+    expect(covered).toContain("Covered");
+    expect(covered).toContain("Counts what arrived until 31 Jan.");
+    // A finished quarter has no such note.
+    expect(html(base)).not.toContain("Counts what arrived");
+    expect(html(soFar, "nl")).toContain("Telt wat er tot en met 31 jan binnenkomt");
   });
   it("once paid, the payment is what counts, money still arriving or not", () => {
     const out = html({ ...soFar, paid: { amount: 42000, date: "2027-01-20" }, toSetAside: 0 });
     expect(out).toContain("Paid on 20 Jan");
-    expect(out).not.toContain("so far");
+    expect(out).not.toContain("Counts what arrived");
   });
   describe("with the BTW pot inside the savings", () => {
     const withPot = (btw: BtwSummary, pot: number, locale: "en" | "nl" = "en") =>
@@ -92,17 +97,18 @@ describe("BtwCard", () => {
 
     it("counts the pot as set aside: covered, and says how much comes from the savings", () => {
       const out = withPot(owed, 16800);
-      expect(out).toContain("The pocket covers it.");
-      expect(out).toContain("€168 of €168");
+      expect(out).toContain("Covered");
+      expect(out).toContain("€168 of €168 set aside");
       expect(out).toContain("Of which in your savings");
-      expect(out).not.toContain("Set aside €");
+      expect(out).not.toContain("Still to set aside");
       expect(withPot(owed, 16800, "nl")).toContain("Waarvan in je spaargeld");
     });
 
     it("a pot smaller than the BTW leaves the rest to set aside", () => {
       const out = withPot(owed, 10000);
-      expect(out).toContain("Set aside €68 more");
-      expect(out).toContain("€100 of €168");
+      expect(out).toContain("Still to set aside");
+      expect(out).toContain("€68");
+      expect(out).toContain("€100 of €168 set aside");
     });
 
     it("no pot is today's card", () => {

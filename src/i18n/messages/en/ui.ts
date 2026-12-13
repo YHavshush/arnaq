@@ -84,10 +84,19 @@ export const ui = {
       undone: "Undone",
     } as Record<string, string>,
   },
+  /** What the BTW card and the income tax card say alike (SetAsideCard). */
+  setAside: {
+    stillToSetAside: "Still to set aside",
+    setAside: "Set aside",
+    covered: "Covered",
+    payBy: (date: string) => `Pay by ${date}`,
+    paidOn: (date: string) => `Paid on ${date}`,
+    ofSetAside: (set: string, owed: string) => `${set} of ${owed} set aside`,
+    countsUntil: (until: string) => `Counts what arrived until ${until}. More income can raise it.`,
+  },
   btw: {
     title: (quarter: string) => `BTW ${quarter}`,
     aside: "the BTW in what arrives",
-    pocketOf: (pocket: string, owed: string) => `${pocket} of ${owed}`,
     owed: "BTW to set aside",
     pocket: "In the BTW pocket",
     missing: "Still to set aside",
@@ -96,16 +105,6 @@ export const ui = {
     due: "Due",
     paid: "Paid",
     ownMoney: "Of which your own money",
-    sentenceMissing: (amount: string, date: string) => `Set aside ${amount} more before ${date}.`,
-    sentenceCovered: (date: string) => `The pocket covers it. Pay by ${date}.`,
-    sentencePaid: (date: string) => `Paid on ${date}.`,
-    /** While money for the quarter can still arrive (a payment lag, or a quarter that has not ended). */
-    sentenceMissingSoFar: (amount: string, until: string, due: string) =>
-      `Set aside ${amount} more for what has arrived so far. Money arriving until ${until} still counts; pay by ${due}.`,
-    sentenceCoveredSoFar: (until: string, due: string) =>
-      `The pocket covers what has arrived so far. Money arriving until ${until} still counts; pay by ${due}.`,
-    pocketOfSoFar: (pocket: string, owed: string) => `${pocket} of ${owed} so far`,
-    paidAmount: (amount: string) => `${amount} paid`,
     fromSavings: "Of which in your savings",
     settings: {
       title: "BTW",
@@ -180,22 +179,8 @@ export const ui = {
   incomeTax: {
     title: (year: number) => `Income tax ${year}`,
     aside: "kept apart from client income",
-    /** Estimate mode: the rate on what came in so far, of the rate on the whole year expected. */
-    soFarOf: (soFar: string, expected: string, year: number) =>
-      `Set aside so far ${soFar} of ${expected} expected for ${year}`,
-    /** Known mode: the amount on the aanslag. */
-    bill: (amount: string, year: number) => `Tax bill for ${year}: ${amount}`,
-    sentenceMissing: (amount: string) => `Set aside ${amount} more to keep up.`,
-    sentenceCovered: "The pocket covers what is owed so far.",
-    /** Estimate mode while the tax year is still running, worded like the BTW card. */
-    sentenceMissingSoFar: (amount: string, until: string) =>
-      `Set aside ${amount} more for what has arrived so far. Money arriving until ${until} still counts.`,
-    sentenceCoveredSoFar: (until: string) =>
-      `The pocket covers what has arrived so far. Money arriving until ${until} still counts.`,
-    coveredOfSoFar: (covered: string, owed: string) => `${covered} of ${owed} so far`,
+    billLabel: (year: number) => `Tax bill for ${year}`,
     expected: (year: number) => `Expected for all of ${year}`,
-    sentenceBillMissing: (amount: string) => `Set aside ${amount} more for the tax bill.`,
-    sentenceBillCovered: "The pocket covers the rest of the tax bill.",
     rate: (rate: string) => `${rate}% of client income so far, without BTW`,
     pocket: "In the income tax pocket",
     fromSavings: "Of which in your savings",
