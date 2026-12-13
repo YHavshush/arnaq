@@ -137,6 +137,24 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
+  /* With the grey tap flash off, every control still needs to answer a finger: anything tappable that has no press
+     state of its own dims a little while it is held (like iOS buttons). Controls with an active: class or the
+     glass/liquid dip keep their own. */
+  :where(a[href], button:not(:disabled), summary, [role="button"], label:has(input)) {
+    &:not([class*="active:"], .glass, .liquid):active {
+      opacity: 0.6;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(a[href], button, summary, [role="button"], label:has(input)) {
+    &:not([class*="active:"], [class*="transition"], .glass, .liquid) {
+      transition: opacity 150ms ease-out;
+    }
+    &:not([class*="active:"], .glass, .liquid):active {
+      transition-duration: 40ms;
+    }
+  }
 }
 
 /* Frosted card and floating nav. Values come from the theme tokens (glass-*). */
