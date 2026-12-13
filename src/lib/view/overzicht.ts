@@ -477,29 +477,19 @@ export function buildOverzicht({
   const variableSpent = Math.max(spent - paidFixed, 0);
   const attention = buildAttention({ overview, occurrences, today, locale });
 
-  // A line or two under the sentence: how much of the budget is gone and what is over.
+  // One short line under the sentence: what is free per day, the days to go, and what is over budget.
   let detail: string | null = null;
   if (basis === "budget" && used !== null && free !== null && progress > 0 && progress < 1) {
-    const d = messages[locale].view.overzicht.detail;
     const days = daysInMonth(month) - Number(today.slice(8, 10));
-    const pct = Math.round(used * 100);
-    const line =
-      free > 0 && days > 0
-        ? d.withPerDay(pct, days, euro(Math.floor(free / days)))
-        : d.withoutPerDay(pct, days);
     const over = rows
       .filter((r) => r.budget !== null && r.actual + r.planned > r.budget)
       .sort((a, b) => b.actual + b.planned - b.budget! - (a.actual + a.planned - a.budget!))
       .map((r) => categoryLabel(r.name, locale));
-    const overLine =
-      over.length === 0
-        ? ""
-        : over.length === 1
-          ? d.overOne(over[0])
-          : over.length === 2
-            ? d.overTwo(over[0], over[1])
-            : d.overMany(over[0], over[1], over.length - 2);
-    detail = overLine ? `${line} ${overLine}` : line;
+    detail = messages[locale].view.overzicht.detail.line(
+      days,
+      free > 0 && days > 0 ? euro(Math.floor(free / days)) : null,
+      over,
+    );
   }
 
   // Everyday spending through the month, one bar per day.
@@ -656,23 +646,21 @@ export function buildOverzicht({
     sentence: compact
       ? daysToGo(month, today, locale, used, pace?.budget != null && pace.tone === "warn")
       : sentenceFor({ month, today, budget, spent, fixedTotal, paidFixed, locale }),
-    // One line under the ring: what was spent, how much of it is fixed and how much everyday, and what came in.
+    // One line under the ring. Mid-month with a total budget: the short line above. Otherwise what was spent, how
+    // much of it is fixed and how much everyday, and what came in.
     detail:
-      spent > 0
-        ? [
-            messages[locale].view.overzicht.headerSpentSplit(
+      detail !== null && !compact
+        ? detail
+        : spent > 0
+          ? messages[locale].view.overzicht.headerSpentSplit(
               euroExact(spent),
               paidFixed > 0 ? euroExact(Math.min(paidFixed, spent)) : null,
               euroExact(Math.max(spent - paidFixed, 0)),
               euro(totals.incomeActual),
-            ),
-            compact ? null : detail,
-          ]
-            .filter(Boolean)
-            .join(" ")
-        : compact
-          ? messages[locale].view.overzicht.headerTotals(euro(spent), euro(totals.incomeActual))
-          : detail,
+            )
+          : compact
+            ? messages[locale].view.overzicht.headerTotals(euro(spent), euro(totals.incomeActual))
+            : null,
     attention,
     tiles,
     pace,
