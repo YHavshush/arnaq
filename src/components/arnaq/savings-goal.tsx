@@ -8,6 +8,7 @@ import { api, euroInputToCents } from "@/lib/client/api";
 import { formatter } from "@/lib/view/format";
 import { ErrorLine, Field, PrimaryButton, inputClass } from "./form";
 import { useSaveSavingsBalance } from "./savings-balance";
+import { CardField, HowItWorks, SettingsCard } from "./settings-list";
 import { useToast } from "./toast";
 
 const toInput = (cents: number | null, locale: Locale) =>
@@ -66,31 +67,41 @@ export function SavingsGoal({
   }
 
   return (
-    <form onSubmit={submit} className="glass grid gap-4 p-4">
-      <p className="text-ink-muted max-w-[56ch] text-[15px]">{s.intro}</p>
-      <Field label={s.balanceLabel} hint={s.balanceHint}>
-        <input
-          inputMode="decimal"
-          value={balanceText}
-          onChange={(e) => setBalanceText(e.target.value)}
-          placeholder={t.ui.savingsBalance.placeholder}
-          className={inputClass}
-        />
-      </Field>
-      {known && (
-        <p className="text-ink-muted max-w-[56ch] text-[14px]">
-          {s.anchorNote(formatter(locale).euro(anchor), formatter(locale).dayLabel(anchorDate))}
-        </p>
-      )}
-      <Field label={s.goalLabel} hint={s.goalHint}>
-        <input
-          inputMode="decimal"
-          value={goalText}
-          onChange={(e) => setGoalText(e.target.value)}
-          placeholder={s.goalPlaceholder}
-          className={inputClass}
-        />
-      </Field>
+    <form onSubmit={submit} className="grid gap-4">
+      <SettingsCard>
+        <CardField>
+          <Field label={s.balanceLabel}>
+            <input
+              inputMode="decimal"
+              value={balanceText}
+              onChange={(e) => setBalanceText(e.target.value)}
+              placeholder={t.ui.savingsBalance.placeholder}
+              className={inputClass}
+            />
+          </Field>
+          {known && (
+            <p className="text-ink-muted mt-1.5 text-[13px]">
+              {s.anchorNote(formatter(locale).euro(anchor), formatter(locale).dayLabel(anchorDate))}
+            </p>
+          )}
+        </CardField>
+        <CardField>
+          <Field label={s.goalLabel}>
+            <input
+              inputMode="decimal"
+              value={goalText}
+              onChange={(e) => setGoalText(e.target.value)}
+              placeholder={s.goalPlaceholder}
+              className={inputClass}
+            />
+          </Field>
+        </CardField>
+        <HowItWorks title={s.how}>
+          <p>{s.intro}</p>
+          <p>{s.balanceHint}</p>
+          <p>{s.goalHint}</p>
+        </HowItWorks>
+      </SettingsCard>
       <ErrorLine message={error} />
       <div className="flex flex-wrap items-center gap-3">
         <PrimaryButton type="submit" disabled={busy}>

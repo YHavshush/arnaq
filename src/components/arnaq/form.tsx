@@ -62,3 +62,61 @@ export function ErrorLine({ message }: { message: string | null }) {
     </p>
   ) : null;
 }
+
+/** An on/off switch. Put it inside a SwitchRow (a label), which gives it its name and a full-width tap target. */
+export function Switch({
+  checked,
+  onChange,
+  describedBy,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  describedBy?: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-describedby={describedBy}
+      onClick={() => onChange(!checked)}
+      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none ${
+        checked ? "bg-select" : "bg-track ring-hair ring-1 ring-inset"
+      }`}
+    >
+      <span
+        aria-hidden
+        className={`absolute top-[2px] left-[2px] size-[27px] rounded-full bg-white shadow-md transition-transform duration-200 motion-reduce:transition-none ${
+          checked ? "translate-x-5" : ""
+        }`}
+      />
+    </button>
+  );
+}
+
+/** One settings row with a switch: the name (and a short line under it) on the left, the switch on the right. */
+export function SwitchRow({
+  label,
+  hint,
+  hintId,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  hintId?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2.5">
+      <span className="min-w-0">
+        <span className="block text-[16px]">{label}</span>
+        {hint && (
+          <span id={hintId} className="text-ink-muted block text-[13px]">
+            {hint}
+          </span>
+        )}
+      </span>
+      {children}
+    </label>
+  );
+}

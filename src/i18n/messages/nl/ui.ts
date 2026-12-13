@@ -112,6 +112,12 @@ export const ui: typeof en = {
     fromSavings: "Waarvan in je spaargeld",
     settings: {
       title: "BTW",
+      lead: "arnaq houdt de BTW op je facturen apart, zodat het nooit lijkt op geld dat je kunt uitgeven.",
+      how: "Hoe de BTW wordt berekend",
+      clientsHow: "Hoe betalingen worden herkend",
+      potShort: "Je spaargeld telt eerst mee voor de BTW",
+      clientSummary: (lag: 0 | 1 | 2, rate: 21 | 0): string =>
+        `${rate}% BTW · ${lag === 0 ? "betaalt in dezelfde maand" : lag === 1 ? "betaalt ongeveer een maand later" : "betaalt ongeveer twee maanden later"}`,
       intro:
         "arnaq zet de BTW opzij die in wat je klanten je betalen zit (de betaling is inclusief BTW), en telt een overboeking naar sparen als BTW-geld wanneer het BTW-woord in de naam staat. Dat geld is verschuldigd, dus het telt niet mee in je spaargeld of vermogen.",
       clientsTitle: "Klanten die je facturen betalen",
@@ -210,6 +216,14 @@ export const ui: typeof en = {
     unpicked: "Telt niet meer als inkomstenbelasting",
     settings: {
       title: "Inkomstenbelasting",
+      lead: "arnaq houdt een deel van je klantinkomsten apart voor de aanslag, tegen het percentage dat je invult.",
+      how: "Hoe inkomstenbelasting apart wordt gezet",
+      moneyHow: "Hoe het belastinggeld wordt herkend",
+      potShort: "Telt mee na de BTW",
+      yearSummary: (rate: string, known: string | null) =>
+        known === null
+          ? `${rate}% van klantinkomsten zonder BTW · schatting`
+          : `${rate}% van klantinkomsten zonder BTW · aanslag ${known}`,
       intro:
         "arnaq rekent zelf geen belasting uit. Typ per belastingjaar het percentage dat je adviseur je geeft, en later het bedrag van de aanslag. arnaq past het percentage toe op wat je BTW-klanten je betalen, zonder de BTW, en houdt dat apart zoals de BTW, zodat het nooit lijkt op geld om uit te geven.",
       rule: "Een betaling aan de Belastingdienst telt als BTW, tenzij je hem op de jaarkaart bij Vooruit kiest als inkomstenbelasting. Een bankafschrift zegt niet voor welke belasting een betaling is, dus arnaq gokt nooit.",
@@ -296,7 +310,7 @@ export const ui: typeof en = {
     },
     paceTitle: "Tempo van de maand",
     paceAside: "alleen dagelijkse uitgaven",
-    paceBridge: (fixed: string) => `Vaste lasten (${fixed}) tellen hier niet mee.`,
+    paceBridge: (fixed: string) => `Betaalde vaste lasten (${fixed}) tellen hier niet mee.`,
     paceOf: (budget: string) => `van ${budget}`,
     paceAhead: (amount: string) => `${amount} onder het tempo`,
     paceBehind: (amount: string) => `${amount} boven het tempo`,
@@ -655,7 +669,7 @@ export const ui: typeof en = {
       plain("Alles staat in een categorie. Upload de volgende maand zodra je die hebt."),
     ],
     sentenceLeft: (): Sentence => [
-      plain("Kies bij elke transactie een categorie; ik onthoud je keuze."),
+      plain("Kies bij elke transactie een categorie; arnaq onthoudt je keuze."),
     ],
     sectionUpload: "Bestand uploaden",
     sectionSort: "Te sorteren",
@@ -758,6 +772,7 @@ export const ui: typeof en = {
       undo: "Ongedaan maken",
       undoFor: (name: string) => `Maak de categorie van ${name} ongedaan`,
       allCorrect: "Alles klopt",
+      showAll: (n: number) => `Toon alle ${n}`,
       more: (shown: number) => `De ${shown} nieuwste staan hier.`,
       alsoChanged: (n: number) =>
         n === 1
@@ -792,6 +807,28 @@ export const ui: typeof en = {
   settings: {
     title: "Instellingen",
     sub: "Je gegevens en je regels",
+    back: "Instellingen",
+    groups: { money: "Geld", data: "Je banken en gegevens", app: "App" },
+    rows: {
+      account: "Account en wachtwoord",
+      savings: "Spaardoel",
+      banks: "Bankkoppelingen",
+      categories: "Categorieën en regels",
+      backup: "Back-up en terugzetten",
+      erase: "Verwijder al mijn gegevens",
+    },
+    values: {
+      off: "Uit",
+      noGoal: "Geen doel",
+      goalOf: (saved: string, goal: string) => `${saved} van ${goal}`,
+      clients: (n: number) => (n === 1 ? "1 klant" : `${n} klanten`),
+      years: (n: number) => (n === 1 ? "1 belastingjaar" : `${n} belastingjaren`),
+      linked: (n: number) => `${n} gekoppeld`,
+      learned: (n: number) => `${n} geleerd`,
+    },
+    backupHow: "Wat zit er in een back-up",
+    backupTitle: "Back-up en terugzetten",
+    categoriesTitle: "Categorieën en regels",
     backup: "Back-up",
     backupBody:
       "Bewaar een kopie van alles wat arnaq van je weet. De back-up is één bestand dat je zelf bewaart; de lijst met transacties past in een spreadsheet.",
@@ -800,6 +837,8 @@ export const ui: typeof en = {
     appearance: "Taal en thema",
     savings: {
       title: "Spaardoel",
+      lead: "Geld dat je naar sparen zet telt mee.",
+      how: "Hoe sparen wordt geteld",
       toGo: (amount: string) => `nog ${amount}`,
       intro:
         "Geld dat je op sparen zet telt mee voor je doel, en geld dat je van je spaargeld haalt gaat eraf. Zet die regels op Sparen als je ze sorteert.",
@@ -812,9 +851,9 @@ export const ui: typeof en = {
       anchorNote: (amount: string, day: string) =>
         `Geteld vanaf ${amount} op ${day}, plus de spaarbewegingen sindsdien.`,
       potNote:
-        "Je BTW-pot zit in je spaargeld (zie BTW hieronder), dus je doel telt alleen het spaargeld dat na de BTW overblijft.",
+        "Je BTW-pot zit in je spaargeld (in te stellen onder BTW in Instellingen), dus je doel telt alleen het spaargeld dat na de BTW overblijft.",
       incomeTaxPotNote:
-        "Je pot voor inkomstenbelasting zit in je spaargeld (zie Inkomstenbelasting hieronder), dus je doel telt alleen het spaargeld dat daarna overblijft.",
+        "Je pot voor inkomstenbelasting zit in je spaargeld (in te stellen onder Inkomstenbelasting in Instellingen), dus je doel telt alleen het spaargeld dat daarna overblijft.",
       save: "Opslaan",
       saved: "Opgeslagen",
       errAmount: "Vul een bedrag in, bijvoorbeeld 1250 of 1250,50.",
@@ -900,11 +939,11 @@ export const ui: typeof en = {
     screen: (n: number) => `Scherm ${n} van 3`,
     s1: {
       title: "volg het\nmoeiteloos.",
-      body: "Geen rommelige spreadsheets meer. Je geld, overzichtelijk op één plek.",
+      body: "Upload een afschrift of koppel je eigen bank. arnaq leest alleen mee en verplaatst nooit geld.",
     },
     s2: {
       title: "zie wat er\nover is.",
-      body: "Zie waar je geld naartoe gaat en stel budgetten in die je op koers houden.",
+      body: "Zie waar je geld naartoe gaat, stel budgetten in en houd de BTW apart als je voor jezelf werkt.",
     },
     s3: {
       title: "maak je\ndoelen waar.",

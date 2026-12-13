@@ -109,6 +109,12 @@ export const ui = {
     fromSavings: "Of which in your savings",
     settings: {
       title: "BTW",
+      lead: "arnaq keeps the BTW on your invoices apart, so it never looks like money to spend.",
+      how: "How BTW is worked out",
+      clientsHow: "How payments are matched",
+      potShort: "Your savings count toward the BTW first",
+      clientSummary: (lag: 0 | 1 | 2, rate: 21 | 0): string =>
+        `${rate}% BTW · ${lag === 0 ? "pays in the same month" : lag === 1 ? "pays about a month later" : "pays about two months later"}`,
       intro:
         "arnaq sets aside the BTW inside what your clients pay you (the payment includes BTW), and counts a move to savings as BTW money when its name has the BTW word in it. That money is owed, so it is not part of your savings or net worth.",
       clientsTitle: "Clients who pay your invoices",
@@ -210,6 +216,14 @@ export const ui = {
     unpicked: "No longer counted as income tax",
     settings: {
       title: "Income tax",
+      lead: "arnaq keeps part of your client income apart for the tax bill, at the rate you type in.",
+      how: "How income tax is set aside",
+      moneyHow: "How the income tax money is found",
+      potShort: "Counted after the BTW",
+      yearSummary: (rate: string, known: string | null) =>
+        known === null
+          ? `${rate}% of client income without BTW · estimate`
+          : `${rate}% of client income without BTW · aanslag ${known}`,
       intro:
         "arnaq does no tax maths. Type the rate your adviser gives you for each tax year, and later the amount on the aanslag. arnaq applies the rate to what your BTW clients pay you, without the BTW, and keeps that apart like the BTW, so it never looks like money to spend.",
       rule: "A payment to the Belastingdienst counts as BTW unless you pick it as income tax on the year card on Ahead. Bank statements do not say which tax a payment is for, so arnaq never guesses.",
@@ -291,7 +305,7 @@ export const ui = {
     },
     paceTitle: "Pace of the month",
     paceAside: "everyday spending only",
-    paceBridge: (fixed: string) => `Fixed costs (${fixed}) are not counted here.`,
+    paceBridge: (fixed: string) => `Fixed costs paid so far (${fixed}) are not counted here.`,
     paceOf: (budget: string) => `of ${budget}`,
     paceAhead: (amount: string) => `${amount} under pace`,
     paceBehind: (amount: string) => `${amount} over pace`,
@@ -634,7 +648,7 @@ export const ui = {
       plain("Everything is in a category. Upload the next month when you have it."),
     ],
     sentenceLeft: (): Sentence => [
-      plain("Pick a category for each transaction; I'll remember your choice."),
+      plain("Pick a category for each transaction; arnaq remembers your choice."),
     ],
     sectionUpload: "Upload a file",
     sectionSort: "To sort",
@@ -736,6 +750,7 @@ export const ui = {
       undo: "Undo",
       undoFor: (name: string) => `Undo the category of ${name}`,
       allCorrect: "All correct",
+      showAll: (n: number) => `Show all ${n}`,
       more: (shown: number) => `The ${shown} newest are shown here.`,
       alsoChanged: (n: number) =>
         n === 1
@@ -769,6 +784,28 @@ export const ui = {
   settings: {
     title: "Settings",
     sub: "Your data and your rules",
+    back: "Settings",
+    groups: { money: "Money", data: "Your banks and data", app: "App" },
+    rows: {
+      account: "Account and password",
+      savings: "Savings goal",
+      banks: "Bank connections",
+      categories: "Categories and rules",
+      backup: "Backup and restore",
+      erase: "Delete all my data",
+    },
+    values: {
+      off: "Off",
+      noGoal: "No goal",
+      goalOf: (saved: string, goal: string) => `${saved} of ${goal}`,
+      clients: (n: number) => (n === 1 ? "1 client" : `${n} clients`),
+      years: (n: number) => (n === 1 ? "1 tax year" : `${n} tax years`),
+      linked: (n: number) => `${n} linked`,
+      learned: (n: number) => `${n} learned`,
+    },
+    backupHow: "What is in a backup",
+    backupTitle: "Backup and restore",
+    categoriesTitle: "Categories and rules",
     backup: "Backup",
     backupBody:
       "Keep a copy of everything arnaq knows about you. The backup is one file you store yourself; the list of transactions fits in a spreadsheet.",
@@ -777,6 +814,8 @@ export const ui = {
     appearance: "Language and theme",
     savings: {
       title: "Savings goal",
+      lead: "Money you move to savings counts toward it.",
+      how: "How savings are counted",
       toGo: (amount: string) => `${amount} to go`,
       intro:
         "Money you put into savings counts towards your goal, and money you take out of savings counts against it. Mark those lines as Savings when you sort them.",
@@ -789,9 +828,9 @@ export const ui = {
       anchorNote: (amount: string, day: string) =>
         `Counted from ${amount} on ${day}, plus the savings moves since.`,
       potNote:
-        "Your BTW pot is part of your savings (see BTW below), so your goal counts only the savings left after the BTW.",
+        "Your BTW pot is part of your savings (set under BTW in Settings), so your goal counts only the savings left after the BTW.",
       incomeTaxPotNote:
-        "Your income tax pot is part of your savings (see Income tax below), so your goal counts only the savings left after it.",
+        "Your income tax pot is part of your savings (set under Income tax in Settings), so your goal counts only the savings left after it.",
       save: "Save",
       saved: "Saved",
       errAmount: "Enter an amount, for example 1250 or 1250.50.",
@@ -877,11 +916,11 @@ export const ui = {
     screen: (n: number) => `Screen ${n} of 3`,
     s1: {
       title: "track\neffortlessly.",
-      body: "Say goodbye to messy spreadsheets. Streamline your money in one clean space.",
+      body: "Upload a bank statement or link your own bank. arnaq only reads; it never moves money.",
     },
     s2: {
       title: "see what's\nleft.",
-      body: "See where your money goes and set spending budgets that keep you on track.",
+      body: "See where your money goes, set budgets, and keep the BTW apart if you work for yourself.",
     },
     s3: {
       title: "secure your\ngoals.",

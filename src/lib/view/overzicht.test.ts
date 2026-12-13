@@ -231,13 +231,11 @@ describe("buildOverzicht: the parts the design adds", () => {
       ...over,
     });
 
-  it("explains the sentence: percent used, days left, per day, what is over budget", () => {
-    const o = base();
-    expect(o.detail).toMatch(/^Uitgegeven /);
-    expect(o.detail).toMatch(/\d+% van je budget is besteed of al gepland, met 9 dagen te gaan/);
-    expect(o.detail).toMatch(/Eten|Boodschappen|zit boven budget/);
-    expect(base({ locale: "en" as const }).detail).toMatch(
-      /of your budget is spent or already planned, with 9 days to go/,
+  it("one short line under the sentence: per day, days left, what is over budget", () => {
+    // Budget 2,000, spent 1,210 with 9 days to go: 790 free, 88 a day. Groceries is 70 over its 240.
+    expect(base().detail).toBe("€\u00a088 per dag · nog 9 dagen · Boodschappen te veel");
+    expect(base({ locale: "en" as const }).detail).toBe(
+      "€88 a day · 9 days to go · Groceries over",
     );
     // Nothing to say without a budget.
     expect(

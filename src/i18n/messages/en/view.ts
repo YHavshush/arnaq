@@ -163,14 +163,21 @@ export const view = {
       view: "View",
     },
     detail: {
-      withPerDay: (pct: number, days: number, perDay: string) =>
-        `${pct}% of your budget is spent or already planned, with ${days} ${days === 1 ? "day" : "days"} to go (${perDay} per day free).`,
-      withoutPerDay: (pct: number, days: number) =>
-        `${pct}% of your budget is spent or already planned, with ${days} ${days === 1 ? "day" : "days"} to go.`,
-      overOne: (a: string) => `${a} is over budget.`,
-      overTwo: (a: string, b: string) => `${a} and ${b} are over budget.`,
-      overMany: (a: string, b: string, more: number) =>
-        `${a}, ${b} and ${more} more are over budget.`,
+      /** The one line under the sentence, whole: what is free per day, the days to go, and what is over budget. */
+      line: (days: number, perDay: string | null, over: string[]) =>
+        [
+          perDay === null ? null : `${perDay} a day`,
+          `${days} ${days === 1 ? "day" : "days"} to go`,
+          over.length === 0
+            ? null
+            : over.length === 1
+              ? `${over[0]} over`
+              : over.length === 2
+                ? `${over[0]} and ${over[1]} over`
+                : `${over[0]}, ${over[1]} and ${over.length - 2} more over`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
     },
   },
   prognose: {
