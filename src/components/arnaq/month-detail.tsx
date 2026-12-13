@@ -10,7 +10,7 @@ import type { PrognosePoint } from "@/lib/view/prognose";
 type Open = "income" | "expenses" | null;
 
 /**
- * The three numbers of one month: income and expenses as two bars on one scale, and what is left. Tapping Income or
+ * The three numbers of one month: income, expenses and what is left. Tapping Income or
  * Expenses (the chevron says so) opens the parts underneath, one at a time; tapping it again closes it.
  */
 export function MonthDetail({ point }: { point: PrognosePoint }) {
@@ -18,9 +18,7 @@ export function MonthDetail({ point }: { point: PrognosePoint }) {
   const { euro, euroSigned, dayLabel } = formatter(locale);
   const [open, setOpen] = useState<Open>(null);
   const panel = useId();
-  // The two bars share one scale, so income against expenses reads at a glance.
-  const scale = Math.max(point.income, point.expenses, 1);
-  const row = (which: Exclude<Open, null>, label: string, value: number, bar: string) => (
+  const row = (which: Exclude<Open, null>, label: string, value: number) => (
     <button
       type="button"
       aria-expanded={open === which}
@@ -38,12 +36,6 @@ export function MonthDetail({ point }: { point: PrognosePoint }) {
         </span>
         <span className="num text-base font-semibold tracking-tight">{euro(value)}</span>
       </span>
-      <span aria-hidden className="bg-track block h-1.5 overflow-hidden rounded-full">
-        <i
-          className={`block h-full rounded-full ${bar}`}
-          style={{ width: `${(Math.max(value, 0) / scale) * 100}%` }}
-        />
-      </span>
     </button>
   );
   const growthColour = point.net > 0 ? "text-good" : point.net < 0 ? "text-bad" : "";
@@ -52,17 +44,11 @@ export function MonthDetail({ point }: { point: PrognosePoint }) {
   return (
     <div className="grid gap-2">
       <div className="grid gap-1">
-        {row(
-          "income",
-          estimated ? t.ui.chart.expectedIncome : t.ui.chart.income,
-          point.income,
-          "bg-good",
-        )}
+        {row("income", estimated ? t.ui.chart.expectedIncome : t.ui.chart.income, point.income)}
         {row(
           "expenses",
           estimated ? t.ui.chart.expectedExpenses : t.ui.chart.expenses,
           point.expenses,
-          "bg-accent",
         )}
         <div className="border-hair num mt-1 flex items-baseline justify-between gap-3 border-t px-1 pt-2.5">
           <span className="text-[15px] font-semibold">{t.ui.chart.growth}</span>
