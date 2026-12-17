@@ -10,6 +10,7 @@ import postgres from "postgres";
 import { DEFAULT_BTW_INCOME_MATCH, DEFAULT_BTW_PAYMENT_LAG } from "@/lib/btw/defaults";
 import { BTW_RATE_PERCENT } from "@/lib/btw/rate";
 import { seedDefaults } from "@/lib/categories/seed";
+import { postgresClientOptions } from "./pooler";
 import * as schema from "./schema";
 
 /** Either database, or a transaction on one. All app code takes this. */
@@ -17,17 +18,6 @@ export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 const migrationsFolder = () => path.join(process.cwd(), "drizzle");
 const isPostgresUrl = (s: string) => /^postgres(ql)?:\/\//i.test(s);
-
-/** Hosted databases must use TLS; only a local server may go without. */
-function sslFor(url: string): "require" | undefined {
-  try {
-    const u = new URL(url);
-    if (u.searchParams.has("sslmode") || u.searchParams.has("ssl")) return undefined;
-    return ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname) ? undefined : "require";
-  } catch {
-    return "require";
-  }
-}
 
 /** First row of a query, or undefined. Replaces SQLite's `.get()`. */
 export async function first<T>(query: PromiseLike<T[]>): Promise<T | undefined> {
@@ -73,16 +63,8 @@ const APP_ROLE = "arnaq_app";
  */
 export async function createDb(location: string, opts: CreateOptions = {}): Promise<Db> {
   if (isPostgresUrl(location)) {
-    // prepare: false keeps this working through Supabase's transaction pooler (port 6543).
-    // Every serverless instance keeps its own connections, and Supabase's session pooler (port 5432) allows only 15 in
-    // all: few per instance, and let idle ones go, so old instances do not hold the pool full ("max clients reached").
-    const client = postgres(location, {
-      prepare: false,
-      ssl: sslFor(location),
-      max: 3,
-      idle_timeout: 10,
-      connect_timeout: 15,
-    });
+    // Options and why: see postgresClientOptions.
+    const client = postgres(location, postgresClientOptions(location));
     const db = drizzlePostgres(client, { schema });
     if (opts.migrate) await migratePostgres(db, { migrationsFolder: migrationsFolder() });
     return db;

@@ -5,6 +5,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Keep a visited page in the browser for 30 s, so switching tabs back shows it at once instead of asking the server
+    // again (~1 s for today and ahead). Every change is followed by router.refresh(), which empties this cache, so no
+    // page shows numbers from before a change (tests/client-cache.test.ts guards that).
+    staleTimes: { dynamic: 30 },
+  },
   // PGlite loads its WASM and data files from its own package folder at runtime.
   serverExternalPackages: ["@electric-sql/pglite"],
   // Headers every response gets. The CSP is report-only in production until it has been checked on the
