@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { schema, type Db } from "@/db";
+import { readOnce } from "@/db/read-cache";
 import { getBtwSettings } from "@/lib/btw/settings";
 import { getBtwSummary, mentions } from "@/lib/btw/summary";
 import { taxPots } from "@/lib/income-tax/pot";
@@ -48,15 +49,26 @@ const monthRange = (today: string) => {
  * out of savings is a withdrawal (saved goes down). Only rows in the account's own currency count.
  * The BTW pocket is not savings: that money is owed to the tax office, so its moves are left out.
  */
-export async function getSavingsSummary(
+export function getSavingsSummary(
+  db: Db,
+  opts: { today: string; month?: string },
+): Promise<SavingsSummary> {
+  return readOnce(db, `savingsSummary:${opts.today}:${opts.month ?? opts.today.slice(0, 7)}`, () =>
+    readSavingsSummary(db, opts),
+  );
+}
+
+async function readSavingsSummary(
   db: Db,
   opts: { today: string; month?: string },
 ): Promise<SavingsSummary> {
   // `month` (YYYY-MM) is the month shown on the page; without it, the month of `today`.
   const { from, to } = monthRange(opts.month ? `${opts.month}-01` : opts.today);
-  const settings = await getSavingsSettings(db);
-  const { pocket, potInSavings } = await getBtwSettings(db);
-  const incomeTax = await loadIncomeTax(db);
+  const [settings, { pocket, potInSavings }, incomeTax] = await Promise.all([
+    getSavingsSettings(db),
+    getBtwSettings(db),
+    loadIncomeTax(db),
+  ]);
   const moves = (
     await db
       .select({

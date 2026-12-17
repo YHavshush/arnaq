@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { ensureSavingsCategory, ensureTaxesCategory, seedDefaults } from "@/lib/categories/seed";
 import type { Db } from "./index";
+import { withReadCache } from "./read-cache";
 import { schema } from "./index";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -87,7 +88,8 @@ export async function withUser<T>(
         await ensureTaxesCategory(tx);
       }
     }
-    return await fn(tx);
+    // Repeated reads inside the request are answered once (see read-cache.ts).
+    return await fn(withReadCache(tx));
   });
   seeded.add(userId);
   return result;

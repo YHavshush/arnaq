@@ -11,6 +11,7 @@ import {
 import { BTW_RATE_PERCENT, isBtwVatPercent, type BtwVatPercent } from "./rate";
 import { BtwError, cleanBtwName } from "./names";
 import { words } from "./words";
+import { readOnce } from "@/db/read-cache";
 
 /**
  * The person's BTW clients: which money that comes in carries BTW, which quarter it counts for, and at what rate.
@@ -109,9 +110,14 @@ function toClient(r: { id: number; name: string; paymentLag: number; vatPercent:
 }
 
 /** The person's clients, oldest first (the order the matcher breaks ties in). */
-export async function getBtwClients(db: Db): Promise<BtwClient[]> {
-  const rows = await db.select(columns).from(schema.btwClients).orderBy(asc(schema.btwClients.id));
-  return rows.map(toClient);
+export function getBtwClients(db: Db): Promise<BtwClient[]> {
+  return readOnce(db, "btwClients", async () => {
+    const rows = await db
+      .select(columns)
+      .from(schema.btwClients)
+      .orderBy(asc(schema.btwClients.id));
+    return rows.map(toClient);
+  });
 }
 
 /** The person's clients and the matcher over them, for code that matches many payments or items. */
@@ -220,4 +226,3 @@ export async function replaceBtwClients(db: Db, entries: readonly unknown[]): Pr
   if (kept.length > 0) await db.insert(schema.btwClients).values(kept);
   return kept.length;
 }
-

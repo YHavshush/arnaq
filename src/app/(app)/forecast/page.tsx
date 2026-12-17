@@ -39,11 +39,16 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
   const query = await searchParams;
   const months = parseHorizon(query.months);
   const { p, btw, worth, taxPayments } = await pageDb(async (db) => {
-    const worth = await loadNetWorth(db, today);
-    return {
+    // Asked at once: each is a round trip on the hosted database, and repeated reads are answered once.
+    const [worth, p, btw] = await Promise.all([
+      loadNetWorth(db, today),
       // One way of working it out: the budget where you set one (carried forward), your average for the rest.
-      p: await loadPrognose(db, today, months, locale, "budget"),
-      btw: await getBtwSummary(db, { today }),
+      loadPrognose(db, today, months, locale, "budget"),
+      getBtwSummary(db, { today }),
+    ]);
+    return {
+      p,
+      btw,
       worth,
       // The payments to the tax office a year card offers to pick as income tax: from the oldest open year on.
       taxPayments:

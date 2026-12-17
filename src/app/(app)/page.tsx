@@ -96,8 +96,17 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const f = formatter(locale);
   const today = todayIso();
   const month = parseMonth((await searchParams).month, today.slice(0, 7));
-  const o = await pageDb((db) => loadOverzicht(db, month, today, locale));
-  const offerSample = !o.hasActivity && (await pageDb((db) => canLoadSample(db)));
+  const isCurrentMonth = month === today.slice(0, 7);
+  // One database session for the whole page: every question in it is a round trip, and the savings summary is
+  // shared with loadOverzicht (read once, see read-cache.ts).
+  const { o, offerSample, savings } = await pageDb(async (db) => {
+    const o = await loadOverzicht(db, month, today, locale);
+    return {
+      o,
+      offerSample: !o.hasActivity && (await canLoadSample(db)),
+      savings: o.hasActivity && isCurrentMonth ? await getSavingsSummary(db, { today }) : null,
+    };
+  });
   const step = {
     prev: `/?month=${o.prev}`,
     next: `/?month=${o.next}`,
@@ -121,10 +130,7 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     );
 
   // Asked on the current month only: once for the savings balance, then now and then whether it still matches.
-  const prompt =
-    month === today.slice(0, 7)
-      ? savingsPrompt(await pageDb((db) => getSavingsSummary(db, { today })), today)
-      : null;
+  const prompt = savings ? savingsPrompt(savings, today) : null;
   const shown = o.rows.slice(0, 5);
   const rest = o.rows.slice(5);
   return (

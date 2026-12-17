@@ -1,5 +1,6 @@
 import { and, eq, gte, lt, lte } from "drizzle-orm";
 import { schema, type Db } from "@/db";
+import { readOnce } from "@/db/read-cache";
 import { btwClientMatcher, getBtwClients, type BtwClientRule } from "./clients";
 import { DEFAULT_BTW_INCOME_MATCH, DEFAULT_BTW_POCKET_MATCH } from "./defaults";
 import {
@@ -147,7 +148,7 @@ export interface BtwSummary {
  * all added up. The quarter itself, its due date and where the payment to the tax office is looked for do not move.
  * `clients` replaces the person's saved list (tests, previews).
  */
-export async function getBtwSummary(
+export function getBtwSummary(
   db: Db,
   opts: {
     today: string;
@@ -155,8 +156,19 @@ export async function getBtwSummary(
     pocketMatch?: string;
   },
 ): Promise<BtwSummary> {
-  const settings = await getBtwSettings(db);
-  const clients = opts.clients ?? (await getBtwClients(db));
+  return readOnce(db, `btwSummary:${JSON.stringify(opts)}`, () => readBtwSummary(db, opts));
+}
+
+async function readBtwSummary(
+  db: Db,
+  opts: {
+    today: string;
+    clients?: readonly BtwClientRule[];
+    pocketMatch?: string;
+  },
+): Promise<BtwSummary> {
+  const [settings, savedClients] = await Promise.all([getBtwSettings(db), getBtwClients(db)]);
+  const clients = opts.clients ?? savedClients;
   const pocketMatch = opts.pocketMatch ?? settings.pocket;
   const quarter = btwQuarter(opts.today);
   const windows = new Map(clients.map((c) => [c, btwReceiptWindow(quarter, c.paymentLag)]));
