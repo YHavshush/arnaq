@@ -19,6 +19,28 @@ const TODAY = "2026-10-21";
 const n = async (db: Db, table: PgTable) => (await db.select({ n: count() }).from(table))[0].n;
 
 describe("sample data", () => {
+  it("is written in the language of the person: English names for English, Dutch for Dutch", async () => {
+    const en = await createDb(":memory:");
+    await loadSample(en, TODAY, "en");
+    const enNames = (await en.select().from(schema.recurringItems)).map((i) => i.name);
+    expect(enNames).toEqual(expect.arrayContaining(["Rent", "Salary", "Gym"]));
+    expect(enNames).not.toContain("Huur");
+    const enShops = (await en.select().from(schema.transactions)).map((t) => t.counterparty);
+    expect(enShops).toContain("Landlord Example");
+    expect(enShops).not.toContain("Verhuurder Voorbeeld");
+
+    const nl = await createDb(":memory:");
+    await loadSample(nl, TODAY, "nl");
+    const nlNames = (await nl.select().from(schema.recurringItems)).map((i) => i.name);
+    expect(nlNames).toEqual(expect.arrayContaining(["Huur", "Salaris", "Sportschool"]));
+
+    // "Use my own" removes the sample whichever language it was loaded in.
+    expect(await clearSample(en, TODAY)).toBe(true);
+    expect(await clearSample(nl, TODAY)).toBe(true);
+    expect(await n(en, schema.recurringItems)).toBe(0);
+    expect(await n(nl, schema.recurringItems)).toBe(0);
+  });
+
   it("fills an empty account with a marked sample account, months of payments, fixed items and budgets", async () => {
     const db = await createDb(":memory:");
     expect(await hasSample(db)).toBe(false);
@@ -126,7 +148,7 @@ describe("sample data", () => {
     await createRecurringItem(
       db,
       {
-        name: "Gym",
+        name: "Climbing hall",
         type: "expense",
         matchCounterparty: "Basic-Fit",
         expectedAmount: 2999,
@@ -139,9 +161,9 @@ describe("sample data", () => {
     );
     await expect(clearSample(db, TODAY)).resolves.toBe(true);
     expect(await n(db, schema.transactions)).toBe(0);
-    // Both survive: the edited Spotify (a changed item is theirs now) and their own Gym.
+    // Both survive: the edited Spotify (a changed item is theirs now) and their own item.
     expect((await db.select().from(schema.recurringItems)).map((i) => i.name).sort()).toEqual([
-      "Gym",
+      "Climbing hall",
       "Spotify",
     ]);
     // No occurrence points at a transaction that is gone.

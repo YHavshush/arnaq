@@ -126,7 +126,9 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
               ? t.ui.forecast.captionSpend(p.points.at(-1)?.label ?? "")
               : p.netWorth
                 ? t.ui.forecast.captionWorth(p.points.at(-1)?.label ?? "")
-                : t.ui.forecast.caption(p.points.at(-1)?.label ?? "")
+                : p.growth < 0
+                  ? t.ui.forecast.captionLess(p.points.at(-1)?.label ?? "")
+                  : t.ui.forecast.caption(p.points.at(-1)?.label ?? "")
         }
         split={
           nowRing
@@ -182,7 +184,7 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
                 href={`/plan?months=${months}`}
                 aria-label={t.ui.forecast.editPlan}
                 title={t.ui.forecast.editPlan}
-                className="bg-action text-action-ink inline-flex size-9 items-center justify-center rounded-full"
+                className="tap bg-action text-action-ink inline-flex size-9 items-center justify-center rounded-full"
               >
                 <Pencil className="size-4" aria-hidden />
               </Link>
@@ -193,7 +195,7 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
                   key={h}
                   href={`/forecast?months=${h}`}
                   current={h === months}
-                  className="seg-item inline-flex min-h-9 min-w-9 items-center justify-center px-2.5 text-sm font-semibold"
+                  className="tap seg-item inline-flex min-h-9 min-w-9 items-center justify-center px-2.5 text-sm font-semibold"
                 >
                   {h}
                 </StepLink>
