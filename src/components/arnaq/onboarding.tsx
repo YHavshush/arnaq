@@ -18,7 +18,7 @@ import { LanguageSwitcher } from "./language-switcher";
 import { LETTER_A, LETTER_Q } from "./logo";
 import { Ring } from "./ring";
 
-const EASE = "cubic-bezier(.3,.8,.3,1)";
+export const EASE = "cubic-bezier(.3,.8,.3,1)";
 const BLUE = { stroke: "var(--ring-accent-from)" } as const;
 const PURPLE = { stroke: "var(--ring-accent-to)" } as const;
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -30,7 +30,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
  */
 const TINT = (a: string, b: string) =>
   `linear-gradient(165deg, color-mix(in oklab, var(${a}) 26%, var(--canvas)), color-mix(in oklab, var(${b}) 22%, var(--canvas)) 55%, var(--page-end))`;
-const BACKGROUNDS = [
+export const BACKGROUNDS = [
   TINT("--ring-accent-from", "--ring-accent-to"),
   TINT("--ring-good-from", "--ring-accent-from"),
   TINT("--ring-accent-to", "--ring-accent-from"),
@@ -63,7 +63,7 @@ const count = (
   raf = requestAnimationFrame(step);
   return () => cancelAnimationFrame(raf);
 };
-const play = (el: Element | null, kf: Keyframe[], o: KeyframeAnimationOptions): Stop => {
+export const play = (el: Element | null, kf: Keyframe[], o: KeyframeAnimationOptions): Stop => {
   if (!el || reducedMotion()) return () => {};
   const a = el.animate(kf, { fill: "both", ...o });
   return () => a.cancel();
@@ -86,7 +86,7 @@ const breathe = (el: Element | null, delay: number, k: number): Stop =>
   });
 
 /** Calls `run` whenever the screen becomes the active one, and cleans up when it leaves. */
-function useOnActive(
+export function useOnActive(
   active: boolean,
   root: RefObject<HTMLElement | null>,
   run: (el: HTMLElement) => Stop[],
@@ -110,7 +110,8 @@ function useOnActive(
   }, [active, ...deps]);
 }
 
-const q = <T extends Element>(el: HTMLElement, sel: string) => el.querySelector(sel) as T | null;
+export const q = <T extends Element>(el: HTMLElement, sel: string) =>
+  el.querySelector(sel) as T | null;
 
 /**
  * The glow behind the visuals: two soft layers (a core and a larger halo) that rise slowly into view, then
@@ -118,19 +119,19 @@ const q = <T extends Element>(el: HTMLElement, sel: string) => el.querySelector(
  * Both fade to nothing at their edge. Under reduced motion they just sit there. `steady` skips the rise: the glow is
  * painted from the first frame (screen 1) and only breathes and drifts.
  */
-function Glow({ vault = false, steady = false }: { vault?: boolean; steady?: boolean }) {
+export function Glow({ vault = false, steady = false }: { vault?: boolean; steady?: boolean }) {
   return (
     <>
       <div
         data-glow
         aria-hidden
-        className={`absolute size-[340px] rounded-full ${steady ? "" : "opacity-0"}`}
+        className={`pointer-events-none absolute size-[340px] rounded-full ${steady ? "" : "opacity-0"}`}
         style={{ background: vault ? "var(--onb-glow-vault)" : "var(--onb-glow)" }}
       />
       <div
         data-glow2
         aria-hidden
-        className={`absolute size-[430px] rounded-full ${steady ? "" : "opacity-0"}`}
+        className={`pointer-events-none absolute size-[430px] rounded-full ${steady ? "" : "opacity-0"}`}
         style={{ background: vault ? "var(--onb-glow-vault-2)" : "var(--onb-glow-2)" }}
       />
     </>
@@ -142,7 +143,7 @@ function Glow({ vault = false, steady = false }: { vault?: boolean; steady?: boo
  * (screen 3). "steady" has no rise at all: the layers are already there and only breathe and drift (screen 1, which
  * pairs it with `<Glow steady />`).
  */
-function glowStops(el: HTMLElement, kind: "rise" | "fromZero" | "steady" = "rise"): Stop[] {
+export function glowStops(el: HTMLElement, kind: "rise" | "fromZero" | "steady" = "rise"): Stop[] {
   const main = q(el, "[data-glow]");
   const wide = q(el, "[data-glow2]");
   if (reducedMotion()) {
@@ -593,7 +594,7 @@ function setCookie(name: string) {
 }
 
 /** The headline and the text under it rise in softly, one after the other, each time their screen comes into view. */
-function Reveal({
+export function Reveal({
   active,
   className,
   children,
