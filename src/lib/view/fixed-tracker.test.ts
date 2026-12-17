@@ -26,7 +26,11 @@ const item = (over: Partial<RecurringItem>): RecurringItem => ({
   ...over,
 });
 
-const occ = (it: RecurringItem, month: string, over: Partial<OccurrenceView> = {}): OccurrenceView => {
+const occ = (
+  it: RecurringItem,
+  month: string,
+  over: Partial<OccurrenceView> = {},
+): OccurrenceView => {
   const expectedDate = `${month}-${String(it.dayOfMonth).padStart(2, "0")}`;
   return {
     id: nextId++,
@@ -100,7 +104,14 @@ describe("buildFixedTracker", () => {
       ],
     );
     const cells = t.expenses.rows[0].cells;
-    expect(cells.map((c) => c.kind)).toEqual(["paid", "late", "missed", "paid", "expected", "expected"]);
+    expect(cells.map((c) => c.kind)).toEqual([
+      "paid",
+      "late",
+      "missed",
+      "paid",
+      "expected",
+      "expected",
+    ]);
     expect(cells[0]).toMatchObject({ amount: 48100, lateDays: null, transactionMonth: "2026-07" });
     expect(cells[1]).toMatchObject({ amount: 48150, lateDays: 3, transactionMonth: "2026-08" });
     expect(cells[2]).toMatchObject({ amount: 48100, lateDays: null, transactionMonth: null });
@@ -132,7 +143,12 @@ describe("buildFixedTracker", () => {
   });
 
   it("leaves the cells before an item's start empty and plans the ones ahead that are not stored yet", () => {
-    const newer = item({ name: "Netflix", startDate: "2026-09-10", dayOfMonth: 10, expectedAmount: 2100 });
+    const newer = item({
+      name: "Netflix",
+      startDate: "2026-09-10",
+      dayOfMonth: 10,
+      expectedAmount: 2100,
+    });
     const t = build([newer], [paid(newer, "2026-09", 10), paid(newer, "2026-10", 10)]);
     expect(t.expenses.rows[0].cells.map((c) => c.kind)).toEqual([
       "none",
@@ -147,7 +163,12 @@ describe("buildFixedTracker", () => {
   });
 
   it("leaves months empty where a quarterly item has nothing", () => {
-    const tax = item({ name: "Tax", frequency: "quarterly", startDate: "2026-01-15", dayOfMonth: 15 });
+    const tax = item({
+      name: "Tax",
+      frequency: "quarterly",
+      startDate: "2026-01-15",
+      dayOfMonth: 15,
+    });
     const t = build([tax], [paid(tax, "2026-07", 15)]);
     expect(t.expenses.rows[0].cells.map((c) => c.kind)).toEqual([
       "paid",

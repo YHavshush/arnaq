@@ -5,6 +5,7 @@ import { mentions } from "@/lib/btw/words";
 import { addMonths } from "@/lib/recurring/dates";
 import { getIncomeTaxSettings } from "./settings";
 import { getIncomeTaxYears, type IncomeTaxYear } from "./years";
+import { readOnce } from "@/db/read-cache";
 
 /**
  * What the income tax reserve needs to know, read once: is it working at all, which years count, and the pocket words.
@@ -28,16 +29,24 @@ export interface IncomeTaxState {
 export const countsYear = (y: Pick<IncomeTaxYear, "rate" | "knownAmount">) =>
   y.rate > 0 || y.knownAmount !== null;
 
-export async function loadIncomeTax(db: Db): Promise<IncomeTaxState> {
-  const settings = await getIncomeTaxSettings(db);
-  const years = settings.on ? (await getIncomeTaxYears(db)).filter(countsYear) : [];
+export function loadIncomeTax(db: Db): Promise<IncomeTaxState> {
+  return readOnce(db, "incomeTaxState", () => readIncomeTax(db));
+}
+
+async function readIncomeTax(db: Db): Promise<IncomeTaxState> {
+  const [settings, allYears, btw] = await Promise.all([
+    getIncomeTaxSettings(db),
+    getIncomeTaxYears(db),
+    getBtwSettings(db),
+  ]);
+  const years = settings.on ? allYears.filter(countsYear) : [];
   const active = years.length > 0;
   return {
     active,
     on: settings.on,
     years,
     pocket: active ? settings.pocket : null,
-    btwPocket: (await getBtwSettings(db)).pocket,
+    btwPocket: btw.pocket,
     potInSavings: active && settings.potInSavings,
   };
 }

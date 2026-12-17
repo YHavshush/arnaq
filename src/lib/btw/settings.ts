@@ -1,6 +1,7 @@
 import { schema, type Db } from "@/db";
 import { DEFAULT_BTW_POCKET_MATCH } from "./defaults";
 import { BtwError, cleanBtwName } from "./names";
+import { readOnce } from "@/db/read-cache";
 
 export { BtwError, cleanBtwName };
 
@@ -19,7 +20,11 @@ export interface BtwSettings {
   potInSavings: boolean;
 }
 
-export async function getBtwSettings(db: Db): Promise<BtwSettings> {
+export function getBtwSettings(db: Db): Promise<BtwSettings> {
+  return readOnce(db, "btwSettings", () => readBtwSettings(db));
+}
+
+async function readBtwSettings(db: Db): Promise<BtwSettings> {
   const [row] = await db
     .select({ pocket: schema.userSettings.btwPocket, pot: schema.userSettings.btwPotInSavings })
     .from(schema.userSettings);

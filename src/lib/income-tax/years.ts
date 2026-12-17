@@ -10,6 +10,7 @@ import {
   MIN_TAX_YEAR,
 } from "./rate";
 import { IncomeTaxError } from "./settings";
+import { readOnce } from "@/db/read-cache";
 
 /**
  * The person's tax years: the reserve rate the adviser gave for each (basis points), and the real amount from the
@@ -41,11 +42,13 @@ const columns = {
 };
 
 /** The person's tax years, oldest first. */
-export async function getIncomeTaxYears(db: Db): Promise<IncomeTaxYear[]> {
-  return await db
-    .select(columns)
-    .from(schema.incomeTaxYears)
-    .orderBy(asc(schema.incomeTaxYears.year));
+export function getIncomeTaxYears(db: Db): Promise<IncomeTaxYear[]> {
+  return readOnce(
+    db,
+    "incomeTaxYears",
+    async () =>
+      await db.select(columns).from(schema.incomeTaxYears).orderBy(asc(schema.incomeTaxYears.year)),
+  );
 }
 
 function readYear(v: unknown): number {

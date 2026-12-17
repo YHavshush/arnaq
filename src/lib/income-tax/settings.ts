@@ -3,6 +3,7 @@ import { DEFAULT_BTW_POCKET_MATCH } from "@/lib/btw/defaults";
 import { BtwError, cleanBtwName } from "@/lib/btw/names";
 import { words } from "@/lib/btw/words";
 import { DEFAULT_INCOME_TAX_POCKET_MATCH } from "./rate";
+import { readOnce } from "@/db/read-cache";
 
 /** A value about the income tax reserve that cannot be stored (English; translated at the API edge). */
 export class IncomeTaxError extends Error {}
@@ -19,7 +20,11 @@ export interface IncomeTaxSettings {
   potInSavings: boolean;
 }
 
-export async function getIncomeTaxSettings(db: Db): Promise<IncomeTaxSettings> {
+export function getIncomeTaxSettings(db: Db): Promise<IncomeTaxSettings> {
+  return readOnce(db, "incomeTaxSettings", () => readIncomeTaxSettings(db));
+}
+
+async function readIncomeTaxSettings(db: Db): Promise<IncomeTaxSettings> {
   const [row] = await db
     .select({
       on: schema.userSettings.incomeTaxOn,

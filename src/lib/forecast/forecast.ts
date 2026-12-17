@@ -273,67 +273,82 @@ export async function getForecast(db: Db, opts: ForecastOptions): Promise<Foreca
   const current = monthOf(opts.today);
   const first = addMonths(current, -settings.pastMonths);
   const last = addMonths(current, settings.months);
-  const measured = await getVariableAverages(db, {
-    beforeMonth: current,
-    history: settings.history,
-  });
+  const basis = opts.basis === "budget" ? "budget" : "averages";
+  // Everything below only reads, so it is asked at once: on the hosted database each question is a round trip, and
+  // one after the other they added up to most of the time the Ahead page took.
+  const [measured, { byMonth, inMemoryMatched }, { pocket }, incomeTax] = await Promise.all([
+    getVariableAverages(db, { beforeMonth: current, history: settings.history }),
+    projectRecurring(db, { first, current, last, ignorePlan: opts.ignorePlan }),
+    getBtwSettings(db),
+    loadIncomeTax(db),
+  ]);
   const own = opts.basis === "own" ? (opts.ownSpending ?? null) : null;
   const averages = own === null ? measured : scaleAverages(measured, own);
-  const { byMonth, inMemoryMatched } = await projectRecurring(db, {
-    first,
-    current,
-    last,
-    ignorePlan: opts.ignorePlan,
-  });
-  const { pocket } = await getBtwSettings(db);
-  const incomeTax = await loadIncomeTax(db);
-  const basis = opts.basis === "budget" ? "budget" : "averages";
-  const ctx: Context = {
-    current,
-    uploaded: await coveredMonths(db),
-    withData: await monthsWithTransactions(db, first, last),
-    categories: await db
+  const [
+    uploaded,
+    withData,
+    categories,
+    budgets,
+    savings,
+    clientItems,
+    movedToSavings,
+    overrides,
+    real,
+    btwSummary,
+    incomeTaxSummary,
+  ] = await Promise.all([
+    coveredMonths(db),
+    monthsWithTransactions(db, first, last),
+    db
       .select({ id: schema.categories.id, name: schema.categories.name })
       .from(schema.categories)
       .where(eq(schema.categories.type, "expense"))
       .orderBy(asc(schema.categories.sortOrder), asc(schema.categories.id)),
-    averages,
     // With the budget basis a typed budget holds until a new one is typed (from the current month on). Never with the
     // BTW share: the forecast accrues the BTW on the net worth line instead, so it is not counted twice.
-    budgets: await getBudgetsByMonth(
-      db,
-      first,
-      last,
-      basis === "budget" ? { carryForwardFrom: current } : {},
-    ),
+    getBudgetsByMonth(db, first, last, basis === "budget" ? { carryForwardFrom: current } : {}),
+    savingsCategoryIds(db),
+    clientItemRates(db),
+    getMovedToSavings(db, first, last, pocket, incomeTax),
+    opts.ignorePlan ? null : getPlanOverrides(db, { from: current, to: last }),
+    // The checking balance at the end of each real day, from the first month shown through today.
+    getDailyBalances(db, `${first}-01`, opts.today),
+    getBtwSummary(db, { today: opts.today }),
+    getIncomeTaxSummary(db, { today: opts.today, state: incomeTax }),
+  ]);
+  const ctx: Context = {
+    current,
+    uploaded,
+    withData,
+    categories,
+    averages,
+    budgets,
     occurrences: byMonth,
     inMemoryMatched,
-    savings: await savingsCategoryIds(db),
+    savings,
     pocket,
     basis,
-    clientItems: await clientItemRates(db),
+    clientItems,
     incomeTax,
-    movedToSavings: await getMovedToSavings(db, first, last, pocket, incomeTax),
-    typedCategories: opts.ignorePlan
-      ? new Map()
-      : indexOverrides(await getPlanOverrides(db, { from: current, to: last })).categories,
+    movedToSavings,
+    typedCategories: overrides === null ? new Map() : indexOverrides(overrides).categories,
   };
 
-  // The checking balance at the end of each real day, from the first month shown through today.
-  const real = await getDailyBalances(db, `${first}-01`, opts.today);
   let cumulativeNet = 0;
   let cumulativeSetAside = 0;
   let cumulativeReserve = 0;
   let end: number | null = null;
-  const btwNow = btwNetWorth(await getBtwSummary(db, { today: opts.today }));
+  const btwNow = btwNetWorth(btwSummary);
   let btwWorth = btwNow;
-  const incomeTaxNow = incomeTaxNetWorth(
-    await getIncomeTaxSummary(db, { today: opts.today, state: incomeTax }),
-  );
+  const incomeTaxNow = incomeTaxNetWorth(incomeTaxSummary);
   let incomeTaxWorth = incomeTaxNow;
   const months: ForecastMonth[] = [];
-  for (let m = first; m <= last; m = addMonths(m, 1)) {
-    const { plannedReserve, plannedIncomeTaxReserve, ...month } = await buildMonth(db, ctx, m);
+  // Each month is worked out on its own (only the running totals below link them), so they are asked at once too.
+  const monthList: string[] = [];
+  for (let m = first; m <= last; m = addMonths(m, 1)) monthList.push(m);
+  const built = await Promise.all(monthList.map((m) => buildMonth(db, ctx, m)));
+  for (const [i, m] of monthList.entries()) {
+    const { plannedReserve, plannedIncomeTaxReserve, ...month } = built[i];
     cumulativeNet += month.net;
     cumulativeSetAside += month.setAside.total;
     cumulativeReserve += month.setAside.reserve;

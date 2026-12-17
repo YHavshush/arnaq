@@ -1,5 +1,6 @@
 import { schema, type Db } from "@/db";
 import { isDate } from "@/lib/recurring/dates";
+import { readOnce } from "@/db/read-cache";
 
 /** A goal or starting amount that makes no sense (the message is English; it is translated at the API edge). */
 export class SavingsError extends Error {}
@@ -17,7 +18,11 @@ export interface SavingsSettings {
   anchorDate: string | null;
 }
 
-export async function getSavingsSettings(db: Db): Promise<SavingsSettings> {
+export function getSavingsSettings(db: Db): Promise<SavingsSettings> {
+  return readOnce(db, "savingsSettings", () => readSavingsSettings(db));
+}
+
+async function readSavingsSettings(db: Db): Promise<SavingsSettings> {
   const [row] = await db.select().from(schema.userSettings);
   return {
     goal: row?.savingsGoal ?? null,
