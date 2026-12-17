@@ -53,7 +53,7 @@ export function LanguageSwitcher() {
         <div
           role="radiogroup"
           aria-label={t.ui.language.group}
-          className="glass-nav fade-in absolute top-12 right-0 z-30 grid w-44 gap-0.5 rounded-2xl p-1.5"
+          className="glass-nav fade-in absolute top-12 right-0 z-30 grid w-44 gap-0.5 rounded-lg p-1.5"
         >
           {LOCALES.map((value) => (
             <button
@@ -63,7 +63,7 @@ export function LanguageSwitcher() {
               lang={value}
               aria-checked={locale === value}
               onClick={() => choose(value)}
-              className="aria-checked:bg-soft aria-checked:text-accent flex h-11 items-center rounded-xl px-3 text-left text-[15px] font-medium"
+              className="aria-checked:bg-soft aria-checked:text-accent flex h-11 items-center rounded-md px-3 text-left text-[15px] font-medium"
             >
               {LOCALE_LABEL[value]}
             </button>

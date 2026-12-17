@@ -195,7 +195,7 @@ function TransactionPicker({
           className={inputClass}
         />
       </Field>
-      <ul className="bg-soft border-hair max-h-56 divide-y divide-[var(--hair,rgba(127,127,127,.2))] overflow-y-auto rounded-2xl border">
+      <ul className="bg-soft border-hair max-h-56 divide-y divide-[var(--hair,rgba(127,127,127,.2))] overflow-y-auto rounded-lg border">
         {shown.length === 0 ? (
           <li className="text-ink-muted px-4 py-3 text-[14px]">{f.pickNone}</li>
         ) : (
@@ -314,7 +314,7 @@ export function AddItemForm({
           onPick={setPicked}
         />
       ) : (
-        <div className="bg-soft flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2 text-[14px]">
+        <div className="bg-soft flex flex-wrap items-center justify-between gap-2 rounded-lg px-4 py-2 text-[14px]">
           <span className="min-w-0 truncate">
             {f.pickedFrom(picked.counterparty ?? picked.description ?? "")}
           </span>
