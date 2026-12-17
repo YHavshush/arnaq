@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AmountChoice } from "./amount-choice";
 import type { Tone } from "@/design/tokens";
 import type { AttentionItem } from "@/lib/view/overzicht";
 
@@ -28,16 +29,19 @@ export function AttentionList({ items }: { items: AttentionItem[] }) {
             <div className="text-[15px] leading-tight font-semibold">{item.title}</div>
             <div className="text-ink-muted mt-0.5 text-[13px]">{item.sub}</div>
           </div>
-          <Link
-            href={item.action.href}
-            className={
-              item.action.primary
-                ? "bg-action text-action-ink inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold"
-                : "bg-soft text-accent inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold"
-            }
-          >
-            {item.action.label}
-          </Link>
+          {item.amountChange ? null : (
+            <Link
+              href={item.action.href}
+              className={
+                item.action.primary
+                  ? "bg-action text-action-ink inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold"
+                  : "bg-soft text-accent inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold"
+              }
+            >
+              {item.action.label}
+            </Link>
+          )}
+          {item.amountChange && <AmountChoice {...item.amountChange} />}
         </li>
       ))}
     </ul>

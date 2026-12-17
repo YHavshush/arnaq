@@ -22,6 +22,7 @@ const item = (over: Partial<RecurringItem>): RecurringItem => ({
   startDate: "2026-01-01",
   endDate: null,
   active: true,
+  amountPromptDismissedTxId: null,
   ...over,
 });
 

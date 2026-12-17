@@ -269,6 +269,9 @@ export const ui: typeof en = {
   },
   overview: {
     title: "vandaag",
+    amountUpdate: "Bijwerken",
+    amountOnce: "Alleen nu",
+    amountUpdated: "Vast bedrag bijgewerkt",
     emptyTitle: (month: string) => `Nog niets in ${month}`,
     emptyBody:
       "Upload een afschrift van je bank om te zien hoe deze maand ervoor staat. Je kunt daarna een budget instellen.",

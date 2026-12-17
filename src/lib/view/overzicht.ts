@@ -6,6 +6,7 @@ import { messages } from "@/i18n/messages";
 import type { Sentence } from "@/i18n/types";
 import type { IncomeLine, MonthOverview } from "@/lib/budget/overview";
 import { daysInMonth } from "@/lib/recurring/dates";
+import type { AmountChange } from "@/lib/recurring/amount-change";
 import type { OccurrenceView } from "@/lib/recurring/occurrences";
 import { categoryLabel } from "./categories";
 import { formatter, monthProgress } from "./format";
@@ -39,6 +40,8 @@ export interface AttentionItem {
   title: string;
   sub: string;
   action: { href: string; label: string; primary: boolean };
+  /** A fixed item that was paid with another amount: Today asks whether to use the new amount (see AmountChoice). */
+  amountChange?: { itemId: number; transactionId: number };
 }
 
 /** The pace of everyday spending (money that is not a fixed cost) through the month. */
@@ -145,6 +148,8 @@ interface Input {
   daily?: number[];
   /** Money in that is not tied to a fixed income item, see getOtherIncome. */
   otherIncome?: IncomeLine[];
+  /** Fixed items paid with another amount than expected, see findAmountChanges (current month only). */
+  amountChanges?: AmountChange[];
   /** Money in and out of savings, and the goal, see getSavingsSummary. */
   savings?: SavingsSummary | null;
   /** What the accounts hold now (cents) from the bank's own balances, see getOpeningBalance; null when unknown. */
@@ -222,7 +227,11 @@ function buildAttention({
   occurrences,
   today,
   locale,
-}: Pick<Input, "overview" | "occurrences" | "today" | "locale">): AttentionItem[] {
+  amountChanges = [],
+}: Pick<
+  Input,
+  "overview" | "occurrences" | "today" | "locale" | "amountChanges"
+>): AttentionItem[] {
   const t = messages[locale].view.overzicht.attention;
   const { dayLabel } = formatter(locale);
   const out: AttentionItem[] = [];
@@ -234,11 +243,29 @@ function buildAttention({
       sub: t.uncategorisedSub,
       action: { href: "/upload", label: t.sort, primary: true },
     });
+  // One question at a time; it also explains a "not paid yet" line for the same item, so that line steps aside.
+  const change = amountChanges[0];
+  if (change) {
+    const { euroExact, dayLabel: day } = formatter(locale);
+    out.push({
+      key: `amount${change.itemId}`,
+      tone: "accent",
+      title: t.amountChanged(
+        change.itemName,
+        euroExact(change.newAmount),
+        euroExact(change.oldAmount),
+      ),
+      sub: t.amountChangedSub(change.type, day(change.date)),
+      action: { href: "/fixed-costs", label: t.view, primary: false },
+      amountChange: { itemId: change.itemId, transactionId: change.transactionId },
+    });
+  }
   const late = occurrences
     .filter(
       (o) =>
-        o.status === "missed" ||
-        (o.type === "income" && o.status === "expected" && o.expectedDate < today),
+        o.recurringItemId !== change?.itemId &&
+        (o.status === "missed" ||
+          (o.type === "income" && o.status === "expected" && o.expectedDate < today)),
     )
     .sort((a, b) => a.expectedDate.localeCompare(b.expectedDate));
   for (const o of late)
@@ -317,6 +344,7 @@ export function buildOverzicht({
   locale,
   daily = [],
   otherIncome = [],
+  amountChanges = [],
   savings = null,
   accountsBalance = null,
   taxLeft,
@@ -475,7 +503,7 @@ export function buildOverzicht({
   const variableBudget = budget === null ? null : budget - fixedTotal;
   // Everyday spending: everything spent (categories without a budget too) except the fixed costs paid.
   const variableSpent = Math.max(spent - paidFixed, 0);
-  const attention = buildAttention({ overview, occurrences, today, locale });
+  const attention = buildAttention({ overview, occurrences, today, locale, amountChanges });
 
   // One short line under the sentence: what is free per day, the days to go, and what is over budget.
   let detail: string | null = null;

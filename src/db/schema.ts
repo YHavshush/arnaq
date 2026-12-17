@@ -164,6 +164,8 @@ export const recurringItems = pgTable(
     startDate: text("start_date").notNull(),
     endDate: text("end_date"),
     active: boolean("active").notNull().default(true),
+    /** The payment whose different amount the person waved through ("Just this once"), so it is not asked again. */
+    amountPromptDismissedTxId: integer("amount_prompt_dismissed_tx_id"),
   },
   (t) => [
     unique("recurring_items_user_id_id_unique").on(t.userId, t.id),

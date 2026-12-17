@@ -161,6 +161,12 @@ export const view: typeof en = {
       foreignSub: "Bekijk ze in de lijst",
       sort: "Sorteren",
       view: "Bekijk",
+      amountChanged: (name: string, now: string, was: string) =>
+        `${name} is nu ${now} in plaats van ${was}`,
+      amountChangedSub: (type: "income" | "expense", date: string) =>
+        type === "income"
+          ? `Binnen op ${date}. Het nieuwe bedrag vanaf nu gebruiken?`
+          : `Afgeschreven op ${date}. Het nieuwe bedrag vanaf nu gebruiken?`,
     },
     detail: {
       /** De ene regel onder de zin, in zijn geheel: wat er per dag vrij is, de dagen die nog komen, en wat te veel is. */

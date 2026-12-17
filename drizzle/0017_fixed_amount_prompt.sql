@@ -1,0 +1,1 @@
+ALTER TABLE "recurring_items" ADD COLUMN "amount_prompt_dismissed_tx_id" integer;
