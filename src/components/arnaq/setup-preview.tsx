@@ -14,8 +14,10 @@ import { LanguageSwitcher } from "./language-switcher";
 import { WordmarkReveal } from "./motion";
 
 type Step = "savings" | "invoices" | "client" | "money" | "upload" | "link" | "done";
-/** The three steps of the bar: the client question belongs to invoices, upload and link belong to money. */
-const BAR = { savings: 0, invoices: 1, client: 1, money: 2, upload: 2, link: 2, done: 3 } as const;
+/** The bar has one segment per screen. */
+const BAR = { money: 0, upload: 1, link: 1, savings: 2, invoices: 3, client: 4, done: 5 } as const;
+/** One segment per screen you can pass: a screen you skip (sample data, no invoices) just fills past it. */
+const SEGMENTS = 5;
 const BANKS = ["Rabobank", "Revolut", "ING", "ABN AMRO", "Knab", "Another bank"];
 
 /**
@@ -24,7 +26,7 @@ const BANKS = ["Rabobank", "Revolut", "ING", "ABN AMRO", "Knab", "Another bank"]
  * catalogs (en and nl) if approved. Saves nothing.
  */
 export function SetupPreview() {
-  const [history, setHistory] = useState<Step[]>(["savings"]);
+  const [history, setHistory] = useState<Step[]>(["money"]);
   const [dir, setDir] = useState<1 | -1>(1);
   const main = useRef<HTMLElement>(null);
   const step = history[history.length - 1];
@@ -42,7 +44,7 @@ export function SetupPreview() {
   };
   const restart = () => {
     setDir(-1);
-    setHistory(["savings"]);
+    setHistory(["money"]);
   };
   const at = BAR[step];
   // The next screen slides in from the side you are going to (forward from the right, back from the left).
@@ -112,17 +114,14 @@ export function SetupPreview() {
           <ChevronLeft className="size-4" aria-hidden />
           Back
         </button>
-        <span className="text-ink-muted text-sm">
-          {step === "done" ? "Done" : `Step ${at + 1} of 3`}
-        </span>
       </div>
       <div aria-hidden className="bg-track mb-6 flex h-1.5 gap-1 overflow-hidden rounded-full">
-        {[0, 1, 2].map((i) => (
+        {Array.from({ length: SEGMENTS }, (_, i) => i).map((i) => (
           <i
             key={i}
             className="h-full flex-1 rounded-full transition-colors duration-300"
             style={{
-              background: i < Math.min(at + 1, 3) ? "var(--ring-accent-from)" : "transparent",
+              background: i <= at ? "var(--ring-accent-from)" : "transparent",
             }}
           />
         ))}
@@ -131,7 +130,7 @@ export function SetupPreview() {
       <main ref={main} className="flex flex-1 flex-col">
         {step === "savings" && (
           <>
-            {heading("Welcome", "your savings today", "What does your bank app say?")}
+            {heading("Your money", "your savings today", "What does your bank app say?")}
             <form
               className="glass grid gap-3 p-4"
               onSubmit={(e) => {
@@ -191,7 +190,7 @@ export function SetupPreview() {
                   type="button"
                   onClick={() => {
                     setZzp(false);
-                    go("money");
+                    go("done");
                   }}
                 >
                   No, salary or allowance
@@ -208,7 +207,7 @@ export function SetupPreview() {
               className="glass grid gap-3 p-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (client.trim() !== "") go("money");
+                if (client.trim() !== "") go("done");
               }}
             >
               <Field label="Name of a client" hint="Add more clients later in Settings.">
@@ -227,7 +226,7 @@ export function SetupPreview() {
                   type="button"
                   onClick={() => {
                     setClient("");
-                    go("money");
+                    go("done");
                   }}
                 >
                   Add clients later
@@ -239,7 +238,7 @@ export function SetupPreview() {
 
         {step === "money" && (
           <>
-            {heading("Your money", "add your money", "arnaq only reads. It never moves money.")}
+            {heading("Welcome", "add your money", "arnaq only reads. It never moves money.")}
             <ul className="glass divide-hair divide-y overflow-hidden">
               {row(Upload, "sky", "Upload a statement", "Rabobank PDF or a CSV", () =>
                 go("upload"),
@@ -254,7 +253,7 @@ export function SetupPreview() {
                 "Sample data, remove it any time",
                 () => {
                   setHow("sample");
-                  go("done");
+                  go("savings");
                 },
               )}
             </ul>
@@ -278,7 +277,7 @@ export function SetupPreview() {
                   type="button"
                   onClick={() => {
                     setHow("upload");
-                    go("done");
+                    go("savings");
                   }}
                 >
                   Choose file
@@ -290,7 +289,7 @@ export function SetupPreview() {
                 type="button"
                 onClick={() => {
                   setHow("later");
-                  go("done");
+                  go("savings");
                 }}
               >
                 I will do this later
@@ -313,7 +312,7 @@ export function SetupPreview() {
                     type="button"
                     onClick={() => {
                       setHow(`link:${bank}`);
-                      go("done");
+                      go("savings");
                     }}
                     className="active:bg-soft flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[16px] transition-colors motion-reduce:transition-none"
                   >
