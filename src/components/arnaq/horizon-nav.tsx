@@ -61,7 +61,7 @@ export function HorizonNav({
           href={`${base}?months=${h}`}
           current={h === shown}
           onPick={() => setPicked({ h, from: months })}
-          className="seg-item inline-flex min-h-9 min-w-9 items-center justify-center px-2.5 text-sm font-semibold"
+          className="tap seg-item inline-flex min-h-9 min-w-9 items-center justify-center px-2.5 text-sm font-semibold"
         >
           {h}
         </StepLink>

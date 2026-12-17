@@ -120,6 +120,13 @@
       "when": 1795035028665,
       "tag": "0016_rename_app_role",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797186262051,
+      "tag": "0017_fixed_amount_prompt",
+      "breakpoints": true
     }
   ]
 }

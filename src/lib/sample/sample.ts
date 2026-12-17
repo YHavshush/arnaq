@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { and, count, eq, inArray, isNull } from "drizzle-orm";
 import { schema, type Db } from "@/db";
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import { setBudget, setTotalBudget } from "@/lib/budget/budgets";
 import { applyRules } from "@/lib/categories/categorise";
 import { detectInternalTransfers } from "@/lib/categories/transfers";
@@ -36,7 +37,7 @@ type Item = {
   type: "expense" | "income";
 };
 
-/** The fixed items. `clearSample` removes exactly these (same name, shop and amount), never a person's own. */
+/** The fixed items, in Dutch (categories are stored under Dutch names). `sampleItems` gives them in a language. */
 export const SAMPLE_ITEMS: Item[] = [
   {
     name: "Huur",
@@ -87,6 +88,24 @@ export const SAMPLE_ITEMS: Item[] = [
     type: "income",
   },
 ];
+
+/** English names and shops for the fixed items, keyed by the Dutch name. Brands stay as they are. */
+const ENGLISH_ITEM: Record<string, { name: string; counterparty?: string }> = {
+  Huur: { name: "Rent", counterparty: "Landlord Example" },
+  Zorgverzekering: { name: "Health insurance" },
+  Sportschool: { name: "Gym" },
+  Internet: { name: "Internet" },
+  Salaris: { name: "Salary", counterparty: "Employer Example Ltd" },
+};
+
+/** The sample's fixed items as written for a language: what a person sees in their own language. */
+export function sampleItems(locale: Locale): Item[] {
+  if (locale === "nl") return SAMPLE_ITEMS;
+  return SAMPLE_ITEMS.map((it) => {
+    const en = ENGLISH_ITEM[it.name];
+    return en ? { ...it, name: en.name, counterparty: en.counterparty ?? it.counterparty } : it;
+  });
+}
 
 /** Monthly budgets per category, in whole euros, and the total for the month in cents. */
 export const SAMPLE_BUDGETS: [string, number][] = [
@@ -144,7 +163,12 @@ export async function hasSample(db: Db): Promise<boolean> {
  * Fill the account with sample data. Only for an account with no transactions at all, so sample and
  * real data never mix. Loading twice is a no-op. Returns how many transactions were added.
  */
-export async function loadSample(db: Db, today: string): Promise<{ transactions: number }> {
+export async function loadSample(
+  db: Db,
+  today: string,
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<{ transactions: number }> {
+  const items = sampleItems(locale);
   return await db.transaction(async (tx) => {
     if (await sampleAccount(tx)) return { transactions: 0 };
     if (!(await isEmpty(tx)))
@@ -153,7 +177,11 @@ export async function loadSample(db: Db, today: string): Promise<{ transactions:
     const thisMonth = today.slice(0, 7);
     const [account] = await tx
       .insert(schema.accounts)
-      .values({ name: "Sample account", bank: "rabobank", iban: SAMPLE_IBAN })
+      .values({
+        name: locale === "nl" ? "Voorbeeldrekening" : "Sample account",
+        bank: "rabobank",
+        iban: SAMPLE_IBAN,
+      })
       .returning();
     const cats = new Map((await tx.select().from(schema.categories)).map((c) => [c.name, c.id]));
     const cat = (name: string) => {
@@ -186,7 +214,7 @@ export async function loadSample(db: Db, today: string): Promise<{ transactions:
     for (let back = MONTHS_BACK; back >= 0; back--) {
       const m = addMonths(thisMonth, -back);
       const d = (day: number) => clampDay(m, day);
-      for (const it of SAMPLE_ITEMS)
+      for (const it of items)
         add(d(it.day), it.type === "income" ? it.cents : -it.cents, it.counterparty, it.name);
       for (let i = 0; i < 9; i++)
         add(
@@ -230,7 +258,7 @@ export async function loadSample(db: Db, today: string): Promise<{ transactions:
           and(eq(schema.transactions.counterparty, shop), isNull(schema.transactions.categoryId)),
         );
 
-    for (const it of SAMPLE_ITEMS)
+    for (const it of items)
       await createRecurringItem(
         tx,
         {
@@ -284,7 +312,7 @@ export async function clearSample(db: Db, today: string): Promise<boolean> {
 
     const items = await tx.select().from(schema.recurringItems);
     const ours = items.filter((i) =>
-      SAMPLE_ITEMS.some(
+      [...SAMPLE_ITEMS, ...sampleItems("en")].some(
         (s) =>
           s.name === i.name &&
           s.counterparty === i.matchCounterparty &&

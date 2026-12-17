@@ -1,4 +1,5 @@
 // Server-side data loading for the screens. Read-only: nothing here writes.
+import { findAmountChanges } from "@/lib/recurring/amount-change";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { schema, type Db } from "@/db";
 import { getDailySpend, getMonthOverview, getOtherIncome } from "@/lib/budget/overview";
@@ -68,6 +69,8 @@ export async function loadOverzicht(db: Db, month: string, today: string, locale
   const occurrences = allOccurrences.filter(
     (o) => o.categoryId === null || !savingsIds.has(o.categoryId),
   );
+  // Asked on the current month only: the question is about the newest payments.
+  const amountChanges = month === today.slice(0, 7) ? await findAmountChanges(db, { today }) : [];
   return {
     ...buildOverzicht({
       overview,
@@ -76,6 +79,7 @@ export async function loadOverzicht(db: Db, month: string, today: string, locale
       locale,
       daily,
       otherIncome,
+      amountChanges,
       savings,
       accountsBalance,
       taxLeft,

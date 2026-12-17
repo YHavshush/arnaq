@@ -62,7 +62,7 @@ export function SampleBanner() {
   }
 
   return (
-    <div role="status" className="bg-soft mb-3 grid gap-1 rounded-2xl px-4 py-3 text-[14px]">
+    <div role="status" className="bg-soft mb-3 grid gap-1 rounded-lg px-4 py-3 text-[14px]">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <span>
           <b className="font-semibold">{s.banner}</b>{" "}
@@ -72,7 +72,7 @@ export function SampleBanner() {
           type="button"
           disabled={busy}
           onClick={useMine}
-          className="bg-action text-action-ink min-h-9 shrink-0 rounded-full px-4 text-[13px] font-semibold disabled:opacity-60"
+          className="tap bg-action text-action-ink min-h-9 shrink-0 rounded-full px-4 text-[13px] font-semibold disabled:opacity-60"
         >
           {busy ? s.removing : s.useMine}
         </button>

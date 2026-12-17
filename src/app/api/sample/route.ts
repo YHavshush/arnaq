@@ -1,4 +1,4 @@
-import { handle, todayIso } from "@/lib/api";
+import { handle, requestLocale, todayIso } from "@/lib/api";
 import { userDb } from "@/lib/auth/request";
 import { clearSample, hasSample, loadSample } from "@/lib/sample/sample";
 
@@ -10,7 +10,9 @@ export async function GET() {
 /** POST: fill an empty account with sample data, so a new person can look around. */
 export async function POST() {
   return await handle(async () =>
-    Response.json(await userDb((db) => loadSample(db, todayIso())), { status: 201 }),
+    Response.json(await userDb(async (db) => loadSample(db, todayIso(), await requestLocale())), {
+      status: 201,
+    }),
   );
 }
 

@@ -269,6 +269,9 @@ export const ui: typeof en = {
   },
   overview: {
     title: "vandaag",
+    amountUpdate: "Bijwerken",
+    amountOnce: "Alleen nu",
+    amountUpdated: "Vast bedrag bijgewerkt",
     emptyTitle: (month: string) => `Nog niets in ${month}`,
     emptyBody:
       "Upload een afschrift van je bank om te zien hoe deze maand ervoor staat. Je kunt daarna een budget instellen.",
@@ -338,7 +341,8 @@ export const ui: typeof en = {
     emptyBody:
       "Upload minstens een maand en voeg je vaste posten toe. Daarna zie je hier hoe je geld zich ontwikkelt.",
     ring: (a: number, b: number) => `${a} van ${b} maanden eindigen in de plus`,
-    caption: (label: string) => `groei tot en met ${label}`,
+    caption: (label: string) => `meer geld eind ${label}`,
+    captionLess: (label: string) => `minder geld eind ${label}`,
     own: {
       label: "Dagelijkse uitgaven per maand (€)",
       placeholder: "1500",
