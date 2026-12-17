@@ -338,7 +338,8 @@ export const ui: typeof en = {
     emptyBody:
       "Upload minstens een maand en voeg je vaste posten toe. Daarna zie je hier hoe je geld zich ontwikkelt.",
     ring: (a: number, b: number) => `${a} van ${b} maanden eindigen in de plus`,
-    caption: (label: string) => `groei tot en met ${label}`,
+    caption: (label: string) => `meer geld eind ${label}`,
+    captionLess: (label: string) => `minder geld eind ${label}`,
     own: {
       label: "Dagelijkse uitgaven per maand (€)",
       placeholder: "1500",

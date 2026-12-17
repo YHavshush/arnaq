@@ -333,7 +333,8 @@ export const ui = {
     emptyBody:
       "Upload at least one month and add your fixed items. Then you'll see here how your money develops.",
     ring: (a: number, b: number) => `${a} of ${b} months end in the plus`,
-    caption: (label: string) => `growth through ${label}`,
+    caption: (label: string) => `more money by the end of ${label}`,
+    captionLess: (label: string) => `less money by the end of ${label}`,
     captionWorth: (label: string) => `net worth by ${label}`,
     own: {
       label: "Everyday spending per month (€)",
