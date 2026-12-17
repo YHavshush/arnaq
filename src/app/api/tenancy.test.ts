@@ -41,6 +41,8 @@ const ROUTES: Record<string, string[]> = {
   "smart/settings": ["GET", "PUT"],
   "savings/settings": ["GET", "PUT"],
   "savings/balance": ["PUT"],
+  // First-run setup flag: lives in user_settings (row level security); behaviour in src/app/api/setup-flow.test.ts.
+  setup: ["GET", "POST"],
   "btw/settings": ["GET", "PUT"],
   "btw/clients": ["GET", "POST"],
   "btw/clients/[id]": ["PATCH", "DELETE"],

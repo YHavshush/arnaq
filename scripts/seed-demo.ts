@@ -13,6 +13,7 @@ import { addMonths, clampDay } from "../src/lib/recurring/dates";
 import { createRecurringItem } from "../src/lib/recurring/items";
 import { syncRecurring } from "../src/lib/recurring/sync";
 import { todayIso } from "../src/lib/api";
+import { markSetupDone } from "../src/lib/setup/state";
 
 async function main() {
   const url = process.env.DATABASE_URL?.trim();
@@ -159,6 +160,8 @@ async function seed(db: Db): Promise<number> {
   for (let back = 4; back >= -3; back--)
     await setTotalBudget(db, addMonths(thisMonth, -back), 175000);
   await syncRecurring(db, { throughMonth: addMonths(thisMonth, 6), today });
+  // The demo user has been through the first-run setup.
+  await markSetupDone(db);
   return rows.length;
 }
 

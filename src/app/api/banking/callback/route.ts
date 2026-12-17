@@ -5,12 +5,13 @@ import { UnauthenticatedError, currentUserId } from "@/lib/auth/session";
 import { completeCallback, isWellFormedState } from "@/lib/banking/connections";
 import { bankingStatus } from "@/lib/banking/enable-banking";
 import { bankingAllowed } from "@/lib/banking/http";
+import { SETUP_RESUME_COOKIE } from "@/lib/setup/cookie";
 import type { CallbackResult } from "@/lib/banking/types";
 
 /**
  * GET ?code&state (or ?error&state): the bank sends the person back here. Only for the signed-in person who started
  * the link (the proxy sends a visitor without a session to the login page). Always ends with a redirect to Settings
- * with one of a fixed set of results, also when something breaks on the way: nothing from the request is echoed back,
+ * (or to the first-run setup, when that sent the person here) with one of a fixed set of results, also when something breaks on the way: nothing from the request is echoed back,
  * and the target is APP_URL, never a header.
  */
 export async function GET(request: Request) {
@@ -21,11 +22,18 @@ export async function GET(request: Request) {
     if (e instanceof UnauthenticatedError) return errorResponse("Not signed in.", 401);
     throw e;
   }
+  // Someone sent here by the first-run setup goes back to it (it picks up at the savings question).
+  const fromSetup = (request.headers.get("cookie") ?? "")
+    .split(/;\s*/)
+    .some((c) => c === `${SETUP_RESUME_COOKIE}=1`);
   const to = (result: CallbackResult) =>
     new Response(null, {
       status: 303,
       headers: {
-        location: redirectTarget(`/settings?bank=${result}`, request.url).toString(),
+        location: redirectTarget(
+          `${fromSetup ? "/setup" : "/settings"}?bank=${result}`,
+          request.url,
+        ).toString(),
         "cache-control": "no-store",
         "referrer-policy": "no-referrer",
       },

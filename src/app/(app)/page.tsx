@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
 import { pageDb } from "@/lib/auth/request";
@@ -21,6 +22,7 @@ import { categoryLabel } from "@/lib/view/categories";
 import { formatter } from "@/lib/view/format";
 import { canLoadSample } from "@/lib/sample/sample";
 import { savingsPrompt } from "@/lib/savings/balance";
+import { isSetupDone } from "@/lib/setup/state";
 import { getSavingsSummary } from "@/lib/savings/summary";
 import { loadOverzicht, parseMonth } from "@/lib/view/load";
 import type { OverzichtRow } from "@/lib/view/overzicht";
@@ -92,6 +94,8 @@ function rowProps(r: OverzichtRow, t: Messages, locale: Locale, month: string) {
 
 async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   await requestTime();
+  // A new account starts with the first-run setup (/setup) before it sees an empty Today.
+  if (!(await pageDb((db) => isSetupDone(db)))) redirect("/setup");
   const { locale, t } = await getI18n();
   const f = formatter(locale);
   const today = todayIso();

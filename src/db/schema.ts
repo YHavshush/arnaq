@@ -389,6 +389,8 @@ export const userSettings = pgTable(
     consentAt: timestamp("consent_at", { withTimezone: true, mode: "string" }),
     /** A smart run holds this lease so two runs for one user cannot overlap. */
     smartLeaseUntil: timestamp("smart_lease_until", { withTimezone: true, mode: "string" }),
+    /** When the person finished (or skipped) the first-run setup; null = not yet, so Today sends them to /setup. */
+    setupDoneAt: timestamp("setup_done_at", { withTimezone: true, mode: "string" }),
     /** Version of the default categories and rules this user has been upgraded to. */
     defaultsVersion: integer("defaults_version").notNull().default(1),
     /** The total the person wants to have saved (cents); null = no goal. */
