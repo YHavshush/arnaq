@@ -62,7 +62,7 @@ export function SampleBanner() {
   }
 
   return (
-    <div role="status" className="bg-soft mb-3 grid gap-1 rounded-2xl px-4 py-3 text-[14px]">
+    <div role="status" className="bg-soft mb-3 grid gap-1 rounded-lg px-4 py-3 text-[14px]">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <span>
           <b className="font-semibold">{s.banner}</b>{" "}
