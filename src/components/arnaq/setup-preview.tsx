@@ -8,14 +8,15 @@ import {
   Upload,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Field, GhostButton, PrimaryButton, inputClass } from "./form";
 import { LanguageSwitcher } from "./language-switcher";
 import { WordmarkReveal } from "./motion";
 
-type Step = "money" | "savings" | "invoices" | "client" | "done";
-/** The steps: the client question belongs to the invoices step; "done" is the end, with no step of its own. */
-const BAR: Step[] = ["money", "savings", "invoices", "done"];
+type Step = "savings" | "invoices" | "client" | "money" | "upload" | "link" | "done";
+/** The three steps of the bar: the client question belongs to invoices, upload and link belong to money. */
+const BAR = { savings: 0, invoices: 1, client: 1, money: 2, upload: 2, link: 2, done: 3 } as const;
+const BANKS = ["Rabobank", "Revolut", "ING", "ABN AMRO", "Knab", "Another bank"];
 
 /**
  * MOCK ONLY (branch claude/onboarding-mock): the first-run setup, built from the app's own pieces (page header, glass
@@ -23,16 +24,38 @@ const BAR: Step[] = ["money", "savings", "invoices", "done"];
  * catalogs (en and nl) if approved. Saves nothing.
  */
 export function SetupPreview() {
-  const [history, setHistory] = useState<Step[]>(["money"]);
+  const [history, setHistory] = useState<Step[]>(["savings"]);
+  const [dir, setDir] = useState<1 | -1>(1);
+  const main = useRef<HTMLElement>(null);
   const step = history[history.length - 1];
   const [how, setHow] = useState<string | null>(null);
   const [savings, setSavings] = useState("");
   const [zzp, setZzp] = useState<boolean | null>(null);
   const [client, setClient] = useState("");
-  const go = (to: Step) => setHistory((h) => [...h, to]);
-  const back = () => setHistory((h) => (h.length > 1 ? h.slice(0, -1) : h));
-  const restart = () => setHistory(["money"]);
-  const at = BAR.indexOf(step === "client" ? "invoices" : step);
+  const go = (to: Step) => {
+    setDir(1);
+    setHistory((h) => [...h, to]);
+  };
+  const back = () => {
+    setDir(-1);
+    setHistory((h) => (h.length > 1 ? h.slice(0, -1) : h));
+  };
+  const restart = () => {
+    setDir(-1);
+    setHistory(["savings"]);
+  };
+  const at = BAR[step];
+  // The next screen slides in from the side you are going to (forward from the right, back from the left).
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    main.current?.animate(
+      [
+        { opacity: 0, transform: `translateX(${dir * 36}px)` },
+        { opacity: 1, transform: "translateX(0)" },
+      ],
+      { duration: 380, easing: "cubic-bezier(.3,.8,.3,1)" },
+    );
+  }, [step, dir]);
 
   const row = (
     Icon: LucideIcon,
@@ -94,7 +117,7 @@ export function SetupPreview() {
         </span>
       </div>
       <div aria-hidden className="bg-track mb-6 flex h-1.5 gap-1 overflow-hidden rounded-full">
-        {BAR.slice(0, 3).map((_, i) => (
+        {[0, 1, 2].map((i) => (
           <i
             key={i}
             className="h-full flex-1 rounded-full transition-colors duration-300"
@@ -105,36 +128,10 @@ export function SetupPreview() {
         ))}
       </div>
 
-      <main key={step} className="fade-in flex flex-1 flex-col">
-        {step === "money" && (
-          <>
-            {heading("Welcome", "add your money", "arnaq only reads. It never moves money.")}
-            <ul className="glass divide-hair divide-y overflow-hidden">
-              {row(Upload, "sky", "Upload a statement", "Rabobank PDF or a CSV", () => {
-                setHow("upload");
-                go("savings");
-              })}
-              {row(Landmark, "mint", "Link your bank", "Read-only, you agree at your bank", () => {
-                setHow("link");
-                go("savings");
-              })}
-              {row(
-                Sparkles,
-                "lavender",
-                "Look around first",
-                "Sample data, remove it any time",
-                () => {
-                  setHow("sample");
-                  go("savings");
-                },
-              )}
-            </ul>
-          </>
-        )}
-
+      <main ref={main} className="flex flex-1 flex-col">
         {step === "savings" && (
           <>
-            {heading("Your money", "your savings today", "What does your bank app say?")}
+            {heading("Welcome", "your savings today", "What does your bank app say?")}
             <form
               className="glass grid gap-3 p-4"
               onSubmit={(e) => {
@@ -194,7 +191,7 @@ export function SetupPreview() {
                   type="button"
                   onClick={() => {
                     setZzp(false);
-                    go("done");
+                    go("money");
                   }}
                 >
                   No, salary or allowance
@@ -211,7 +208,7 @@ export function SetupPreview() {
               className="glass grid gap-3 p-4"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (client.trim() !== "") go("done");
+                if (client.trim() !== "") go("money");
               }}
             >
               <Field label="Name of a client" hint="Add more clients later in Settings.">
@@ -230,13 +227,105 @@ export function SetupPreview() {
                   type="button"
                   onClick={() => {
                     setClient("");
-                    go("done");
+                    go("money");
                   }}
                 >
                   Add clients later
                 </GhostButton>
               </div>
             </form>
+          </>
+        )}
+
+        {step === "money" && (
+          <>
+            {heading("Your money", "add your money", "arnaq only reads. It never moves money.")}
+            <ul className="glass divide-hair divide-y overflow-hidden">
+              {row(Upload, "sky", "Upload a statement", "Rabobank PDF or a CSV", () =>
+                go("upload"),
+              )}
+              {row(Landmark, "mint", "Link your bank", "Read-only, you agree at your bank", () =>
+                go("link"),
+              )}
+              {row(
+                Sparkles,
+                "lavender",
+                "Look around first",
+                "Sample data, remove it any time",
+                () => {
+                  setHow("sample");
+                  go("done");
+                },
+              )}
+            </ul>
+          </>
+        )}
+
+        {step === "upload" && (
+          <>
+            {heading(
+              "Your money",
+              "upload a statement",
+              "One statement per bank and month. arnaq skips duplicates.",
+            )}
+            <div className="glass grid gap-3 border border-dashed p-5 text-center">
+              <p className="text-[16px] font-semibold">Choose your bank statement</p>
+              <p className="text-ink-muted text-[14px]">
+                Rabobank PDF, or a CSV from Revolut, ING, ABN AMRO or Knab.
+              </p>
+              <div className="flex justify-center">
+                <PrimaryButton
+                  type="button"
+                  onClick={() => {
+                    setHow("upload");
+                    go("done");
+                  }}
+                >
+                  Choose file
+                </PrimaryButton>
+              </div>
+            </div>
+            <div className="mt-4">
+              <GhostButton
+                type="button"
+                onClick={() => {
+                  setHow("later");
+                  go("done");
+                }}
+              >
+                I will do this later
+              </GhostButton>
+            </div>
+          </>
+        )}
+
+        {step === "link" && (
+          <>
+            {heading(
+              "Your money",
+              "link your bank",
+              "You agree at your bank. arnaq can only read, and the link ends after about six months.",
+            )}
+            <ul className="glass divide-hair divide-y overflow-hidden">
+              {BANKS.map((bank) => (
+                <li key={bank}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHow(`link:${bank}`);
+                      go("done");
+                    }}
+                    className="active:bg-soft flex min-h-14 w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-[16px] transition-colors motion-reduce:transition-none"
+                  >
+                    {bank}
+                    <ChevronRight className="text-ink-muted size-4 opacity-60" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="text-ink-muted mt-3 px-1 text-[13px]">
+              Tapping a bank sends you to it to agree, then brings you back here.
+            </p>
           </>
         )}
 
@@ -249,9 +338,11 @@ export function SetupPreview() {
                 <span>
                   {how === "sample"
                     ? "Sample data"
-                    : how === "link"
-                      ? "Link your bank next"
-                      : "Upload your first statement"}
+                    : how?.startsWith("link:")
+                      ? `Linking ${how.slice(5)}`
+                      : how === "upload"
+                        ? "Statement uploaded"
+                        : "Add it later from Today"}
                 </span>
               </li>
               <li className="flex items-baseline justify-between gap-4 px-4 py-3.5">
