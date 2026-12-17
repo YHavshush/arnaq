@@ -161,7 +161,7 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           o.basis === "budget" ? undefined : (
             <>
               <span className="text-ink-muted">{t.ui.overview.noTotalBudget}</span>{" "}
-              <Link href={`/budget?month=${month}`} className="text-accent font-semibold">
+              <Link href={`/budget?month=${month}`} className="tap text-accent font-semibold">
                 {t.ui.overview.setTotalBudget}
               </Link>
             </>
@@ -191,7 +191,7 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
                     )}
                   </span>
                 )}
-                <Link href={`/budget?month=${month}`} className="text-accent font-semibold">
+                <Link href={`/budget?month=${month}`} className="tap text-accent font-semibold">
                   {t.ui.overview.setBudget}
                 </Link>
               </span>
@@ -258,7 +258,7 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             <Section
               title={t.ui.overview.upcomingTitle}
               aside={
-                <Link href="/fixed-costs" className="text-accent font-semibold">
+                <Link href="/fixed-costs" className="tap text-accent font-semibold">
                   {t.ui.overview.upcomingAll}
                 </Link>
               }

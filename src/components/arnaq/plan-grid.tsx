@@ -170,7 +170,7 @@ function AddButton({ kind, text, add }: { kind: NewKind; text: Text; add: ViewPr
     <button
       type="button"
       onClick={(e) => add(kind, e.currentTarget)}
-      className="text-ink-muted hover:text-ink focus-visible:outline-accent inline-flex min-h-10 items-center gap-1.5 rounded-full px-2 text-[13.5px] font-semibold focus-visible:outline-2"
+      className="text-ink-muted hover:text-ink focus-visible:outline-accent inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-[13.5px] font-semibold focus-visible:outline-2"
     >
       <Plus className="size-3.5" aria-hidden />
       {kind === "income" ? text.add.income : text.add.cost}

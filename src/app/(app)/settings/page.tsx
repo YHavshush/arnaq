@@ -146,13 +146,17 @@ async function Content() {
       </SettingsGroup>
 
       <footer className="text-ink-muted flex flex-wrap justify-center gap-x-4 gap-y-1 px-1 pt-8 text-[13px]">
-        <Link href="/privacy" className="underline underline-offset-4">
+        <Link href="/privacy" className="tap underline underline-offset-4">
           {t.legal.privacyLink}
         </Link>
-        <Link href="/terms" className="underline underline-offset-4">
+        <Link href="/terms" className="tap underline underline-offset-4">
           {t.legal.termsLink}
         </Link>
-        <a href={sourceUrl()} className="underline underline-offset-4" rel="noopener noreferrer">
+        <a
+          href={sourceUrl()}
+          className="tap underline underline-offset-4"
+          rel="noopener noreferrer"
+        >
           {t.legal.sourceLink}
         </a>
       </footer>

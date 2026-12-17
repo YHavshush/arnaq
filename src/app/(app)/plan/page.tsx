@@ -49,7 +49,7 @@ async function Content({ searchParams }: Pick<PageProps<"/plan">, "searchParams"
                   key={h}
                   href={`/plan?months=${h}`}
                   current={h === months}
-                  className="seg-item inline-flex min-h-9 min-w-9 items-center justify-center px-2.5 text-sm font-semibold"
+                  className="seg-item inline-flex min-h-11 min-w-11 items-center justify-center px-2.5 text-sm font-semibold"
                 >
                   {h}
                 </StepLink>

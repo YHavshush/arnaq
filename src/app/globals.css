@@ -159,6 +159,15 @@
 
 /* Frosted card and floating nav. Values come from the theme tokens (glass-*). */
 @layer components {
+  /* Text links stay as small as they look but get a 44px touch area: an invisible box around the text. */
+  .tap {
+    position: relative;
+  }
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset: -14px -12px;
+  }
   .glass {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
