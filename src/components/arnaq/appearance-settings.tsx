@@ -8,7 +8,8 @@ import { rememberLocale, useI18n } from "@/i18n/client";
 import { SettingsRow } from "./settings-list";
 
 // The app's own segmented control (.seg, as on Ahead): the chosen item is the frosted pill.
-const segment = "seg-item min-h-11 px-3 text-[14px] font-semibold motion-reduce:transition-none";
+const segment =
+  "tap seg-item min-h-10 px-3 text-[14px] font-semibold motion-reduce:transition-none";
 
 /** Language and theme, as two rows of the settings list with a segmented choice each. */
 export function AppearanceSettings() {

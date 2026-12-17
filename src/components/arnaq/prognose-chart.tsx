@@ -132,7 +132,7 @@ export function PrognoseChart({
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className="seg-item inline-flex min-h-11 items-center justify-center px-3 text-sm font-semibold"
+              className="tap seg-item inline-flex min-h-9 items-center justify-center px-3 text-sm font-semibold"
             >
               {v === "total"
                 ? balance

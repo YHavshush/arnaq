@@ -302,7 +302,7 @@ export function AddItemForm({
               setType(kind);
               setPicked(null);
             }}
-            className="seg-item min-h-11 px-4 text-sm font-semibold"
+            className="tap seg-item min-h-10 px-4 text-sm font-semibold"
           >
             {kind === "expense" ? f.expense : f.income}
           </button>
