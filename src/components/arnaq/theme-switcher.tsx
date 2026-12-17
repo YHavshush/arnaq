@@ -53,7 +53,7 @@ export function ThemeSwitcher() {
         <div
           role="radiogroup"
           aria-label={t.ui.theme.group}
-          className="glass-nav fade-in absolute top-12 right-0 z-30 grid w-44 gap-0.5 rounded-2xl p-1.5"
+          className="glass-nav fade-in absolute top-12 right-0 z-30 grid w-44 gap-0.5 rounded-lg p-1.5"
         >
           {THEME_CHOICES.map((value) => (
             <button
@@ -65,7 +65,7 @@ export function ThemeSwitcher() {
                 applyTheme(value);
                 setOpen(false);
               }}
-              className="aria-checked:bg-soft aria-checked:text-accent flex h-11 items-center rounded-xl px-3 text-left text-[15px] font-medium"
+              className="aria-checked:bg-soft aria-checked:text-accent flex h-11 items-center rounded-md px-3 text-left text-[15px] font-medium"
             >
               {t.ui.theme[value]}
             </button>

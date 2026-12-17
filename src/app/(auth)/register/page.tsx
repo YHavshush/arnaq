@@ -23,7 +23,7 @@ async function Content() {
   return (
     <>
       {wantsSample && (
-        <p className="bg-soft mb-3 rounded-2xl px-4 py-3 text-[14px]">{t.ui.welcome.sampleHint}</p>
+        <p className="bg-soft mb-3 rounded-lg px-4 py-3 text-[14px]">{t.ui.welcome.sampleHint}</p>
       )}
       <RegisterForm />
     </>

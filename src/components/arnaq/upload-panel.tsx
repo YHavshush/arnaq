@@ -216,7 +216,7 @@ export function UploadPanel({ accounts }: { accounts: { id: number; name: string
                 {p.nothingNew(summary.rowsDuplicate)}
               </p>
               {summary.latest && (
-                <p className="bg-soft max-w-[40ch] rounded-2xl px-3 py-2.5 text-sm">
+                <p className="bg-soft max-w-[40ch] rounded-lg px-3 py-2.5 text-sm">
                   {p.latestNote(dayLabel(summary.latest))}
                 </p>
               )}
@@ -224,7 +224,7 @@ export function UploadPanel({ accounts }: { accounts: { id: number; name: string
           )}
           {summary.savingsCheck && (
             <p
-              className={`max-w-[44ch] rounded-2xl px-3 py-2.5 text-left text-sm ${
+              className={`max-w-[44ch] rounded-lg px-3 py-2.5 text-left text-sm ${
                 summary.savingsCheck.status === "off" ? "bg-soft text-warn font-medium" : "bg-soft"
               }`}
             >
