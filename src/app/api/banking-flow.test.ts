@@ -94,6 +94,18 @@ describe("while linking banks is not set up", () => {
         new URL(back.headers.get("location")!).search,
     ).toBe("/settings?bank=unavailable");
   });
+
+  it("a person the first-run setup sent here goes back to the setup, with the same result", async () => {
+    disableBanking();
+    const back = await callback(
+      new Request(url("/api/banking/callback?code=c&state=s"), {
+        headers: { cookie: "other=1; arnaq-setup=1" },
+      }),
+    );
+    expect(back.status).toBe(303);
+    const to = new URL(back.headers.get("location")!);
+    expect(to.pathname + to.search).toBe("/setup?bank=unavailable");
+  });
 });
 
 describe("linking, refreshing and disconnecting through the routes", () => {
