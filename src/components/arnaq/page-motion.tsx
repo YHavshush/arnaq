@@ -77,12 +77,32 @@ export function PageMotion({ children }: { children: ReactNode }) {
     const side = from >= 0 && to >= 0 ? Math.sign(to - from) : 0;
     el.animate(
       [
-        { opacity: 0, transform: side ? `translateX(${side * 24}px)` : "translateY(10px)" },
+        { opacity: 0.55, transform: side ? `translateX(${side * 24}px)` : "translateY(10px)" },
         { opacity: 1, transform: "none" },
       ],
       { duration: 280, easing: EASE },
     );
   }, [path]);
+
+  // A tap on the bar: the page we are leaving eases back a little while the next one loads, so the bar and the page
+  // move together. (A swipe slides the page away instead, so it is left alone.)
+  useEffect(() => {
+    const onTap = (e: Event) => {
+      const el = box.current;
+      const target = (e as CustomEvent<string>).detail;
+      if (!el || reducedMotion() || hint.current !== 0 || el.style.transition) return;
+      if (tabIndexOf(target) === tabIndexOf(pathNow.current)) return;
+      el.style.transition = "opacity 140ms ease-out";
+      el.style.opacity = "0.55";
+      window.clearTimeout(giveUp.current);
+      giveUp.current = window.setTimeout(() => {
+        el.style.transition = "opacity 200ms ease-out";
+        el.style.opacity = "";
+      }, 4000);
+    };
+    window.addEventListener(TAB_EVENT, onTap);
+    return () => window.removeEventListener(TAB_EVENT, onTap);
+  }, []);
 
   // Swiping between tabs.
   useEffect(() => {
@@ -192,5 +212,9 @@ export function PageMotion({ children }: { children: ReactNode }) {
     };
   }, [router]);
 
-  return <div ref={box}>{children}</div>;
+  return (
+    <div ref={box} data-page-box>
+      {children}
+    </div>
+  );
 }

@@ -21,8 +21,10 @@ const ITEMS: {
 
 const isActive = isTabActive;
 
-/** A little overshoot at the end, so the pill settles into place instead of just stopping. */
-const SPRING = "cubic-bezier(.3,1.35,.5,1)";
+/** A soft start and a gentle landing with no overshoot (the Material standard curve), so the pill glides. */
+const GLIDE = "cubic-bezier(.4,0,.2,1)";
+/** One step takes 400 ms, each extra step 80 ms more, so a long jump does not look like a teleport. */
+const glideMs = (steps: number) => 400 + Math.max(steps - 1, 0) * 80;
 
 const reducedMotion = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -76,7 +78,15 @@ export function Nav({ badge }: { badge?: ReactNode }) {
   // was made on, so it stops counting by itself as soon as the route has changed (or if the navigation never happens).
   const [tap, setTap] = useState<{ href: string; from: string } | null>(null);
   useEffect(() => {
-    const onSwipe = (e: Event) => setTap({ href: (e as CustomEvent<string>).detail, from: path });
+    const onSwipe = (e: Event) => {
+      const href = (e as CustomEvent<string>).detail;
+      // The glide's length goes in before the pill is told to move, so the very first frame already uses it.
+      const steps = Math.abs(
+        ITEMS.findIndex((i) => i.href === href) - ITEMS.findIndex((i) => isActive(path, i.href)),
+      );
+      navRef.current?.style.setProperty("--glide-ms", `${glideMs(steps)}ms`);
+      setTap({ href, from: path });
+    };
     window.addEventListener(TAB_EVENT, onSwipe);
     return () => window.removeEventListener(TAB_EVENT, onSwipe);
   }, [path]);
@@ -93,34 +103,33 @@ export function Nav({ badge }: { badge?: ReactNode }) {
   // transition is switched on after the first paint, so the pill is simply there on load instead of sliding in.
   const before = useRef(shown);
   useEffect(() => {
-    const pill = navRef.current?.querySelector<HTMLElement>("[data-pill]");
-    if (pill && !reducedMotion())
-      pill.style.transition = `transform 460ms ${SPRING}, opacity 200ms`;
-  }, []);
-  useEffect(() => {
     if (before.current === shown) return;
+    const steps = Math.abs(
+      ITEMS.findIndex((i) => i.href === shown) - ITEMS.findIndex((i) => i.href === before.current),
+    );
     before.current = shown;
     const nav = navRef.current;
     if (!nav || reducedMotion()) return;
+    const ms = glideMs(steps);
     nav
       .querySelector("[data-pill-body]")
       ?.animate(
         [
           { transform: "scaleX(1)" },
-          { transform: "scaleX(1.24)", offset: 0.4 },
+          { transform: "scaleX(1.1)", offset: 0.35 },
           { transform: "scaleX(1)" },
         ],
-        { duration: 460, easing: "ease-in-out" },
+        { duration: ms, easing: "ease-in-out" },
       );
     nav
       .querySelector(`[data-icon="${shown}"]`)
       ?.animate(
         [
           { transform: "translateY(0) scale(1)" },
-          { transform: "translateY(-3px) scale(1.16)", offset: 0.4 },
+          { transform: "translateY(-2px) scale(1.1)", offset: 0.4 },
           { transform: "translateY(0) scale(1)" },
         ],
-        { duration: 440, easing: SPRING },
+        { duration: ms, easing: GLIDE },
       );
   }, [shown]);
 
@@ -144,6 +153,9 @@ export function Nav({ badge }: { badge?: ReactNode }) {
           style={{
             transform: `translateX(${Math.max(index, 0) * 100}%)`,
             opacity: index < 0 ? 0 : 1,
+            transition: !reducedMotion()
+              ? `transform var(--glide-ms, 400ms) ${GLIDE}, opacity 200ms`
+              : undefined,
           }}
         >
           <span data-pill-lens className="block h-full">
@@ -155,7 +167,7 @@ export function Nav({ badge }: { badge?: ReactNode }) {
             key={href}
             href={href}
             aria-current={isActive(path, href) ? "page" : undefined}
-            onClick={() => setTap({ href, from: path })}
+            onClick={() => window.dispatchEvent(new CustomEvent(TAB_EVENT, { detail: href }))}
             className={`relative z-10 grid min-h-11 content-center justify-items-center gap-0.5 rounded-full px-1 py-1 text-[11px] font-semibold transition-[transform,color,min-height,gap] duration-200 group-data-[compact=true]/nav:min-h-10 group-data-[compact=true]/nav:gap-0 active:scale-[.92] motion-reduce:transition-none ${
               shown === href ? "text-ink" : "text-[color:var(--nav-label)]"
             }`}

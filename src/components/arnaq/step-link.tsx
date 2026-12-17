@@ -21,12 +21,14 @@ export function StepLink({
   label,
   className,
   current,
+  onPick,
   children,
 }: {
   href: string;
   label?: string;
   className: string;
   current?: boolean;
+  onPick?: () => void;
   children: ReactNode;
 }) {
   return (
@@ -34,6 +36,7 @@ export function StepLink({
       href={href}
       aria-label={label}
       aria-current={current ? "true" : undefined}
+      onClick={onPick}
       className={className}
     >
       <Pending>{children}</Pending>
