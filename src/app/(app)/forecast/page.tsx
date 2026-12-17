@@ -7,7 +7,7 @@ import { IncomeTaxCard } from "@/components/arnaq/income-tax-card";
 import { IncomeTaxPayments } from "@/components/arnaq/income-tax-payments";
 import { getTaxOfficePayments } from "@/lib/income-tax/payments";
 import { potByYear } from "@/lib/income-tax/pot";
-import { StepLink } from "@/components/arnaq/step-link";
+import { HorizonNav } from "@/components/arnaq/horizon-nav";
 import { AheadTop } from "@/components/arnaq/ahead-top";
 import { WorthLegend } from "@/components/arnaq/worth-legend";
 import { MonthList } from "@/components/arnaq/month-list";
@@ -189,18 +189,13 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
                 <Pencil className="size-4" aria-hidden />
               </Link>
             )}
-            <nav aria-label={t.ui.forecast.horizon} className="liquid seg">
-              {HORIZONS.map((h) => (
-                <StepLink
-                  key={h}
-                  href={`/forecast?months=${h}`}
-                  current={h === months}
-                  className="tap seg-item inline-flex min-h-9 min-w-9 items-center justify-center px-2.5 text-sm font-semibold"
-                >
-                  {h}
-                </StepLink>
-              ))}
-            </nav>
+            <HorizonNav
+              base="/forecast"
+              horizons={HORIZONS}
+              months={months}
+              label={t.ui.forecast.horizon}
+              className="liquid seg"
+            />
           </span>
         }
       >
@@ -210,7 +205,7 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
             <p className="text-ink-muted mt-1 text-[15px]">{t.ui.forecast.needIncomeBody}</p>
           </div>
         ) : (
-          <div className="glass p-3">
+          <div className="glass p-3" data-step-target>
             <PrognoseChart
               points={p.points}
               currentMonth={today.slice(0, 7)}

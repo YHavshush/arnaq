@@ -5,7 +5,7 @@ import { MoodSetter } from "@/components/arnaq/mood";
 import { PageHeader } from "@/components/arnaq/page-header";
 import { PlanScreen } from "@/components/arnaq/plan-grid";
 import { EmptyState, HeroSkeleton } from "@/components/arnaq/states";
-import { StepLink } from "@/components/arnaq/step-link";
+import { HorizonNav } from "@/components/arnaq/horizon-nav";
 import { getI18n } from "@/i18n/server";
 import { requestTime, todayIso } from "@/lib/api";
 import { pageDb } from "@/lib/auth/request";
@@ -43,20 +43,17 @@ async function Content({ searchParams }: Pick<PageProps<"/plan">, "searchParams"
       {planHasRows(plan) ? (
         <>
           <div className="mb-3 flex justify-end">
-            <nav aria-label={text.horizon} className="liquid seg">
-              {HORIZONS.map((h) => (
-                <StepLink
-                  key={h}
-                  href={`/plan?months=${h}`}
-                  current={h === months}
-                  className="tap seg-item inline-flex min-h-9 min-w-9 items-center justify-center px-2.5 text-sm font-semibold"
-                >
-                  {h}
-                </StepLink>
-              ))}
-            </nav>
+            <HorizonNav
+              base="/plan"
+              horizons={HORIZONS}
+              months={months}
+              label={text.horizon}
+              className="liquid seg"
+            />
           </div>
-          <PlanScreen plan={plan} />
+          <div data-step-target>
+            <PlanScreen plan={plan} />
+          </div>
         </>
       ) : (
         <EmptyState
