@@ -38,7 +38,11 @@ export async function PaceCard({ pace, month }: { pace: Pace; month: string }) {
           <span
             className={`num rounded-full px-2.5 py-1 text-[13px] font-semibold ${CHIP[pace.tone]}`}
           >
-            {pace.ahead >= 0 ? o.paceAhead(euro(pace.ahead)) : o.paceBehind(euro(-pace.ahead))}
+            {pace.ahead >= 0
+              ? o.paceAhead(euro(pace.ahead))
+              : pace.tone === "accent"
+                ? o.paceNear(euro(-pace.ahead))
+                : o.paceBehind(euro(-pace.ahead))}
           </span>
         )}
       </div>

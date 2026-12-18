@@ -110,7 +110,12 @@ export function PrognoseChart({
   const x = (i: number) => PAD.l + (n === 1 ? step / 2 : i * step);
   const y = (v: number) => PAD.t + ((hi - v) / span) * (PLOT_BOTTOM - PAD.t);
   // Print every value while a column is wide enough for a number like "1,234"; otherwise only the selected one.
-  const crowded = step < 40;
+  // The widest label sets the room needed, so big numbers ("12,345", "+1,115") do not run into each other.
+  const widest = Math.max(
+    ...points.flatMap((p) => [plain(p.cumulative).length, delta(p.net).length]),
+  );
+  const need = Math.max(40, widest * 8 + 8);
+  const crowded = step < need;
   const labelEvery = Math.max(1, Math.ceil(34 / step));
   const { solidTo, dashFrom } = lineSplit(points);
 
