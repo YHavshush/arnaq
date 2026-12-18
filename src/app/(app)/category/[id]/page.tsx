@@ -43,7 +43,7 @@ async function Content({ params, searchParams }: Props) {
       <PageHeader
         title={categoryLabel(d.category.name, locale)}
         sub={
-          <Link href={`/?month=${month}`} className="hover:underline">
+          <Link href={`/?month=${month}`} className="tap hover:underline">
             {c.back} · {f.monthName(month)}
           </Link>
         }

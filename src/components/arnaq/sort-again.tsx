@@ -21,7 +21,7 @@ export function SortAgain() {
           },
         })
       }
-      className="text-accent font-semibold disabled:opacity-50"
+      className="tap text-accent font-semibold disabled:opacity-50"
     >
       {t.ui.upload.sortAgain}
     </button>
