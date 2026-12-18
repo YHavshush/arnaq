@@ -587,19 +587,3 @@
     animation: arnaq-shimmer 1.3s linear infinite;
   }
 }
-
-/* MOCK: calmer look. No glow layers in the light intro; solid cards with a hairline edge app-wide. */
-:root[data-mode="light"] .onb [data-glow],
-:root[data-mode="light"] .onb [data-glow2] {
-  display: none;
-}
-:root[data-mode="light"] {
-  --glass-bg: rgb(255 255 255 / 0.9);
-  --glass-border: rgb(23 32 46 / 0.07);
-  --glass-shadow: 0 1px 2px rgb(23 32 46 / 0.05);
-}
-:root[data-mode="dark"] {
-  --glass-bg: #1b2333;
-  --glass-border: rgb(255 255 255 / 0.06);
-  --glass-shadow: none;
-}

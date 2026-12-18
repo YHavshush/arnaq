@@ -169,9 +169,10 @@ export const themes: Record<ThemeName, ThemeTokens> = {
       bad: "rgba(255,130,120,.5)",
     },
     glass: {
-      bg: "rgba(255,255,255,.58)",
-      border: "rgba(255,255,255,.8)",
-      shadow: "0 14px 40px -22px rgba(30,45,80,.45)",
+      // Solid cards with a hairline edge (owner, 2026-12-18): the page no longer shows through, no white rim.
+      bg: "rgba(255,255,255,.9)",
+      border: "rgba(23,32,46,.07)",
+      shadow: "0 1px 2px rgba(23,32,46,.05)",
       nav: "rgba(255,255,255,.76)",
     },
     // The soft blue-to-peach dawn the owner approved in the prototypes.
@@ -179,7 +180,7 @@ export const themes: Record<ThemeName, ThemeTokens> = {
   },
   dark: {
     canvas: "#141b28",
-    surface: "#242b37",
+    surface: "#1b2333",
     ink: "#eef1f5",
     inkMuted: "#a8b1bf", // lifted from #8e97a5 so it survives the top glow
     hair: "rgba(255,255,255,.10)",
@@ -205,9 +206,10 @@ export const themes: Record<ThemeName, ThemeTokens> = {
     ring: darkRing,
     glow: darkGlow,
     glass: {
-      bg: "rgba(255,255,255,.055)",
-      border: "rgba(255,255,255,.10)",
-      shadow: "inset 0 1px 0 rgba(255,255,255,.08), 0 18px 44px -24px rgba(0,0,0,.8)",
+      // Solid navy cards with a hairline edge (owner, 2026-12-18).
+      bg: "#1b2333",
+      border: "rgba(255,255,255,.06)",
+      shadow: "none",
       nav: "rgba(18,22,30,.80)",
     },
     // The onboarding's recipe, the same on every screen: a blue tint at the top and a violet one in the middle,

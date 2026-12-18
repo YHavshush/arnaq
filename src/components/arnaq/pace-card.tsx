@@ -10,6 +10,14 @@ const CHIP: Record<Pace["tone"], string> = {
   bad: "bg-bad/12 text-bad",
 };
 
+/** The bar's colour: calm blue while on pace, orange or red only when it needs attention. */
+const BAR: Record<Pace["tone"], "accent" | "warn" | "bad"> = {
+  good: "accent",
+  accent: "accent",
+  warn: "warn",
+  bad: "bad",
+};
+
 /**
  * The pace of everyday spending: how much is spent against an even pace through the month, and one
  * bar per day. Days at or above the threshold are drawn dark and numbered.
@@ -55,7 +63,7 @@ export async function PaceCard({ pace, month }: { pace: Pace; month: string }) {
               className="block h-full rounded-full"
               style={{
                 width: `${fill * 100}%`,
-                background: `linear-gradient(90deg, var(--ring-${pace.tone === "good" || pace.tone === "accent" ? "accent" : pace.tone}-from), var(--ring-${pace.tone === "good" || pace.tone === "accent" ? "accent" : pace.tone}-to))`,
+                background: `linear-gradient(90deg, var(--ring-${BAR[pace.tone]}-from), var(--ring-${BAR[pace.tone]}-to))`,
               }}
             />
           </div>
@@ -70,10 +78,6 @@ export async function PaceCard({ pace, month }: { pace: Pace; month: string }) {
             {o.paceSchedule(euro(pace.schedule ?? 0))}
           </span>
         </div>
-      )}
-
-      {false && pace.fixed > 0 && (
-        <p className="text-ink-muted num mt-3 text-[13px]">{o.paceBridge(euro(pace.fixed))}</p>
       )}
 
       <div aria-hidden className="mt-4 flex h-[72px] items-end gap-[3px]">
@@ -114,7 +118,7 @@ export async function PaceCard({ pace, month }: { pace: Pace; month: string }) {
         <span>{dayLabel(`${month}-15`)}</span>
         <span>{dayLabel(`${month}-${String(last).padStart(2, "0")}`)}</span>
       </div>
-      <div className="-mx-4 -mb-4 mt-1">
+      <div className="-mx-4 mt-1 -mb-4">
         <HowItWorks title={o.paceHow}>
           {pace.fixed > 0 && <p className="num">{o.paceBridge(euro(pace.fixed))}</p>}
           <p>{o.paceBars(euro(pace.threshold))}</p>

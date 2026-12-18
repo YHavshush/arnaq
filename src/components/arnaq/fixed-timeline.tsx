@@ -60,14 +60,14 @@ export function FixedTimeline({
           })}
         </ol>
         <div className="-mx-4 -mb-4">
-        <HowItWorks title={text.how}>
-        <p>
-          {dips
-            ? text.lowest(fmt.euro(flow.lowest.balance), day(flow.lowest.day))
-            : text.neverBelow(fmt.euro(flow.start))}
-          {flow.startKnown ? "" : ` ${text.fromZero}`}
-        </p>
-        </HowItWorks>
+          <HowItWorks title={text.how}>
+            <p>
+              {dips
+                ? text.lowest(fmt.euro(flow.lowest.balance), day(flow.lowest.day))
+                : text.neverBelow(fmt.euro(flow.start))}
+              {flow.startKnown ? "" : ` ${text.fromZero}`}
+            </p>
+          </HowItWorks>
         </div>
       </div>
     </Section>

@@ -784,8 +784,7 @@ export const ui: typeof en = {
   },
   budget: {
     title: "Budget",
-    intro:
-      "Stel per categorie in hoeveel je maximaal wilt uitgeven. Een bedrag wordt bewaard zodra je het veld verlaat. Je vaste lasten tellen hier gewoon in mee.",
+    intro: "Het meeste dat je per categorie wilt uitgeven.",
     total: "Totaal budget voor de maand",
     totalPlaceholder: "Leeg: som van de categorieën",
     copy: (month: string) => `Kopieer ${month}`,
@@ -950,9 +949,15 @@ export const ui: typeof en = {
       link: { title: "Koppel je bank", body: "Alleen lezen, je geeft toestemming bij je bank" },
       sample: { title: "Eerst rondkijken", body: "Voorbeeldgegevens, altijd te verwijderen" },
       skip: "Later geld toevoegen",
-      trust: [["Saldo", true], ["Betalingen in en uit", true], ["Geld verplaatsen", false], ["Je bankinlog", false]] as [string, boolean][],
-      canSee: "Ziet het",
-      never: "Nooit",
+      /** What arnaq can and can never do with a linked bank, shown as rows on the first step. */
+      trust: {
+        balances: "Saldo",
+        payments: "Betalingen in en uit",
+        move: "Geld verplaatsen",
+        login: "Je bankinlog",
+        canSee: "Ziet het",
+        never: "Nooit",
+      },
     },
     savings: {
       sub: "Je geld",

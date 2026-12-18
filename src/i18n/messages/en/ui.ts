@@ -757,8 +757,7 @@ export const ui = {
   },
   budget: {
     title: "Budget",
-    intro:
-      "The most you want to spend per category.",
+    intro: "The most you want to spend per category.",
     total: "Total budget for the month",
     totalPlaceholder: "Empty: sum of the categories",
     copy: (month: string) => `Copy ${month}`,
@@ -922,9 +921,15 @@ export const ui = {
       link: { title: "Link your bank", body: "Read-only, you agree at your bank" },
       sample: { title: "Look around first", body: "Sample data, remove it any time" },
       skip: "Add money later",
-      trust: [["Balances", true], ["Payments in and out", true], ["Move money", false], ["Your bank login", false]] as [string, boolean][],
-      canSee: "Can see",
-      never: "Never",
+      /** What arnaq can and can never do with a linked bank, shown as rows on the first step. */
+      trust: {
+        balances: "Balances",
+        payments: "Payments in and out",
+        move: "Move money",
+        login: "Your bank login",
+        canSee: "Can see",
+        never: "Never",
+      },
     },
     savings: {
       sub: "Your money",
