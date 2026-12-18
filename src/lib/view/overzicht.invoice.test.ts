@@ -32,4 +32,14 @@ describe("Today after a large client invoice", () => {
     expect(without.free).toBe(115000);
     expect(withInvoice.free).toBe(without.free);
   });
+
+  it("says the tax inside the invoice on the income tile, in both languages", async () => {
+    const s = await world(true);
+    const en = await loadOverzicht(s.db, "2026-12", TODAY, "en");
+    const nl = await loadOverzicht(s.db, "2026-12", TODAY, "nl");
+    expect(en.tiles.find((t) => t.key === "inkomen")?.sub).toBe("€1,050 to set aside for tax");
+    expect(nl.tiles.find((t) => t.key === "inkomen")?.sub).toContain("opzij voor belasting");
+    const none = await loadOverzicht((await world(false)).db, "2026-12", TODAY, "en");
+    expect(none.tiles.find((t) => t.key === "inkomen")?.sub).not.toContain("tax");
+  });
 });

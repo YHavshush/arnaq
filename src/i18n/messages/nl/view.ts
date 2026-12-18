@@ -131,6 +131,7 @@ export const view: typeof en = {
         word: (amount: string) => `${amount} binnen`,
         subExpected: (amount: string) => `nog ${amount} verwacht`,
         subNone: "Niets meer verwacht",
+        subTax: (amount: string) => `${amount} opzij voor belasting`,
       },
       sparen: {
         label: "Sparen",

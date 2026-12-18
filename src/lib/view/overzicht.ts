@@ -490,9 +490,11 @@ export function buildOverzicht({
       label: t.tiles.inkomen.label,
       word: t.tiles.inkomen.word(euro(totals.incomeActual)),
       sub:
-        incomeToCome > 0
-          ? t.tiles.inkomen.subExpected(euro(incomeToCome))
-          : t.tiles.inkomen.subNone,
+        totals.totalBudgetIsExplicit && unsetBtw >= 100
+          ? t.tiles.inkomen.subTax(euro(unsetBtw))
+          : incomeToCome > 0
+            ? t.tiles.inkomen.subExpected(euro(incomeToCome))
+            : t.tiles.inkomen.subNone,
       tone: "good",
     },
   ];

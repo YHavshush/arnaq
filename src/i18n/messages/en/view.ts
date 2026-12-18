@@ -131,6 +131,7 @@ export const view = {
         word: (amount: string) => `${amount} in`,
         subExpected: (amount: string) => `${amount} still expected`,
         subNone: "Nothing more expected",
+        subTax: (amount: string) => `${amount} to set aside for tax`,
       },
       sparen: {
         label: "Savings",
