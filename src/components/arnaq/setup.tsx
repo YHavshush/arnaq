@@ -184,7 +184,19 @@ export function Setup({
           {sampleAvailable &&
             row(Sparkles, "lavender", s.money.sample.title, s.money.sample.body, loadSample)}
         </ul>
-        <div className="mt-4">
+        <ul className="glass divide-hair mt-3 divide-y overflow-hidden text-[15px]">
+          {s.money.trust.map(([what, can]) => (
+            <li key={what} className="flex items-center justify-between gap-4 px-4 py-3">
+              <span>{what}</span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${can ? "bg-good/12 text-good" : "bg-soft text-ink-muted"}`}
+              >
+                {can ? s.money.canSee : s.money.never}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 grid">
           <GhostButton type="button" disabled={busy} onClick={() => go("savings")}>
             {s.money.skip}
           </GhostButton>
@@ -217,7 +229,7 @@ export function Setup({
               className={inputClass}
             />
           </Field>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid gap-2.5">
             <PrimaryButton type="submit" disabled={busy || savings.text.trim() === ""}>
               {s.savings.continue}
             </PrimaryButton>
@@ -274,7 +286,7 @@ export function Setup({
               className={inputClass}
             />
           </Field>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid gap-2.5">
             <PrimaryButton type="submit" disabled={busy || client.trim() === ""}>
               {s.client.continue}
             </PrimaryButton>
@@ -311,7 +323,7 @@ export function Setup({
             </span>
           </li>
         </ul>
-        <div className="mt-5">
+        <div className="mt-5 grid">
           <PrimaryButton type="button" disabled={busy} onClick={() => void finish()}>
             {s.done.go}
           </PrimaryButton>

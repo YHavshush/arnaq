@@ -299,6 +299,7 @@ export const ui = {
     paceBehind: (amount: string) => `${amount} over pace`,
     paceNear: (amount: string) => `On pace · ${amount} over`,
     paceSchedule: (amount: string) => `schedule ${amount}`,
+    paceHow: "How the pace works",
     paceBars: (threshold: string) => `each bar is a day, number = day above ${threshold}`,
     paceSummary: (n: number, threshold: string) =>
       n === 0
@@ -459,6 +460,7 @@ export const ui = {
     viewBalance: "Net worth",
     viewMonthly: "Per month",
     viewLabel: "Chart view",
+    forecastHow: "How the forecast works",
     allMonths: "All months",
     inOut: (income: string, expenses: string) => `in ${income} · out ${expenses}`,
     legendActual: "actual",
@@ -590,6 +592,7 @@ export const ui = {
         `Lowest point ${amount} on ${day}, counting your checking accounts and the fixed items only.`,
       neverBelow: (amount: string) =>
         `Your checking accounts never go below ${amount} this month, counting the fixed items only.`,
+      how: "How this list works",
       fromZero: "No balance is known yet, so it starts from zero.",
       after: "balance after",
     },
@@ -755,7 +758,7 @@ export const ui = {
   budget: {
     title: "Budget",
     intro:
-      "Set how much you want to spend at most per category. An amount is saved when you leave the field. Your fixed costs count towards it too.",
+      "The most you want to spend per category.",
     total: "Total budget for the month",
     totalPlaceholder: "Empty: sum of the categories",
     copy: (month: string) => `Copy ${month}`,
@@ -919,6 +922,9 @@ export const ui = {
       link: { title: "Link your bank", body: "Read-only, you agree at your bank" },
       sample: { title: "Look around first", body: "Sample data, remove it any time" },
       skip: "Add money later",
+      trust: [["Balances", true], ["Payments in and out", true], ["Move money", false], ["Your bank login", false]] as [string, boolean][],
+      canSee: "Can see",
+      never: "Never",
     },
     savings: {
       sub: "Your money",
@@ -985,7 +991,7 @@ export const ui = {
     diningBudget: "dining budget",
     shoppingBudget: "shopping budget",
     goal: "goal · japan trip",
-    start: "Get Started",
+    start: "Get started",
     sample: "Try it with sample data",
     sampleHint:
       "You'll create an account first. Then you can fill it with sample data to look around.",

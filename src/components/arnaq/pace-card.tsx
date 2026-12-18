@@ -1,6 +1,7 @@
 import { getI18n } from "@/i18n/server";
 import { formatter } from "@/lib/view/format";
 import type { PaceCard as Pace } from "@/lib/view/overzicht";
+import { HowItWorks } from "./settings-list";
 
 const CHIP: Record<Pace["tone"], string> = {
   good: "bg-good/12 text-good",
@@ -54,7 +55,7 @@ export async function PaceCard({ pace, month }: { pace: Pace; month: string }) {
               className="block h-full rounded-full"
               style={{
                 width: `${fill * 100}%`,
-                background: "linear-gradient(90deg, var(--ring-warn-from), var(--ring-warn-to))",
+                background: `linear-gradient(90deg, var(--ring-${pace.tone === "good" || pace.tone === "accent" ? "accent" : pace.tone}-from), var(--ring-${pace.tone === "good" || pace.tone === "accent" ? "accent" : pace.tone}-to))`,
               }}
             />
           </div>
@@ -71,7 +72,7 @@ export async function PaceCard({ pace, month }: { pace: Pace; month: string }) {
         </div>
       )}
 
-      {pace.fixed > 0 && (
+      {false && pace.fixed > 0 && (
         <p className="text-ink-muted num mt-3 text-[13px]">{o.paceBridge(euro(pace.fixed))}</p>
       )}
 
@@ -113,7 +114,12 @@ export async function PaceCard({ pace, month }: { pace: Pace; month: string }) {
         <span>{dayLabel(`${month}-15`)}</span>
         <span>{dayLabel(`${month}-${String(last).padStart(2, "0")}`)}</span>
       </div>
-      <p className="text-ink-muted mt-2 text-[13px]">{o.paceBars(euro(pace.threshold))}</p>
+      <div className="-mx-4 -mb-4 mt-1">
+        <HowItWorks title={o.paceHow}>
+          {pace.fixed > 0 && <p className="num">{o.paceBridge(euro(pace.fixed))}</p>}
+          <p>{o.paceBars(euro(pace.threshold))}</p>
+        </HowItWorks>
+      </div>
       <p className="sr-only">{o.paceSummary(high, euro(pace.threshold))}</p>
     </div>
   );

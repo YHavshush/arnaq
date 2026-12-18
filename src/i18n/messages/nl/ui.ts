@@ -309,6 +309,7 @@ export const ui: typeof en = {
     paceBehind: (amount: string) => `${amount} boven het tempo`,
     paceNear: (amount: string) => `Op schema · ${amount} boven`,
     paceSchedule: (amount: string) => `schema ${amount}`,
+    paceHow: "Hoe het tempo werkt",
     paceBars: (threshold: string) => `elke staaf is een dag, getal = dag boven ${threshold}`,
     paceSummary: (n: number, threshold: string) =>
       n === 0
@@ -481,6 +482,7 @@ export const ui: typeof en = {
     viewBalance: "Vermogen",
     viewMonthly: "Per maand",
     viewLabel: "Weergave van de grafiek",
+    forecastHow: "Hoe de vooruitblik werkt",
     allMonths: "Alle maanden",
     inOut: (income: string, expenses: string) => `in ${income} · uit ${expenses}`,
     legendActual: "werkelijk",
@@ -616,6 +618,7 @@ export const ui: typeof en = {
         `Laagste punt ${amount} op ${day}, alleen met je betaalrekeningen en de vaste posten.`,
       neverBelow: (amount: string) =>
         `Je betaalrekeningen komen deze maand niet onder ${amount}, alleen met de vaste posten.`,
+      how: "Hoe deze lijst werkt",
       fromZero: "Er is nog geen saldo bekend, dus het begint bij nul.",
       after: "saldo erna",
     },
@@ -947,6 +950,9 @@ export const ui: typeof en = {
       link: { title: "Koppel je bank", body: "Alleen lezen, je geeft toestemming bij je bank" },
       sample: { title: "Eerst rondkijken", body: "Voorbeeldgegevens, altijd te verwijderen" },
       skip: "Later geld toevoegen",
+      trust: [["Saldo", true], ["Betalingen in en uit", true], ["Geld verplaatsen", false], ["Je bankinlog", false]] as [string, boolean][],
+      canSee: "Ziet het",
+      never: "Nooit",
     },
     savings: {
       sub: "Je geld",

@@ -754,8 +754,7 @@ export function Onboarding() {
                       type="button"
                       tabIndex={index === last ? 0 : -1}
                       onClick={() => leave("/register")}
-                      className="text-ink dark:text-canvas min-h-12 w-full rounded-full px-5 text-base font-semibold shadow-[0_10px_28px_-10px_var(--ring-accent-from)]"
-                      style={{ background: "var(--ring-accent-from)" }}
+                      className="bg-action text-action-ink min-h-12 w-full rounded-full px-5 text-base font-semibold"
                     >
                       {w.start}
                     </button>
@@ -763,7 +762,7 @@ export function Onboarding() {
                       type="button"
                       tabIndex={index === last ? 0 : -1}
                       onClick={() => leave("/register", true)}
-                      className="glass min-h-11 w-full !rounded-full px-5 text-[15px] font-medium"
+                      className="bg-soft text-accent min-h-11 w-full rounded-full px-5 text-[15px] font-semibold"
                     >
                       {w.sample}
                     </button>
