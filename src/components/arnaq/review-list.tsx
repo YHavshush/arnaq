@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { api } from "@/lib/client/api";
 import { isReversal } from "@/lib/smart/reversal";
 import { useI18n } from "@/i18n/client";
@@ -38,7 +38,9 @@ export function ReviewList({
   categories,
   special,
   quick,
+  total,
 }: {
+  total: number;
   items: Item[];
   categories: Cat[];
   special: Cat[];
@@ -54,6 +56,13 @@ export function ReviewList({
   const [sending, setSending] = useState(false);
   const [sheetFor, setSheetFor] = useState<Item | null>(null);
   const { toast } = useToast();
+  // Swipe deck (mock): drag the top card right to accept the suggestion, left to leave it for later.
+  const [skipped, setSkipped] = useState(0);
+  const [dx, setDx] = useState(0);
+  const [leaving, setLeaving] = useState<"left" | "right" | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const start = useRef<number | null>(null);
+  const THRESHOLD = 90;
 
   async function choose(item: Item, categoryId: number) {
     if (!categoryId || sending) return;
@@ -91,77 +100,156 @@ export function ReviewList({
         />
         {msg.ui.upload.review.remember}
       </label>
-      <ul className="divide-hair divide-y">
-        {items.map((t) => (
-          <li key={t.id} className="grid gap-2 px-4 py-3" aria-busy={busy && saved === t.id}>
-            <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3">
-              <CategoryIcon name={null} />
-              <div className="min-w-0">
-                <div className="truncate font-semibold">
+      <div className="border-hair flex min-h-12 items-center justify-between border-b px-4 text-[14px]">
+        <span className="text-ink-muted num">
+          {(skipped % items.length) + 1} of {total}
+        </span>
+        <span className="text-ink-muted">Swipe right to accept, left for later</span>
+      </div>
+      <div className="relative px-4 pt-5 pb-4">
+        {items.length > 1 && (
+          <div
+            aria-hidden
+            className="bg-soft border-hair absolute inset-x-8 top-8 bottom-6 rounded-[24px] border"
+          />
+        )}
+        {(() => {
+          const t = items[skipped % items.length];
+          const sugg = t.suggestedCategoryId !== null ? byId.get(t.suggestedCategoryId) : undefined;
+          const act = (dir: "left" | "right") => {
+            setLeaving(dir);
+            window.setTimeout(() => {
+              setLeaving(null);
+              setDx(0);
+              if (dir === "left") setSkipped((n) => n + 1);
+              else if (sugg) void choose(t, sugg.id);
+              else setSheetFor(t);
+            }, 180);
+          };
+          const x = leaving === "left" ? -420 : leaving === "right" ? 420 : dx;
+          return (
+            <div
+              key={t.id}
+              role="group"
+              aria-label={nameOf(t)}
+              className="glass relative touch-pan-y px-5 py-6 select-none"
+              style={{
+                transform: `translateX(${x}px) rotate(${x / 18}deg)`,
+                transition: dragging ? "none" : "transform 180ms ease-out",
+              }}
+              onPointerDown={(e) => {
+                if ((e.target as HTMLElement).closest("button")) return;
+                start.current = e.clientX;
+                setDragging(true);
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerMove={(e) => {
+                if (start.current !== null) setDx(e.clientX - start.current);
+              }}
+              onPointerUp={() => {
+                if (start.current === null) return;
+                start.current = null;
+                setDragging(false);
+                if (dx > THRESHOLD) act("right");
+                else if (dx < -THRESHOLD) act("left");
+                else setDx(0);
+              }}
+              onPointerCancel={() => {
+                start.current = null;
+                setDragging(false);
+                setDx(0);
+              }}
+            >
+              <span
+                aria-hidden
+                className="text-good border-good absolute top-4 left-4 rounded-full border-2 px-3 py-0.5 text-[13px] font-bold"
+                style={{ opacity: Math.min(Math.max(dx / THRESHOLD, 0), 1) }}
+              >
+                {sugg ? categoryLabel(sugg.name, locale) : "Pick"}
+              </span>
+              <span
+                aria-hidden
+                className="text-ink-muted border-hair absolute top-4 right-4 rounded-full border-2 px-3 py-0.5 text-[13px] font-bold"
+                style={{ opacity: Math.min(Math.max(-dx / THRESHOLD, 0), 1) }}
+              >
+                Later
+              </span>
+              <div className="mt-6 grid justify-items-center gap-1 text-center">
+                <CategoryIcon name={null} />
+                <div className="mt-2 text-xl font-semibold">
                   {t.counterparty || t.description || msg.ui.common.unknown}
                 </div>
-                <div className="text-ink-muted truncate text-[13px]">
+                <div className="num text-3xl font-semibold tracking-tight">
+                  {euroExact(t.amount)}
+                </div>
+                <div className="text-ink-muted text-[14px]">
                   {dayLabel(t.date)}
                   {t.reason === "foreign-currency"
                     ? `, ${msg.ui.upload.review.inCurrency(t.currency)}`
                     : ""}
                 </div>
               </div>
-              <div className="num font-semibold">{euroExact(t.amount)}</div>
-            </div>
-            {t.suggestedCategoryId !== null && byId.get(t.suggestedCategoryId) && (
-              <div className="flex items-center justify-between gap-3 text-[14px]">
-                <span className="text-ink-muted">
-                  {msg.ui.upload.review.probably(
-                    categoryLabel(byId.get(t.suggestedCategoryId)!.name, locale),
-                  )}
-                </span>
+              {sugg ? (
+                <p className="text-ink-muted mt-4 text-center text-[14px]">
+                  {msg.ui.upload.review.probably(categoryLabel(sugg.name, locale))}
+                </p>
+              ) : null}
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {chipsFor(t).map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    disabled={busy || sending}
+                    className={chipClass}
+                    onClick={() => choose(t, c.id)}
+                  >
+                    {categoryLabel(c.name, locale)}
+                  </button>
+                ))}
+                {special.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    disabled={busy || sending}
+                    className={chipClass}
+                    onClick={() => choose(t, c.id)}
+                  >
+                    {categoryLabel(c.name, locale)}
+                  </button>
+                ))}
                 <button
                   type="button"
                   disabled={busy || sending}
-                  onClick={() => choose(t, t.suggestedCategoryId!)}
-                  className="bg-action text-action-ink inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold"
+                  className={chipClass}
+                  aria-label={msg.ui.upload.review.category(nameOf(t))}
+                  onClick={() => setSheetFor(t)}
                 >
-                  {msg.ui.upload.review.yes}
+                  {msg.ui.upload.review.other}
                 </button>
               </div>
-            )}
-            <div className="flex flex-wrap gap-2">
-              {chipsFor(t).map((c) => (
+              <div className="mt-5 flex items-center justify-between">
                 <button
-                  key={c.id}
                   type="button"
-                  disabled={busy || sending}
-                  className={chipClass}
-                  onClick={() => choose(t, c.id)}
+                  className="tap text-ink-muted text-[15px] font-semibold"
+                  onClick={() => act("left")}
                 >
-                  {categoryLabel(c.name, locale)}
+                  Later
                 </button>
-              ))}
-              {special.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  disabled={busy || sending}
-                  className={chipClass}
-                  onClick={() => choose(t, c.id)}
-                >
-                  {categoryLabel(c.name, locale)}
-                </button>
-              ))}
-              <button
-                type="button"
-                disabled={busy || sending}
-                className={chipClass}
-                aria-label={msg.ui.upload.review.category(nameOf(t))}
-                onClick={() => setSheetFor(t)}
-              >
-                {msg.ui.upload.review.other}
-              </button>
+                {sugg && (
+                  <button
+                    type="button"
+                    disabled={busy || sending}
+                    onClick={() => act("right")}
+                    className="bg-action text-action-ink inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold"
+                  >
+                    {msg.ui.upload.review.yes}
+                  </button>
+                )}
+              </div>
             </div>
-          </li>
-        ))}
-      </ul>
+          );
+        })()}
+      </div>
       {error && (
         <div className="px-4 pb-3">
           <ErrorLine message={error} />
