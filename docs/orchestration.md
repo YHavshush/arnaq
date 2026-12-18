@@ -17,7 +17,7 @@ Done when: <a command that exits 0>
 
 - `npm run typecheck`, `npm run lint`, `npm run format:check`
 - `npm test` (all), `npx vitest run <file>` (one file), `npm run test:e2e` (needs `npx playwright install chromium` first) (Playwright)
-- Run `npm ci` first in a fresh checkout and wait for it to finish. A check run before that proves nothing.
+- Fresh checkout: run `npm ci`, wait for it, then `npx next typegen` (without it `npm run typecheck` shows 18 false errors). A check run before that proves nothing.
 
 Example: "Done when: `npx vitest run src/lib/forecast/forecast.invariants.test.ts` passes and `npm run typecheck` is clean."
 
