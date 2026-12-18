@@ -1,5 +1,14 @@
 import { eq } from "drizzle-orm";
-import { Archive, Building2, ChevronRight, Landmark, PiggyBank, Receipt, Tags } from "lucide-react";
+import {
+  Archive,
+  Building2,
+  ChevronRight,
+  Landmark,
+  PiggyBank,
+  Receipt,
+  RotateCcw,
+  Tags,
+} from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { schema } from "@/db";
@@ -125,6 +134,7 @@ async function Content() {
           value={learned.length > 0 ? v.learned(learned.length) : undefined}
         />
         <SettingsLink href="/settings/backup" icon={Archive} chip="gray" label={s.rows.backup} />
+        <SettingsLink href="/setup" icon={RotateCcw} chip="gray" label={s.rows.setup} />
       </SettingsGroup>
 
       <SettingsGroup title={s.groups.app}>

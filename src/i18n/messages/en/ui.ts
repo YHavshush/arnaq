@@ -297,6 +297,7 @@ export const ui = {
     paceOf: (budget: string) => `of ${budget}`,
     paceAhead: (amount: string) => `${amount} under pace`,
     paceBehind: (amount: string) => `${amount} over pace`,
+    paceNear: (amount: string) => `On pace · ${amount} over`,
     paceSchedule: (amount: string) => `schedule ${amount}`,
     paceBars: (threshold: string) => `each bar is a day, number = day above ${threshold}`,
     paceSummary: (n: number, threshold: string) =>
@@ -362,7 +363,7 @@ export const ui = {
       btw: "BTW set aside",
       other: "Everything else",
       uncategorised: "Uncategorised",
-      incomeOther: "Other income",
+      incomeOther: "Extra income",
     },
     footer: {
       income: "Expected income",
@@ -762,6 +763,7 @@ export const ui = {
       goal: "goal",
       progress: (pct: number, left: string) => `${pct}% there · ${left} to go · one total, no pots`,
       reached: "Goal reached",
+      change: "Change in Settings",
       none: "Set a goal to see your progress. One total, no pots.",
     },
     copied: (n: number) => `Copied ${n} ${n === 1 ? "budget" : "budgets"}`,
@@ -777,6 +779,7 @@ export const ui = {
     groups: { money: "Money", data: "Your banks and data", app: "App" },
     rows: {
       account: "Account and password",
+      setup: "Set up again",
       savings: "Savings goal",
       banks: "Bank connections",
       categories: "Categories and rules",
@@ -889,6 +892,9 @@ export const ui = {
       add: "Add rule",
       remove: "Remove",
       removeRule: (pattern: string) => `Remove rule ${pattern}`,
+      search: "Search rules",
+      showAll: (n: number) => `Show all ${n}`,
+      noMatch: "No rules match.",
       none: "No rules yet.",
       errPattern: "A search text needs at least 2 characters.",
       errCategory: "Choose a category.",

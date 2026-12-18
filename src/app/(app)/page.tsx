@@ -179,7 +179,6 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
         }
       />
       <AttentionList items={o.attention} />
-      {prompt && <SavingsBalanceCard prompt={prompt} />}
 
       <div className="@min-[900px]/app:grid @min-[900px]/app:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] @min-[900px]/app:items-start @min-[900px]/app:gap-8">
         <div className="min-w-0">
@@ -188,6 +187,7 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
               <PaceCard pace={o.pace} month={month} />
             </Section>
           )}
+          {prompt && <SavingsBalanceCard prompt={prompt} />}
           <Section
             title={t.ui.overview.whereTitle}
             aside={

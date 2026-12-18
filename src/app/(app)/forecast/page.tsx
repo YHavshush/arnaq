@@ -251,9 +251,14 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
         ))}
       </div>
       {!p.incomeMissing && (
-        <Section title={t.ui.chart.allMonths}>
-          <MonthList points={p.points} />
-        </Section>
+        <details className="group mt-6">
+          <summary className="tap text-accent cursor-pointer list-none px-1 text-[15px] font-semibold">
+            {t.ui.chart.allMonths}
+          </summary>
+          <div className="mt-3">
+            <MonthList points={p.points} />
+          </div>
+        </details>
       )}
       <div className="text-ink-muted mt-4 grid gap-1 px-1 text-[13px]">
         {p.notes.map((note) => (

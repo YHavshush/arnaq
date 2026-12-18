@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useI18n } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
@@ -110,29 +111,19 @@ export function BudgetEditor({
               <span className="text-good text-[13px] font-semibold">✓ {t.ui.budget.saved}</span>
             )}
           </div>
-          <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-end gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
             <div>
               <div className="num text-[26px] leading-none font-semibold">
                 {formatter(locale).euroExact(savings.saved)}
               </div>
               <div className="text-ink-muted mt-1 text-[13px]">{t.ui.budget.savings.saved}</div>
             </div>
-            <label className="grid gap-1 text-right text-[13px]">
+            <div className="grid gap-1 text-right text-[13px]">
               <span className="text-ink-muted">{t.ui.budget.savings.goal}</span>
-              <input
-                inputMode="decimal"
-                defaultValue={toInput(savings.goal, locale)}
-                key={`goal-${savings.goal}`}
-                placeholder="€"
-                aria-label={t.ui.budget.savings.goal}
-                className={`${inputClass} num text-right`}
-                onBlur={(e) =>
-                  save("savings", e.target.value, savings.goal, (goal) =>
-                    api("PUT", "/api/savings/settings", { goal }),
-                  )
-                }
-              />
-            </label>
+              <span className="num text-base font-semibold">
+                {savings.goal !== null ? formatter(locale).euroExact(savings.goal) : "–"}
+              </span>
+            </div>
           </div>
           {savings.goal !== null && savings.goal > 0 ? (
             <>
@@ -156,6 +147,9 @@ export function BudgetEditor({
           ) : (
             <p className="text-ink-muted text-[13px]">{t.ui.budget.savings.none}</p>
           )}
+          <Link href="/settings/savings" className="tap text-accent text-[14px] font-semibold">
+            {t.ui.budget.savings.change}
+          </Link>
         </div>
       )}
 
@@ -167,7 +161,7 @@ export function BudgetEditor({
               className="grid grid-cols-[2.5rem_minmax(0,1fr)_7.5rem] items-center gap-3 px-4 py-2.5"
             >
               <CategoryIcon name={l.name} />
-              <label htmlFor={`b-${l.categoryId}`} className="min-w-0 truncate font-semibold">
+              <label htmlFor={`b-${l.categoryId}`} className="min-w-0 font-semibold">
                 {categoryLabel(l.name, locale)}
                 {failed(`c${l.categoryId}`) && (
                   <span role="alert" className="text-bad block text-[13px] font-medium">

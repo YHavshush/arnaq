@@ -27,6 +27,19 @@ export function RulesManager({ rules, categories }: { rules: Rule[]; categories:
   const { run, pending: busy, error: apiError } = useAction();
   const [formError, setFormError] = useState<string | null>(null);
   const error = formError ?? apiError;
+  const [query, setQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const needle = query.trim().toLowerCase();
+  const matching = needle
+    ? rules.filter(
+        (r) =>
+          r.pattern.toLowerCase().includes(needle) ||
+          categoryLabel(r.categoryName, locale).toLowerCase().includes(needle),
+      )
+    : rules;
+  // A long list is hard to scan on a phone: show the first ones, the rest behind a button or a search.
+  const LIMIT = 12;
+  const visible = showAll || needle ? matching : matching.slice(0, LIMIT);
 
   function remove(id: number) {
     setFormError(null);
@@ -82,9 +95,20 @@ export function RulesManager({ rules, categories }: { rules: Rule[]; categories:
         </div>
       </form>
 
+      {rules.length > LIMIT && (
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={r18.search}
+          aria-label={r18.search}
+          className={inputClass}
+        />
+      )}
+
       <div className="glass overflow-hidden">
         <ul className="divide-hair divide-y">
-          {rules.map((r) => (
+          {visible.map((r) => (
             <li
               key={r.id}
               className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5"
@@ -109,6 +133,18 @@ export function RulesManager({ rules, categories }: { rules: Rule[]; categories:
         </ul>
         {rules.length === 0 && (
           <p className="text-ink-muted px-4 py-6 text-center text-[15px]">{r18.none}</p>
+        )}
+        {rules.length > 0 && matching.length === 0 && (
+          <p className="text-ink-muted px-4 py-6 text-center text-[15px]">{r18.noMatch}</p>
+        )}
+        {!showAll && !needle && matching.length > LIMIT && (
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="tap text-accent w-full px-4 py-3 text-center text-[15px] font-semibold"
+          >
+            {r18.showAll(matching.length)}
+          </button>
         )}
       </div>
     </div>

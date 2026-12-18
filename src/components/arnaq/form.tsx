@@ -80,7 +80,7 @@ export function Switch({
       aria-checked={checked}
       aria-describedby={describedBy}
       onClick={() => onChange(!checked)}
-      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none ${
+      className={`tap relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none ${
         checked ? "bg-select" : "bg-track ring-hair ring-1 ring-inset"
       }`}
     >

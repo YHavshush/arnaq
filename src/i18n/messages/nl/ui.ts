@@ -307,6 +307,7 @@ export const ui: typeof en = {
     paceOf: (budget: string) => `van ${budget}`,
     paceAhead: (amount: string) => `${amount} onder het tempo`,
     paceBehind: (amount: string) => `${amount} boven het tempo`,
+    paceNear: (amount: string) => `Op schema · ${amount} boven`,
     paceSchedule: (amount: string) => `schema ${amount}`,
     paceBars: (threshold: string) => `elke staaf is een dag, getal = dag boven ${threshold}`,
     paceSummary: (n: number, threshold: string) =>
@@ -372,7 +373,7 @@ export const ui: typeof en = {
       btw: "BTW opzij",
       other: "Alles overig",
       uncategorised: "Zonder categorie",
-      incomeOther: "Overig inkomen",
+      incomeOther: "Extra inkomen",
     },
     footer: {
       income: "Verwacht inkomen",
@@ -790,6 +791,7 @@ export const ui: typeof en = {
       progress: (pct: number, left: string) =>
         `${pct}% bereikt · nog ${left} · één totaal, geen potjes`,
       reached: "Doel bereikt",
+      change: "Wijzigen in Instellingen",
       none: "Stel een doel in om je voortgang te zien. Eén totaal, geen potjes.",
     },
     copied: (n: number) => `${n} ${n === 1 ? "budget" : "budgetten"} gekopieerd`,
@@ -805,6 +807,7 @@ export const ui: typeof en = {
     groups: { money: "Geld", data: "Je banken en gegevens", app: "App" },
     rows: {
       account: "Account en wachtwoord",
+      setup: "Opnieuw instellen",
       savings: "Spaardoel",
       banks: "Bankkoppelingen",
       categories: "Categorieën en regels",
@@ -917,6 +920,9 @@ export const ui: typeof en = {
       add: "Regel toevoegen",
       remove: "Verwijder",
       removeRule: (pattern: string) => `Regel ${pattern} verwijderen`,
+      search: "Zoek regels",
+      showAll: (n: number) => `Toon alle ${n}`,
+      noMatch: "Geen regels gevonden.",
       none: "Nog geen regels.",
       errPattern: "Een zoektekst heeft minstens 2 tekens nodig.",
       errCategory: "Kies een categorie.",
