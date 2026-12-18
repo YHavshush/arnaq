@@ -373,7 +373,7 @@ export const ui: typeof en = {
       btw: "BTW opzij",
       other: "Alles overig",
       uncategorised: "Zonder categorie",
-      incomeOther: "Overig inkomen",
+      incomeOther: "Extra inkomen",
     },
     footer: {
       income: "Verwacht inkomen",

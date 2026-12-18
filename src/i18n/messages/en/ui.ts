@@ -363,7 +363,7 @@ export const ui = {
       btw: "BTW set aside",
       other: "Everything else",
       uncategorised: "Uncategorised",
-      incomeOther: "Other income",
+      incomeOther: "Extra income",
     },
     footer: {
       income: "Expected income",

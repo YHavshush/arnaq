@@ -109,7 +109,7 @@ describe("words", () => {
       "Uncategorised",
     );
     expect(rowLabel(row({ key: "income-other", name: null, kind: "other" }), nl.rows, "nl")).toBe(
-      "Overig inkomen",
+      "Extra inkomen",
     );
   });
 
