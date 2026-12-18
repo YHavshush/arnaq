@@ -53,3 +53,9 @@ Model table:
 ## Brand spelling (2026-10-21)
 
 - The app is called **arnaq**, always lowercase (UI text, titles, docs, README, store listings, emails), like the logo. Never "Arnaq" or "ARNAQ". Kasboek is the old name and is being renamed milestone by milestone.
+
+## Omega orchestration (2026-12-18)
+
+- Opus orchestrates; workers in `.claude/agents/`: scout, builder (Haiku 5.5), engineer, reviewer (Sonnet 5.5). Full rules, brief template and env tips: `docs/orchestration.md`. This sits alongside the ECC pipeline above and does not replace the model table or the Opus-only areas.
+- Every brief has a goal, files to read, and a "Done when:" check. The orchestrator re-runs the check before accepting work. A Haiku worker that fails the same check twice goes to engineer.
+- Keep `docs/progress.md` (done, next, dated log), `docs/decisions.md` and `docs/known-issues.md` current. Run the `reflect` skill at the end of a milestone; it proposes edits and waits for approval.
