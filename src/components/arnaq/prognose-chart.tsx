@@ -400,7 +400,6 @@ export function PrognoseChart({
       <div className="border-hair mx-2 mb-3 grid gap-1 border-t pt-4" aria-live="polite">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="font-display text-xl font-medium">{monthName(selected.month)}</h3>
-          <span className="text-ink-muted text-[13px]">{t.ui.chart.kind[selected.kind]}</span>
         </div>
         <MonthDetail point={selected} />
       </div>
