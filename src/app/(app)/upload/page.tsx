@@ -70,6 +70,7 @@ async function Content() {
             }
           >
             <ReviewList
+              total={u.reviewCount}
               items={u.review.map((r) => ({
                 id: r.id,
                 date: r.date,
