@@ -53,3 +53,8 @@ Model table:
 ## Brand spelling (2026-10-21)
 
 - The app is called **arnaq**, always lowercase (UI text, titles, docs, README, store listings, emails), like the logo. Never "Arnaq" or "ARNAQ". Kasboek is the old name and is being renamed milestone by milestone.
+
+## Omega orchestration (2026-12-18)
+
+- Opus orchestrates; workers scout, builder, engineer, reviewer live in `.claude/agents/`. Every brief ends with a runnable "Done when:" check. Rules, brief template and check commands: `docs/orchestration.md`.
+- Keep `docs/progress.md`, `docs/decisions.md` and `docs/known-issues.md` current; run the `reflect` skill at the end of a milestone.
