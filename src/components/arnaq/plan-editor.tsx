@@ -232,6 +232,25 @@ function EditorBody({
         </div>
       </fieldset>
 
+      {row.average && row.average.amount !== cell.amount && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            // Fills the box and "from this month": nothing is saved until the person presses Save.
+            setValue(amountToInput(row.average!.amount, locale));
+            setScope("after");
+          }}
+          className="text-accent min-h-11 text-left text-[13.5px] font-semibold underline underline-offset-4 disabled:opacity-50"
+        >
+          {e.useAverage(
+            f.euro(row.average.amount),
+            f.monthShort(row.average.months[0]),
+            f.monthShort(row.average.months[row.average.months.length - 1]),
+          )}
+        </button>
+      )}
+
       {why && <p className="text-ink-muted text-[13.5px]">{why}</p>}
       {showRedundant(row, cell) && <p className="text-[13.5px] font-medium">{e.redundant}</p>}
 
