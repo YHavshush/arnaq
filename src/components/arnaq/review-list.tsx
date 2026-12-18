@@ -5,12 +5,12 @@ import { useRef, useState, useTransition } from "react";
 import { api } from "@/lib/client/api";
 import { isReversal } from "@/lib/smart/reversal";
 import { useI18n } from "@/i18n/client";
-import { categoryLabel } from "@/lib/view/categories";
+import { categoryLabel, categoryLook } from "@/lib/view/categories";
 import { formatter } from "@/lib/view/format";
 import { CategoryIcon } from "./category-icon";
 import { CategorySheet, type PickerCategory } from "./category-picker";
 import { useToast } from "./toast";
-import { ErrorLine } from "./form";
+import { ErrorLine, Switch } from "./form";
 
 interface Item {
   id: number;
@@ -26,7 +26,12 @@ interface Item {
 type Cat = PickerCategory;
 
 const chipClass =
-  "bg-soft border-hair text-ink inline-flex min-h-11 items-center rounded-full border px-4 text-[14px] font-semibold disabled:opacity-50";
+  "inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-semibold transition-transform active:scale-[.97] disabled:opacity-50";
+/** Each category button wears its own colour, the same as its icon. */
+const chipStyle = (name: string | null) => {
+  const { chip } = categoryLook(name);
+  return { background: `var(--chip-${chip})`, color: `var(--chip-${chip}-ink)` };
+};
 
 /**
  * Transactions that need a category. The usual ones are one tap away, "Other…" opens the full list.
@@ -90,29 +95,18 @@ export function ReviewList({
       .filter((c): c is Cat => c !== undefined);
 
   return (
-    <div className="glass overflow-hidden">
-      <label className="border-hair flex min-h-12 items-center gap-3 border-b px-4 text-[15px]">
-        <input
-          type="checkbox"
-          checked={remember}
-          onChange={(e) => setRemember(e.target.checked)}
-          className="size-5"
-        />
-        {msg.ui.upload.review.remember}
-      </label>
-      <div className="border-hair flex min-h-12 items-center justify-between border-b px-4 text-[14px]">
+    <div className="grid gap-3">
+      <div className="glass flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
+        <span className="text-[15px]">{msg.ui.upload.review.remember}</span>
+        <Switch checked={remember} onChange={setRemember} />
+      </div>
+      <div className="flex items-center justify-between px-2 text-[14px]">
         <span className="text-ink-muted num">
           {(skipped % items.length) + 1} of {total}
         </span>
         <span className="text-ink-muted">Swipe right to accept, left for later</span>
       </div>
-      <div className="relative px-4 pt-5 pb-4">
-        {items.length > 1 && (
-          <div
-            aria-hidden
-            className="bg-soft border-hair absolute inset-x-8 top-8 bottom-6 rounded-[24px] border"
-          />
-        )}
+      <div className="relative pb-1">
         {(() => {
           const t = items[skipped % items.length];
           const sugg = t.suggestedCategoryId !== null ? byId.get(t.suggestedCategoryId) : undefined;
@@ -201,6 +195,7 @@ export function ReviewList({
                     type="button"
                     disabled={busy || sending}
                     className={chipClass}
+                    style={chipStyle(c.name)}
                     onClick={() => choose(t, c.id)}
                   >
                     {categoryLabel(c.name, locale)}
@@ -212,6 +207,7 @@ export function ReviewList({
                     type="button"
                     disabled={busy || sending}
                     className={chipClass}
+                    style={chipStyle(c.name)}
                     onClick={() => choose(t, c.id)}
                   >
                     {categoryLabel(c.name, locale)}
@@ -220,7 +216,7 @@ export function ReviewList({
                 <button
                   type="button"
                   disabled={busy || sending}
-                  className={chipClass}
+                  className={`${chipClass} bg-soft text-ink`}
                   aria-label={msg.ui.upload.review.category(nameOf(t))}
                   onClick={() => setSheetFor(t)}
                 >
