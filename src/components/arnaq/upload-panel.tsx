@@ -144,7 +144,9 @@ export function UploadPanel({ accounts }: { accounts: { id: number; name: string
       </div>
 
       <details className="glass px-4 py-3">
-        <summary className="tap min-h-6 cursor-pointer text-[15px] font-semibold">{p.options}</summary>
+        <summary className="tap min-h-6 cursor-pointer text-[15px] font-semibold">
+          {p.options}
+        </summary>
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label={p.account} hint={p.accountHint}>
             <select name="accountId" className={inputClass} defaultValue="">
