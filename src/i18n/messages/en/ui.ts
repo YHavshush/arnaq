@@ -427,6 +427,10 @@ export const ui = {
       resetSuggestion: (amount: string) => `Reset to suggestion ${amount}`,
       resetFixed: (amount: string) => `Reset to the Fixed page, ${amount}`,
       redundant: "Same as Fixed now. Reset it, and this month follows the Fixed page again.",
+      useAverage: (amount: string, first: string, last: string) =>
+        first === last
+          ? `Use ${amount}, what came in in ${first}`
+          : `Use ${amount}, the average of what came in ${first} to ${last}`,
       errAmount: "Enter an amount, for example 250 or 250.50.",
       saved: "Saved",
       savedAfter: "Saved, and the months after",

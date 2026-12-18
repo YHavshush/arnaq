@@ -13,6 +13,7 @@ import {
 import { savingsCategoryIds } from "@/lib/recurring/matching";
 import { addMonths, monthOf } from "@/lib/recurring/dates";
 import { buildPrognose } from "./prognose";
+import { loadIncomeAverages, type IncomeAverage } from "@/lib/plan/income-average";
 
 export type PlanBasis = "averages" | "budget" | "own";
 
@@ -69,6 +70,11 @@ export interface PlanRow {
   /** The category or item id; null for btw and other rows. */
   id: number | null;
   cells: PlanCell[];
+  /**
+   * Income items only: what this item really brought in on average over the last three months, when there is a real
+   * payment in each of them. The editor offers it as a suggestion; nothing uses it until it is typed and saved.
+   */
+  average?: IncomeAverage;
 }
 
 export interface PlanFooter {
@@ -188,6 +194,11 @@ export async function loadPlan(
     });
   };
   const income = itemRows("income");
+  const averages = await loadIncomeAverages(db, current);
+  for (const row of income) {
+    const average = row.id === null ? undefined : averages.get(row.id);
+    if (average) row.average = average;
+  }
   const fixed = itemRows("expense");
 
   // Real income that is not a fixed item (the current month): the income rows still add up to the footer.
