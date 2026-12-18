@@ -1,18 +1,17 @@
 # Progress
 
-Current state and next steps. A dated line per session, newest first. The long history is in `progress-log.md`.
+Current state and next steps; one dated line per session, newest first. Long history: `progress-log.md`.
 
-## Done (recent, from git history)
+## Done recently
 
-- 2026-12-18: UX audit fixes (pace pill, Budget, rules search, tap sizes, Ahead) (#15)
-- 2026-12-17: first-run setup flow with a `setup_done` flag (#13); faster Today and Ahead (#12); clearer BTW and income tax cards (#9); fixed-item amount-change prompt (#8)
-- 2026-12-13: savings balance as the savings anchor (#5); Settings revamp (#6)
+- 2026-12-18: UX audit fixes (#15)
+- 2026-12-17: first-run setup flow (#13), faster Today and Ahead (#12), clearer BTW and income tax cards (#9), fixed-item amount prompt (#8)
+- 2026-12-13: savings balance (#5), Settings revamp (#6)
 
 ## Next
 
-- Open decisions: see `/05-to-discuss` items still open (marketing, phone check, lawyer/accountant review) in the owner's handoff notes.
-- UI, onboarding, settings and savings finish before landing page, GitHub polish and launch videos.
+- Finish UI, onboarding, settings and savings, then landing page, GitHub polish and launch video.
 
 ## Log
 
-- 2026-12-18: Omega orchestration added (agents, docs, reflect skill). See `docs/orchestration.md`.
+- 2026-12-18: Omega orchestration added (`docs/orchestration.md`).

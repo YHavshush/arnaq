@@ -56,6 +56,5 @@ Model table:
 
 ## Omega orchestration (2026-12-18)
 
-- Opus orchestrates; workers in `.claude/agents/`: scout, builder (Haiku 5.5), engineer, reviewer (Sonnet 5.5). Full rules, brief template and env tips: `docs/orchestration.md`. This sits alongside the ECC pipeline above and does not replace the model table or the Opus-only areas.
-- Every brief has a goal, files to read, and a "Done when:" check. The orchestrator re-runs the check before accepting work. A Haiku worker that fails the same check twice goes to engineer.
-- Keep `docs/progress.md` (done, next, dated log), `docs/decisions.md` and `docs/known-issues.md` current. Run the `reflect` skill at the end of a milestone; it proposes edits and waits for approval.
+- Opus orchestrates; workers scout, builder, engineer, reviewer live in `.claude/agents/`. Every brief ends with a runnable "Done when:" check. Rules, brief template and check commands: `docs/orchestration.md`.
+- Keep `docs/progress.md`, `docs/decisions.md` and `docs/known-issues.md` current; run the `reflect` skill at the end of a milestone.

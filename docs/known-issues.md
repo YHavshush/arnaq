@@ -1,10 +1,7 @@
 # Known issues and gotchas
 
-Gotchas and their fixes. Add one short entry when something cost time.
+Add one short entry when something cost time. Core gotchas (SVG filter, awaited DB calls, real bank files, RLS) are in `CLAUDE.md`.
 
-- Never put a CSS `filter` on an SVG element: iPhone Safari clips it.
-- Always `await` DB calls (ESLint enforces it); use `tx` inside `db.transaction`; tests use `createDb(":memory:")`.
-- Real bank files (`*.pdf`, `*.csv`) and `data/real/` are git-ignored. Never commit or paste them. Tests use invented data only.
-- Hosted Supabase: every table needs RLS because `public` is exposed over its REST API.
-- Live data changes need a backup first and the owner's explicit yes.
-- Next.js here has breaking changes versus older versions: read `node_modules/next/dist/docs/` before writing Next code (see `AGENTS.md`).
+- Next.js here has breaking changes: read `node_modules/next/dist/docs/` before writing Next code (see `AGENTS.md`).
+- `npm run format:check` needs `npm ci` first (the Prettier config loads `prettier-plugin-tailwindcss`).
+- Live data changes need a backup and the owner's explicit yes.
