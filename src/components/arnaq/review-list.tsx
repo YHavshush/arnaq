@@ -7,6 +7,7 @@ import { isReversal } from "@/lib/smart/reversal";
 import { useI18n } from "@/i18n/client";
 import { categoryLabel, categoryLook } from "@/lib/view/categories";
 import { formatter } from "@/lib/view/format";
+import { SWIPE_THRESHOLD, dragPosition, orderCards, swipeOutcome } from "@/lib/view/swipe";
 import { CategoryIcon } from "./category-icon";
 import { CategorySheet, type PickerCategory } from "./category-picker";
 import { useToast } from "./toast";
@@ -33,6 +34,9 @@ const chipStyle = (name: string | null) => {
   return { background: `var(--chip-${chip})`, color: `var(--chip-${chip}-ink)` };
 };
 
+const reduceMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /**
  * Transactions that need a category. The usual ones are one tap away, "Other…" opens the full list.
  * Choosing saves at once; "remember" teaches arnaq the shop (and, for a transfer between the
@@ -57,17 +61,15 @@ export function ReviewList({
   const [busy, startTransition] = useTransition();
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [sheetFor, setSheetFor] = useState<Item | null>(null);
   const { toast } = useToast();
-  // Swipe deck (mock): drag the top card right to accept the suggestion, left to leave it for later.
-  const [skipped, setSkipped] = useState(0);
+  // One card at a time: drag it right to accept arnaq's suggestion, left to leave it for later.
+  const [later, setLater] = useState<number[]>([]);
   const [dx, setDx] = useState(0);
   const [leaving, setLeaving] = useState<"left" | "right" | null>(null);
   const [dragging, setDragging] = useState(false);
   const start = useRef<number | null>(null);
-  const THRESHOLD = 90;
 
   async function choose(item: Item, categoryId: number) {
     if (!categoryId || sending) return;
@@ -80,7 +82,6 @@ export function ReviewList({
     });
     setSending(false);
     if (!res.ok) return setError(res.error);
-    setSaved(item.id);
     toast(msg.ui.upload.toast.sorted);
     startTransition(() => router.refresh());
   }
@@ -94,6 +95,10 @@ export function ReviewList({
       .map((id) => byId.get(id))
       .filter((c): c is Cat => c !== undefined);
 
+  const top = orderCards(items, later)[0];
+  const topHasSuggestion =
+    top !== undefined && top.suggestedCategoryId !== null && byId.has(top.suggestedCategoryId);
+
   return (
     <div className="grid gap-3">
       <div className="glass flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
@@ -101,24 +106,30 @@ export function ReviewList({
         <Switch checked={remember} onChange={setRemember} />
       </div>
       <div className="flex items-center justify-between px-2 text-[14px]">
-        <span className="text-ink-muted num">
-          {(skipped % items.length) + 1} of {total}
+        <span className="text-ink-muted num">{msg.ui.upload.review.left(total)}</span>
+        <span className="text-ink-muted">
+          {topHasSuggestion ? msg.ui.upload.review.swipeHint : msg.ui.upload.review.swipeHintLater}
         </span>
-        <span className="text-ink-muted">Swipe right to accept, left for later</span>
       </div>
       <div className="relative pb-1">
         {(() => {
-          const t = items[skipped % items.length];
+          const ordered = orderCards(items, later);
+          const t = ordered[0];
+          if (!t) return null;
           const sugg = t.suggestedCategoryId !== null ? byId.get(t.suggestedCategoryId) : undefined;
+          const canLater = ordered.length > 1;
           const act = (dir: "left" | "right") => {
+            if (sending) return;
             setLeaving(dir);
-            window.setTimeout(() => {
-              setLeaving(null);
-              setDx(0);
-              if (dir === "left") setSkipped((n) => n + 1);
-              else if (sugg) void choose(t, sugg.id);
-              else setSheetFor(t);
-            }, 180);
+            window.setTimeout(
+              () => {
+                setLeaving(null);
+                setDx(0);
+                if (dir === "left") setLater((l) => [...l.filter((id) => id !== t.id), t.id]);
+                else if (sugg) void choose(t, sugg.id);
+              },
+              reduceMotion() ? 0 : 180,
+            );
           };
           const x = leaving === "left" ? -420 : leaving === "right" ? 420 : dx;
           return (
@@ -129,7 +140,7 @@ export function ReviewList({
               className="glass relative touch-pan-y px-5 py-6 select-none"
               style={{
                 transform: `translateX(${x}px) rotate(${x / 18}deg)`,
-                transition: dragging ? "none" : "transform 180ms ease-out",
+                transition: dragging || reduceMotion() ? "none" : "transform 180ms ease-out",
               }}
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest("button")) return;
@@ -138,14 +149,15 @@ export function ReviewList({
                 e.currentTarget.setPointerCapture(e.pointerId);
               }}
               onPointerMove={(e) => {
-                if (start.current !== null) setDx(e.clientX - start.current);
+                if (start.current !== null) setDx(dragPosition(e.clientX - start.current, !!sugg));
               }}
               onPointerUp={() => {
                 if (start.current === null) return;
                 start.current = null;
                 setDragging(false);
-                if (dx > THRESHOLD) act("right");
-                else if (dx < -THRESHOLD) act("left");
+                const outcome = swipeOutcome(dx, !!sugg);
+                if (outcome === "accept") act("right");
+                else if (outcome === "later" && canLater) act("left");
                 else setDx(0);
               }}
               onPointerCancel={() => {
@@ -154,19 +166,21 @@ export function ReviewList({
                 setDx(0);
               }}
             >
-              <span
-                aria-hidden
-                className="text-good border-good absolute top-4 left-4 rounded-full border-2 px-3 py-0.5 text-[13px] font-bold"
-                style={{ opacity: Math.min(Math.max(dx / THRESHOLD, 0), 1) }}
-              >
-                {sugg ? categoryLabel(sugg.name, locale) : "Pick"}
-              </span>
+              {sugg && (
+                <span
+                  aria-hidden
+                  className="text-good border-good absolute top-4 left-4 rounded-full border-2 px-3 py-0.5 text-[13px] font-bold"
+                  style={{ opacity: Math.min(Math.max(dx / SWIPE_THRESHOLD, 0), 1) }}
+                >
+                  {categoryLabel(sugg.name, locale)}
+                </span>
+              )}
               <span
                 aria-hidden
                 className="text-ink-muted border-hair absolute top-4 right-4 rounded-full border-2 px-3 py-0.5 text-[13px] font-bold"
-                style={{ opacity: Math.min(Math.max(-dx / THRESHOLD, 0), 1) }}
+                style={{ opacity: Math.min(Math.max(-dx / SWIPE_THRESHOLD, 0), 1) }}
               >
-                Later
+                {msg.ui.upload.review.later}
               </span>
               <div className="mt-6 grid justify-items-center gap-1 text-center">
                 <CategoryIcon name={null} />
@@ -224,13 +238,17 @@ export function ReviewList({
                 </button>
               </div>
               <div className="mt-5 flex items-center justify-between">
-                <button
-                  type="button"
-                  className="tap text-ink-muted text-[15px] font-semibold"
-                  onClick={() => act("left")}
-                >
-                  Later
-                </button>
+                {canLater ? (
+                  <button
+                    type="button"
+                    className="tap text-ink-muted text-[15px] font-semibold"
+                    onClick={() => act("left")}
+                  >
+                    {msg.ui.upload.review.later}
+                  </button>
+                ) : (
+                  <span />
+                )}
                 {sugg && (
                   <button
                     type="button"
