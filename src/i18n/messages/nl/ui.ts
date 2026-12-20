@@ -444,6 +444,10 @@ export const ui: typeof en = {
       resetFixed: (amount: string) => `Terug naar de pagina Vast, ${amount}`,
       redundant:
         "Hetzelfde als nu bij Vast. Zet het terug, dan volgt deze maand weer de pagina Vast.",
+      useAverage: (amount: string, first: string, last: string) =>
+        first === last
+          ? `Gebruik ${amount}, wat er binnenkwam in ${first}`
+          : `Gebruik ${amount}, het gemiddelde van wat er binnenkwam ${first} tot ${last}`,
       errAmount: "Vul een bedrag in, bijvoorbeeld 250 of 250,50.",
       saved: "Opgeslagen",
       savedAfter: "Opgeslagen, ook voor de maanden erna",

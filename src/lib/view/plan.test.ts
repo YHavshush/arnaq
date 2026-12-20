@@ -4,6 +4,7 @@ import { setBudget } from "@/lib/budget/budgets";
 import { setOwnSpending } from "@/lib/forecast/own";
 import { setPlanOverride } from "@/lib/plan/overrides";
 import { setup } from "@/lib/recurring/test-utils";
+import { syncRecurring } from "@/lib/recurring/sync";
 import { loadPrognose } from "./load";
 import { loadPlan, type Plan, type PlanRow } from "./plan";
 
@@ -303,5 +304,43 @@ describe("loadPlan", () => {
     const w = await world();
     await expect(w.plan("averages", 0)).rejects.toThrow();
     await expect(w.plan("averages", 25)).rejects.toThrow();
+  });
+});
+
+describe("loadPlan: the average of what a client really paid", () => {
+  async function clientWorld(paid: Record<string, number>) {
+    const s = await setup();
+    const client = await s.addItem({
+      name: "Client",
+      type: "income",
+      matchCounterparty: "Client B.V.",
+      expectedAmount: 200000,
+      tolerance: 500000,
+      dayOfMonth: 25,
+      startDate: "2026-06-01",
+      categoryId: await s.cat("Salaris / bijbaan"),
+    });
+    await s.cover("2026-08", "2026-09", "2026-10");
+    for (const [month, cents] of Object.entries(paid))
+      await s.tx(`${month}-25`, cents, { counterparty: "Client B.V.", balanceAfter: 500000 });
+    await syncRecurring(s.db, { throughMonth: "2026-12", today: TODAY });
+    return { ...s, client };
+  }
+  const incomeRow = (plan: Plan, id: number) =>
+    plan.sections.income.find((r) => r.kind === "item" && r.id === id);
+
+  it("offers the average of the last three real months on the client's income row, and changes no cell", async () => {
+    const w = await clientWorld({ "2026-08": 100000, "2026-09": 200000, "2026-10": 300000 });
+    const plan = await loadPlan(w.db, TODAY, { months: 3, basis: "averages" });
+    const row = incomeRow(plan, w.client.id)!;
+    expect(row.average).toEqual({ amount: 200000, months: ["2026-08", "2026-09", "2026-10"] });
+    // The forecast still counts the item's own amount: the average is only a suggestion until it is typed.
+    expect(row.cells.find((c) => c.month === "2026-12")!.amount).toBe(200000);
+  });
+
+  it("offers nothing when a month was not paid", async () => {
+    const w = await clientWorld({ "2026-08": 100000, "2026-10": 300000 });
+    const plan = await loadPlan(w.db, TODAY, { months: 3, basis: "averages" });
+    expect(incomeRow(plan, w.client.id)!.average).toBeUndefined();
   });
 });

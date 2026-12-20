@@ -372,14 +372,15 @@ export function buildOverzicht({
   const expenseOcc = occurrences.filter((o) => o.type === "expense");
   // The BTW share of the taxes budget is planned until it is moved into the pocket (then it is spent): either way it
   // is not free to spend. The move itself is counted in the taxes row's actual (see getMonthOverview).
-  // The income tax share next to it works the same way.
+  // The income tax share next to it works the same way. A typed total budget is about spending, not tax: the tax inside
+  // an invoice is shown on the tax cards and must not eat into it, or a big invoice would read as over budget.
   const unsetBtw =
     (taxLeft?.btw ?? overview.expenses.reduce((s, l) => s + Math.max(l.btw - l.btwMoved, 0), 0)) +
     (taxLeft?.incomeTax ??
       overview.expenses.reduce((s, l) => s + Math.max(l.incomeTax - l.incomeTaxMoved, 0), 0));
   const planned =
     expenseOcc.filter((o) => o.status === "expected").reduce((s, o) => s + o.expectedAmount, 0) +
-    unsetBtw;
+    (totals.totalBudgetIsExplicit ? 0 : unsetBtw);
   // What the fixed costs paid took out of the spending counted here. A payment counts only as far as its category holds
   // it: a rent filed under an income category, or paid just before the month starts, is matched to its fixed item but
   // is not in this month's spending, so it must not be taken off the everyday spending a second time.
@@ -489,9 +490,11 @@ export function buildOverzicht({
       label: t.tiles.inkomen.label,
       word: t.tiles.inkomen.word(euro(totals.incomeActual)),
       sub:
-        incomeToCome > 0
-          ? t.tiles.inkomen.subExpected(euro(incomeToCome))
-          : t.tiles.inkomen.subNone,
+        totals.totalBudgetIsExplicit && unsetBtw >= 100
+          ? t.tiles.inkomen.subTax(euro(unsetBtw))
+          : incomeToCome > 0
+            ? t.tiles.inkomen.subExpected(euro(incomeToCome))
+            : t.tiles.inkomen.subNone,
       tone: "good",
     },
   ];
