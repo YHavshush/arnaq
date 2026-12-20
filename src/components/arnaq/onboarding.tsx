@@ -113,7 +113,7 @@ function useOnActive(
 const q = <T extends Element>(el: HTMLElement, sel: string) => el.querySelector(sel) as T | null;
 
 /**
- * The glow behind the visuals: two soft layers (a core and a larger halo) that rise slowly into view, then
+ * The glow behind the visuals, in dark only (light is calm, owner 2026-12-18): two soft layers (a core and a larger halo) that rise slowly into view, then
  * breathe and drift a little, out of step with each other, so the light feels alive and never repeats exactly.
  * Both fade to nothing at their edge. Under reduced motion they just sit there. `steady` skips the rise: the glow is
  * painted from the first frame (screen 1) and only breathes and drifts.
@@ -124,13 +124,13 @@ function Glow({ vault = false, steady = false }: { vault?: boolean; steady?: boo
       <div
         data-glow
         aria-hidden
-        className={`absolute size-[340px] rounded-full ${steady ? "" : "opacity-0"}`}
+        className={`absolute hidden size-[340px] rounded-full dark:block ${steady ? "" : "opacity-0"}`}
         style={{ background: vault ? "var(--onb-glow-vault)" : "var(--onb-glow)" }}
       />
       <div
         data-glow2
         aria-hidden
-        className={`absolute size-[430px] rounded-full ${steady ? "" : "opacity-0"}`}
+        className={`absolute hidden size-[430px] rounded-full dark:block ${steady ? "" : "opacity-0"}`}
         style={{ background: vault ? "var(--onb-glow-vault-2)" : "var(--onb-glow-2)" }}
       />
     </>
@@ -406,7 +406,8 @@ function Flow({ active }: { active: boolean }) {
               className="block h-full w-full origin-left rounded-full"
               style={{
                 transform: `scaleX(${PACE_SPENT / PACE_BUDGET})`,
-                background: "linear-gradient(90deg, var(--ring-warn-from), var(--ring-warn-to))",
+                background:
+                  "linear-gradient(90deg, var(--ring-accent-from), var(--ring-accent-to))",
               }}
             />
           </div>
@@ -754,8 +755,7 @@ export function Onboarding() {
                       type="button"
                       tabIndex={index === last ? 0 : -1}
                       onClick={() => leave("/register")}
-                      className="text-ink dark:text-canvas min-h-12 w-full rounded-full px-5 text-base font-semibold shadow-[0_10px_28px_-10px_var(--ring-accent-from)]"
-                      style={{ background: "var(--ring-accent-from)" }}
+                      className="bg-action text-action-ink min-h-12 w-full rounded-full px-5 text-base font-semibold"
                     >
                       {w.start}
                     </button>
@@ -763,7 +763,7 @@ export function Onboarding() {
                       type="button"
                       tabIndex={index === last ? 0 : -1}
                       onClick={() => leave("/register", true)}
-                      className="glass min-h-11 w-full !rounded-full px-5 text-[15px] font-medium"
+                      className="bg-soft text-accent min-h-11 w-full rounded-full px-5 text-[15px] font-semibold"
                     >
                       {w.sample}
                     </button>

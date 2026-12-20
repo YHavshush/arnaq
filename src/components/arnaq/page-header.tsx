@@ -53,7 +53,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="mt-8">
+    <section className="mt-10">
       <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
         <h2 className="font-display text-2xl font-medium tracking-tight">{title}</h2>
         {aside && <span className="text-ink-muted text-sm">{aside}</span>}
