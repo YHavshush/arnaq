@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { AppFrame } from "@/components/arnaq/app-frame";
 import { AppShell } from "@/components/arnaq/shell";
 import { I18nProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
@@ -24,7 +25,7 @@ async function Scoped({ children }: { children: ReactNode }) {
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<AppFrame />}>
       <Scoped>{children}</Scoped>
     </Suspense>
   );
