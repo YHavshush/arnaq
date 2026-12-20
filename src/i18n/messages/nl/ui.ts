@@ -945,6 +945,7 @@ export const ui: typeof en = {
   setup: {
     label: "Instellen",
     back: "Terug",
+    pager: (n: number) => `0${n} / 04`,
     money: {
       sub: "Welkom",
       title: "voeg je geld toe",
@@ -992,8 +993,7 @@ export const ui: typeof en = {
       later: "Klanten later toevoegen",
     },
     done: {
-      sub: "Klaar",
-      title: "je bent er klaar voor",
+      title: "alles is ingesteld",
       body: "Je kunt dit allemaal aanpassen bij Instellingen.",
       savings: "Spaargeld",
       noSavings: "Geen",
@@ -1001,7 +1001,7 @@ export const ui: typeof en = {
       btwOn: (client: string) => `Aan, ${client}`,
       btwNoClient: "Voeg een klant toe bij Instellingen",
       btwOff: "Uit",
-      go: "Naar vandaag",
+      swipe: "Veeg omhoog om te starten",
     },
   },
   welcome: {

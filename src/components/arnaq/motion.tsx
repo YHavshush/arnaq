@@ -6,6 +6,7 @@ import { LETTER_A, LETTER_Q } from "./logo";
 /**
  * The arnaq animations, all drawn from the logo's ring and stem.
  * - WordmarkReveal: the signature, "the turn": the icon's a and q roll apart and r, n, a are drawn between them.
+ * - WordmarkDraw: the end: the word writes itself, left to right, the q last in the gradient. Plays when `play` turns true.
  * - ChaseSpinner: quick waits. BreatheLoader: waits with no known length. DoneRing: finished.
  * Everything stands still (or shows the finished state) when the device asks for reduced motion.
  */
@@ -18,15 +19,14 @@ const lines = {
   strokeLinejoin: "round",
 } as const;
 const EASE = "cubic-bezier(.45,.05,.2,1)";
-const SEEN = "arnaq-signature-seen";
 
 const R = <path d="M8 8 V49 M8 26 C8 14 16 8 32 8" />;
 const N = <path d="M8 8 V49 M8 26 C8 14 18 8 28.5 8 C39 8 49 14 49 26 V49" />;
 
 /**
- * The wordmark, playing the signature once per browser session (the first time it is on screen), and a
- * still wordmark otherwise. The server renders the finished word, so nothing flashes or moves for
- * search engines, slow connections or people who prefer no motion.
+ * The wordmark, playing the signature once when it appears (welcome, screen 1) and then standing still. The
+ * server renders the finished word, so nothing flashes or moves for search engines, slow connections or
+ * people who prefer no motion.
  */
 export function WordmarkReveal({ className, title }: { className?: string; title?: string }) {
   const root = useRef<SVGSVGElement>(null);
@@ -35,11 +35,6 @@ export function WordmarkReveal({ className, title }: { className?: string; title
   useLayoutEffect(() => {
     const svg = root.current;
     if (!svg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (sessionStorage.getItem(SEEN)) return;
-    } catch {
-      return; // no storage: show the still word
-    }
     const q = <T extends Element>(sel: string) => svg.querySelectorAll<T>(sel);
     const rolls = [...q<SVGGElement>("[data-roll]")];
     for (const g of rolls)
@@ -96,23 +91,6 @@ export function WordmarkReveal({ className, title }: { className?: string; title
         });
       });
     });
-    run(
-      svg,
-      [
-        { transform: "scale(1)" },
-        { transform: "scale(1.035)", offset: 0.5 },
-        { transform: "scale(1)" },
-      ],
-      { delay: 1900, duration: 520, easing: "ease-in-out" },
-    );
-    // Seen once it has played to the end (so a development double-run or an early navigation replays it).
-    anims[anims.length - 1].onfinish = () => {
-      try {
-        sessionStorage.setItem(SEEN, "1");
-      } catch {
-        /* no storage: it may play again, which is harmless */
-      }
-    };
     return () => {
       for (const x of anims) x.cancel();
       for (const e of strokes) {
@@ -168,6 +146,90 @@ export function WordmarkReveal({ className, title }: { className?: string; title
             {LETTER_Q}
           </g>
         </g>
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * The word as a still wordmark that writes itself once when `play` turns true (setup done), left to right, the q
+ * last. Under reduced motion, or before `play`, it is simply the finished word.
+ */
+export function WordmarkDraw({
+  className,
+  title,
+  play,
+}: {
+  className?: string;
+  title?: string;
+  play: boolean;
+}) {
+  const root = useRef<SVGSVGElement>(null);
+  const id = useId();
+
+  useLayoutEffect(() => {
+    const svg = root.current;
+    if (!play || !svg || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const shapes: SVGGeometryElement[] = [];
+    const anims: Animation[] = [];
+    svg.querySelectorAll<SVGGElement>("[data-i]").forEach((g, i) => {
+      g.querySelectorAll<SVGGeometryElement>("path, circle, line").forEach((e, k) => {
+        const len = e.getTotalLength();
+        e.style.strokeDasharray = `${len} ${len}`;
+        shapes.push(e);
+        anims.push(
+          e.animate(
+            [
+              { opacity: 0, strokeDashoffset: len },
+              { opacity: 1, strokeDashoffset: len, offset: 0.01 },
+              { opacity: 1, strokeDashoffset: 0 },
+            ],
+            {
+              delay: i * 170 + k * 100,
+              duration: 760,
+              fill: "both",
+              easing: "cubic-bezier(.65,0,.35,1)",
+            },
+          ),
+        );
+      });
+    });
+    return () => {
+      for (const x of anims) x.cancel();
+      for (const e of shapes) e.style.strokeDasharray = "";
+    };
+  }, [play]);
+
+  return (
+    <svg
+      ref={root}
+      viewBox="-6 -6 316 90"
+      className={className}
+      role={title ? "img" : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      {...lines}
+    >
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="57" y2="78">
+          <stop offset="0" style={{ stopColor: "var(--ring-accent-from)" }} />
+          <stop offset="1" style={{ stopColor: "var(--ring-accent-to)" }} />
+        </linearGradient>
+      </defs>
+      <g stroke="currentColor">
+        <g data-i>{LETTER_A}</g>
+        <g data-i transform="translate(66 0)">
+          {R}
+        </g>
+        <g data-i transform="translate(115 0)">
+          {N}
+        </g>
+        <g data-i transform="translate(181 0)">
+          {LETTER_A}
+        </g>
+      </g>
+      <g data-i transform="translate(247 0)" stroke={`url(#${id})`}>
+        {LETTER_Q}
       </g>
     </svg>
   );

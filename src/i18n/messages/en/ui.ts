@@ -917,6 +917,7 @@ export const ui = {
   setup: {
     label: "Setup",
     back: "Back",
+    pager: (n: number) => `0${n} / 04`,
     money: {
       sub: "Welcome",
       title: "add your money",
@@ -964,8 +965,7 @@ export const ui = {
       later: "Add clients later",
     },
     done: {
-      sub: "All set",
-      title: "you are ready",
+      title: "you are all set up",
       body: "You can change all of this in Settings.",
       savings: "Savings",
       noSavings: "None",
@@ -973,7 +973,7 @@ export const ui = {
       btwOn: (client: string) => `On, ${client}`,
       btwNoClient: "Add a client in Settings",
       btwOff: "Off",
-      go: "Go to today",
+      swipe: "Swipe up to start",
     },
   },
   welcome: {
