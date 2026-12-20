@@ -1,3 +1,4 @@
+import { HowItWorks } from "@/components/arnaq/settings-list";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -260,10 +261,12 @@ async function Content({ searchParams }: Pick<PageProps<"/forecast">, "searchPar
           </div>
         </details>
       )}
-      <div className="text-ink-muted mt-4 grid gap-1 px-1 text-[13px]">
-        {p.notes.map((note) => (
-          <p key={note}>{note}</p>
-        ))}
+      <div className="-mx-3 mt-2">
+        <HowItWorks title={t.ui.chart.forecastHow}>
+          {p.notes.map((note) => (
+            <p key={note}>{note}</p>
+          ))}
+        </HowItWorks>
       </div>
     </div>
   );

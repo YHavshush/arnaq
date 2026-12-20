@@ -2,6 +2,7 @@ import type { Formatter } from "@/lib/view/format";
 import type { FixedFlow } from "@/lib/view/fixed-flow";
 import { displayName } from "@/lib/view/names";
 import { Section } from "./page-header";
+import { HowItWorks } from "./settings-list";
 
 export interface TimelineText {
   title: string;
@@ -11,6 +12,7 @@ export interface TimelineText {
   neverBelow: (amount: string) => string;
   /** When no balance is known: the list starts from zero. */
   fromZero: string;
+  how: string;
   /** The header of the balance column. */
   after: string;
 }
@@ -57,12 +59,16 @@ export function FixedTimeline({
             );
           })}
         </ol>
-        <p className="text-ink-muted pt-1 text-[13px] leading-snug">
-          {dips
-            ? text.lowest(fmt.euro(flow.lowest.balance), day(flow.lowest.day))
-            : text.neverBelow(fmt.euro(flow.start))}
-          {flow.startKnown ? "" : ` ${text.fromZero}`}
-        </p>
+        <div className="-mx-4 -mb-4">
+          <HowItWorks title={text.how}>
+            <p>
+              {dips
+                ? text.lowest(fmt.euro(flow.lowest.balance), day(flow.lowest.day))
+                : text.neverBelow(fmt.euro(flow.start))}
+              {flow.startKnown ? "" : ` ${text.fromZero}`}
+            </p>
+          </HowItWorks>
+        </div>
       </div>
     </Section>
   );
