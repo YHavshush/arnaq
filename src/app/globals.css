@@ -585,3 +585,24 @@
     animation: arnaq-shimmer 1.3s linear infinite;
   }
 }
+
+/* The short logo intro when the app opens from closed (AppIntro). Shown only when the inline script set data-intro;
+   the animation hides it for good after a few seconds even if the page code never runs. */
+.app-intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+  background: var(--page-bg);
+  animation: app-intro-failsafe 0s linear 3.2s forwards;
+}
+html[data-intro] .app-intro {
+  display: grid;
+}
+@keyframes app-intro-failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
