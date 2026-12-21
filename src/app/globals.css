@@ -585,3 +585,55 @@
     animation: arnaq-shimmer 1.3s linear infinite;
   }
 }
+
+/* The short logo intro when the app opens from closed (AppIntro). Shown only when the inline script set data-intro.
+   Everything is CSS, so it runs from the first paint without waiting for the page code: the a and q fly in, rest,
+   and the overlay fades out. The fade ends hidden, so it can never block taps, even if the page code never runs. */
+.app-intro {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  place-items: center;
+  background: var(--page-bg);
+}
+html[data-intro] .app-intro {
+  display: grid;
+  animation: app-intro-out 400ms ease 1400ms forwards;
+}
+html[data-intro] .app-intro [data-a],
+html[data-intro] .app-intro [data-q] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: 1100ms cubic-bezier(0.3, 0.8, 0.3, 1) both app-intro-a;
+}
+html[data-intro] .app-intro [data-q] {
+  animation-name: app-intro-q;
+}
+@keyframes app-intro-a {
+  from {
+    transform: translateX(-70px) rotate(-200deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes app-intro-q {
+  from {
+    transform: translateX(70px) rotate(200deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes app-intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
