@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { themeScript } from "@/design/theme-script";
 import "./globals.css";
+import { launchImages } from "./launch-images";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -24,7 +25,12 @@ export const metadata: Metadata = {
     ],
     apple: "/apple-touch-icon.png",
   },
-  appleWebApp: { capable: true, title: "arnaq", statusBarStyle: "default" },
+  appleWebApp: {
+    capable: true,
+    title: "arnaq",
+    statusBarStyle: "default",
+    startupImage: launchImages,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
