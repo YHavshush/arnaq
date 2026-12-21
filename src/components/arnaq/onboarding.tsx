@@ -1,26 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useI18n } from "@/i18n/client";
 import { SAMPLE_WISH_COOKIE, WELCOMED_COOKIE } from "@/lib/welcome";
 import { categoryLabel } from "@/lib/view/categories";
 import { formatter } from "@/lib/view/format";
 import { CategoryIcon } from "./category-icon";
 import { LanguageSwitcher } from "./language-switcher";
-import { LETTER_A, LETTER_Q } from "./logo";
+import { WordmarkReveal } from "./motion";
 import { Ring } from "./ring";
 
 const EASE = "cubic-bezier(.3,.8,.3,1)";
-const BLUE = { stroke: "var(--ring-accent-from)" } as const;
-const PURPLE = { stroke: "var(--ring-accent-to)" } as const;
 const REDUCED = "(prefers-reduced-motion: reduce)";
 
 /**
@@ -77,14 +68,6 @@ const meter = (el: HTMLElement | null, to: number, delay: number, ms: number): S
     easing: EASE,
   });
 };
-const breathe = (el: Element | null, delay: number, k: number): Stop =>
-  play(el, [{ transform: "scale(1)" }, { transform: `scale(${k})` }, { transform: "scale(1)" }], {
-    delay,
-    duration: 3200,
-    iterations: Infinity,
-    easing: "ease-in-out",
-  });
-
 /** Calls `run` whenever the screen becomes the active one, and cleans up when it leaves. */
 function useOnActive(
   active: boolean,
@@ -116,7 +99,7 @@ const q = <T extends Element>(el: HTMLElement, sel: string) => el.querySelector(
  * The glow behind the visuals, in dark only (light is calm, owner 2026-12-18): two soft layers (a core and a larger halo) that rise slowly into view, then
  * breathe and drift a little, out of step with each other, so the light feels alive and never repeats exactly.
  * Both fade to nothing at their edge. Under reduced motion they just sit there. `steady` skips the rise: the glow is
- * painted from the first frame (screen 1) and only breathes and drifts.
+ * painted from the first frame (screen 1) and stands still.
  */
 function Glow({ vault = false, steady = false }: { vault?: boolean; steady?: boolean }) {
   return (
@@ -139,10 +122,9 @@ function Glow({ vault = false, steady = false }: { vault?: boolean; steady?: boo
 /**
  * `kind`: "rise" fades the layers in (screen 2). "fromZero" is the same, but the wide layer's drift keeps its opacity off
  * the first keyframe, so it does not hold full strength during its start delay and pop on before the rise has begun
- * (screen 3). "steady" has no rise at all: the layers are already there and only breathe and drift (screen 1, which
- * pairs it with `<Glow steady />`).
+ * (screen 3). Screen 1 has no glow animation: its `<Glow steady />` is painted from the first frame and stands still.
  */
-function glowStops(el: HTMLElement, kind: "rise" | "fromZero" | "steady" = "rise"): Stop[] {
+function glowStops(el: HTMLElement, kind: "rise" | "fromZero" = "rise"): Stop[] {
   const main = q(el, "[data-glow]");
   const wide = q(el, "[data-glow2]");
   if (reducedMotion()) {
@@ -150,21 +132,6 @@ function glowStops(el: HTMLElement, kind: "rise" | "fromZero" | "steady" = "rise
     return [];
   }
   const loop = { iterations: Infinity, direction: "alternate" as const, easing: "ease-in-out" };
-  if (kind === "steady")
-    return [
-      play(main, [{ transform: "scale(1)" }, { transform: "scale(1.09)" }], {
-        duration: 6000,
-        ...loop,
-      }),
-      play(
-        wide,
-        [
-          { transform: "translate(0, 0) scale(1)", opacity: 1 },
-          { transform: "translate(16px, -10px) scale(1.1)", opacity: 0.7 },
-        ],
-        { duration: 9000, ...loop },
-      ),
-    ];
   return [
     play(
       main,
@@ -202,94 +169,16 @@ function glowStops(el: HTMLElement, kind: "rise" | "fromZero" | "steady" = "rise
   ];
 }
 
-/** Screen 1: the a and q fly in, meet, and breathe. */
-function Hook({ active }: { active: boolean }) {
-  const root = useRef<HTMLDivElement>(null);
-  useOnActive(active, root, (el) => {
-    const a = q<SVGGElement>(el, "[data-la]");
-    const qq = q<SVGGElement>(el, "[data-lq]");
-    for (const g of [a, qq])
-      if (g) Object.assign(g.style, { transformBox: "fill-box", transformOrigin: "center" });
-    const mono = q<SVGSVGElement>(el, "[data-mono]");
-    return [
-      play(
-        a,
-        [
-          { transform: "translateX(-70px) rotate(-200deg)", opacity: 0 },
-          { transform: "translateX(0) rotate(0)", opacity: 1 },
-        ],
-        { duration: 1100, easing: EASE },
-      ),
-      play(
-        qq,
-        [
-          { transform: "translateX(70px) rotate(200deg)", opacity: 0 },
-          { transform: "translateX(0) rotate(0)", opacity: 1 },
-        ],
-        { duration: 1100, easing: EASE },
-      ),
-      play(
-        mono,
-        [
-          { transform: "scale(1)" },
-          { transform: "scale(1.1)", offset: 0.5 },
-          { transform: "scale(1)" },
-        ],
-        { delay: 1100, duration: 600, easing: "ease-in-out" },
-      ),
-      breathe(mono, 1800, 1.03),
-      ...glowStops(el, "steady"),
-      ...[0, 1].map((i) =>
-        play(
-          el.querySelectorAll("[data-ripple]")[i],
-          [
-            { transform: "scale(.7)", opacity: 0.5 },
-            { transform: "scale(2.2)", opacity: 0 },
-          ],
-          {
-            delay: 1200 + i * 1200,
-            duration: 3400,
-            iterations: Infinity,
-            easing: "ease-out",
-          },
-        ),
-      ),
-    ];
-  });
-  // Visible on both grounds: the soft blue of the logo on dark, a stronger violet-blue on the light dawn.
-  const ring: CSSProperties = { borderColor: "var(--onb-ripple)" };
+/** Screen 1: the word turns in once (the a and q roll apart, r, n, a are drawn between them) and then stands still. */
+function Hook() {
+  const { t } = useI18n();
   return (
-    <div ref={root} className="relative grid place-items-center">
+    <div className="relative grid place-items-center">
       <Glow steady />
-      {[0, 1].map((i) => (
-        <div
-          key={i}
-          data-ripple
-          className="absolute size-[190px] rounded-full border-2 opacity-0"
-          style={ring}
-        />
-      ))}
-      <svg
-        data-mono
-        viewBox="-6 -6 133 90"
-        className="relative w-[min(262px,70vw)] overflow-visible"
-        fill="none"
-        strokeWidth={16}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden
-      >
-        <g>
-          <g data-la style={BLUE}>
-            {LETTER_A}
-          </g>
-        </g>
-        <g transform="translate(64 0)">
-          <g data-lq style={PURPLE}>
-            {LETTER_Q}
-          </g>
-        </g>
-      </svg>
+      <WordmarkReveal
+        title={t.ui.brand}
+        className="relative w-[min(300px,78vw)] overflow-visible"
+      />
     </div>
   );
 }
@@ -669,7 +558,7 @@ export function Onboarding() {
   };
 
   const screens = [
-    { title: w.s1.title, body: w.s1.body, visual: <Hook active={index === 0} /> },
+    { title: w.s1.title, body: w.s1.body, visual: <Hook /> },
     { title: w.s2.title, body: w.s2.body, visual: <Flow active={index === 1} /> },
     { title: w.s3.title, body: w.s3.body, visual: <Goals active={index === 2} /> },
   ];

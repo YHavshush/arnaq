@@ -3,6 +3,7 @@
 import {
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Landmark,
   Sparkles,
   Upload,
@@ -17,11 +18,11 @@ import { formatter } from "@/lib/view/format";
 import { SAMPLE_WISH_COOKIE } from "@/lib/welcome";
 import { ErrorLine, Field, GhostButton, PrimaryButton, inputClass } from "./form";
 import { LanguageSwitcher } from "./language-switcher";
-import { WordmarkReveal } from "./motion";
+import { WordmarkDraw } from "./motion";
 import { useSaveSavingsBalance } from "./savings-balance";
 
 type Step = "money" | "savings" | "invoices" | "client" | "done";
-/** One segment of the bar per screen; a screen that is skipped (no invoices) just fills past it. */
+/** One dot per question, like the dots of the welcome screens; the last screen (done) has none. */
 const BAR: Record<Step, number> = { money: 0, savings: 1, invoices: 2, client: 3, done: 4 };
 const SEGMENTS = 4;
 
@@ -64,6 +65,7 @@ export function Setup({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const main = useRef<HTMLElement>(null);
+  const swipe = useRef<number | null>(null);
 
   const go = (to: Step) => {
     setError(null);
@@ -312,38 +314,77 @@ export function Setup({
         </form>
       </>
     );
-  else
-    content = (
-      <>
-        {heading(s.done.sub, s.done.title, s.done.body)}
-        <ul className="glass divide-hair divide-y overflow-hidden text-[16px]">
-          <li className="flex items-baseline justify-between gap-4 px-4 py-3.5">
-            <span className="text-ink-muted">{s.done.savings}</span>
-            <span className="num">
-              {savings.cents ? euroExact(savings.cents) : s.done.noSavings}
-            </span>
-          </li>
-          <li className="flex items-baseline justify-between gap-4 px-4 py-3.5">
-            <span className="text-ink-muted">{s.done.btw}</span>
-            <span>
-              {zzp ? (clientAdded ? s.done.btwOn(clientAdded) : s.done.btwNoClient) : s.done.btwOff}
-            </span>
-          </li>
-        </ul>
-        <div className="mt-5 grid">
-          <PrimaryButton type="button" disabled={busy} onClick={() => void finish()}>
-            {s.done.go}
-          </PrimaryButton>
-        </div>
-        <ErrorLine message={error} />
-      </>
-    );
+  else content = null;
 
   const at = BAR[step];
+
+  if (step === "done") {
+    return (
+      <div
+        className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-6 py-5 text-center"
+        onTouchStart={(e) => {
+          swipe.current = (e.target as HTMLElement).closest("button") ? null : e.touches[0].clientY;
+        }}
+        onTouchEnd={(e) => {
+          const y0 = swipe.current;
+          swipe.current = null;
+          if (y0 !== null && y0 - e.changedTouches[0].clientY > 60 && !busy) void finish();
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={back}
+            className="text-accent -ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-1 text-sm font-semibold"
+          >
+            <ChevronLeft className="size-4" aria-hidden />
+            {s.back}
+          </button>
+          <LanguageSwitcher />
+        </div>
+        <main className="flex flex-1 flex-col items-center justify-center gap-5">
+          <WordmarkDraw title={t.ui.brand} className="w-[min(300px,78vw)] overflow-visible" play />
+          <h1 className="font-display mt-3 text-[34px] leading-[1.1] font-medium tracking-tight text-balance">
+            {s.done.title}
+          </h1>
+          <p className="text-ink-muted max-w-[34ch] text-[15px]">{s.done.body}</p>
+          <ul className="glass divide-hair mt-2 w-full divide-y overflow-hidden text-left text-[16px]">
+            <li className="flex items-baseline justify-between gap-4 px-4 py-3.5">
+              <span className="text-ink-muted">{s.done.savings}</span>
+              <span className="num">
+                {savings.cents ? euroExact(savings.cents) : s.done.noSavings}
+              </span>
+            </li>
+            <li className="flex items-baseline justify-between gap-4 px-4 py-3.5">
+              <span className="text-ink-muted">{s.done.btw}</span>
+              <span>
+                {zzp
+                  ? clientAdded
+                    ? s.done.btwOn(clientAdded)
+                    : s.done.btwNoClient
+                  : s.done.btwOff}
+              </span>
+            </li>
+          </ul>
+          <ErrorLine message={error} />
+        </main>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void finish()}
+          className="text-ink-muted mx-auto grid min-h-12 justify-items-center gap-1 px-6 pb-4 text-sm disabled:opacity-60"
+        >
+          <ChevronUp className="size-6" aria-hidden />
+          {s.done.swipe}
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 py-5">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[440px] flex-col px-4 pt-5 pb-12">
       <div className="flex items-center justify-between pb-6">
-        <WordmarkReveal title={t.ui.brand} className="h-7 w-auto" />
+        <span className="num text-ink-muted pl-2 text-xs tracking-[.08em]">{s.pager(at + 1)}</span>
         <LanguageSwitcher />
       </div>
       <div className="flex items-center justify-between pb-3">
@@ -357,25 +398,26 @@ export function Setup({
           {s.back}
         </button>
       </div>
+      <main ref={main} className="flex flex-1 flex-col">
+        {content}
+      </main>
       <div
         role="progressbar"
         aria-label={s.label}
         aria-valuemin={1}
         aria-valuemax={SEGMENTS}
         aria-valuenow={Math.min(at + 1, SEGMENTS)}
-        className="bg-track mb-6 flex h-1.5 gap-1 overflow-hidden rounded-full"
+        aria-valuetext={s.pager(at + 1)}
+        className="pointer-events-none fixed inset-x-0 bottom-4 z-10 flex justify-center gap-2"
       >
         {Array.from({ length: SEGMENTS }, (_, i) => (
           <i
             key={i}
-            className="h-full flex-1 rounded-full transition-colors duration-300"
-            style={{ background: i <= at ? "var(--ring-accent-from)" : "transparent" }}
+            className={`h-[7px] rounded-full transition-all duration-300 motion-reduce:transition-none ${i === at ? "w-[22px]" : "w-[7px]"}`}
+            style={{ background: i === at ? "var(--ring-accent-from)" : "var(--track)" }}
           />
         ))}
       </div>
-      <main ref={main} className="flex flex-1 flex-col">
-        {content}
-      </main>
     </div>
   );
 }
