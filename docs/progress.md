@@ -16,3 +16,4 @@ Current state and next steps; one dated line per session, newest first. Long his
 
 - 2026-12-18: Omega orchestration added (`docs/orchestration.md`).
 - 2026-12-20: slow first load traced to Vercel cold starts, not the DB; app frame shown at once instead of a blank screen.
+- 2026-12-30: daily bars versus Revolut traced to days cut in UTC by the bank link; refresh now logs which date fields each bank sends.

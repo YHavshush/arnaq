@@ -137,6 +137,31 @@ export function convertTransactions(
   return { rows, skipped };
 }
 
+/** A clock time anywhere in a text: "T23:43", "23:43:10", "00:56". */
+const CLOCK = /(?:^|[^\d:])(?:[01]\d|2[0-3]):[0-5]\d(?!\d)/;
+
+/**
+ * What the bank sends about WHEN, as counts for the log only (never a date, a name or an amount). A payment's day comes
+ * from booking_date, which has no time. Revolut cuts that day in UTC, so a payment just after midnight in the
+ * Netherlands lands on the day before. This shows whether another field could tell: a date that differs, or a time.
+ */
+export function describeDates(raw: unknown[]): string {
+  const n = { total: 0, transactionDiffers: 0, valueDiffers: 0, timeInDate: 0, timeInText: 0 };
+  for (const item of raw) {
+    const t = obj(item);
+    if (!t) continue;
+    n.total++;
+    const { booking_date: booked, transaction_date: made, value_date: value } = t;
+    if (made && made !== booked) n.transactionDiffers++;
+    if (value && value !== booked) n.valueDiffers++;
+    const has = (vs: unknown[]) => vs.some((v) => typeof v === "string" && CLOCK.test(v));
+    if (has([booked, made, value])) n.timeInDate++;
+    const remittance = Array.isArray(t.remittance_information) ? t.remittance_information : [];
+    if (has([t.note, ...remittance.slice(0, 20)])) n.timeInText++;
+  }
+  return `${n.total} transactions; transaction date differs ${n.transactionDiffers}, value date differs ${n.valueDiffers}, time in a date ${n.timeInDate}, time in the text ${n.timeInText}`;
+}
+
 /** Balance types that are the booked balance after the last booked transaction (not "available", which adds credit). */
 const BOOKED = ["CLBD", "ITBD"];
 
