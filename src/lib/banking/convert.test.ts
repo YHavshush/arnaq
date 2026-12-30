@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { applyReportedBalance, convertTransactions, decimalToCents } from "./convert";
+import {
+  applyReportedBalance,
+  convertTransactions,
+  decimalToCents,
+  describeDates,
+} from "./convert";
 
 const tx = (over: Record<string, unknown> = {}) => ({
   entry_reference: "ref-1",
@@ -267,5 +272,21 @@ describe("applyReportedBalance", () => {
       },
     ]);
     expect(rows[0].balanceAfter).toBeNull();
+  });
+});
+
+describe("describeDates", () => {
+  it("counts which fields could say when a payment was made, and shows nothing of the payment itself", () => {
+    const line = describeDates([
+      tx({ booking_date: "2026-11-02", value_date: "2026-11-02" }),
+      tx({ booking_date: "2026-11-02", value_date: "2026-11-04", transaction_date: "2026-11-03" }),
+      tx({ booking_date: "2026-11-02T23:43:00Z", value_date: null }),
+      tx({ value_date: null, remittance_information: ["Voorbeeldcafe 00:56"] }),
+      tx({ value_date: null, note: "12:3456 is not a time" }),
+      "not a transaction",
+    ]);
+    expect(line).toBe(
+      "5 transactions; transaction date differs 1, value date differs 1, time in a date 1, time in the text 1",
+    );
   });
 });

@@ -7,7 +7,12 @@ import type { ParsedRow, SkippedRow } from "@/lib/import/types";
 import { addDays, isDate } from "@/lib/recurring/dates";
 import { clearSample } from "@/lib/sample/sample";
 import { instantMs, type RunAsUser } from "./connections";
-import { applyReportedBalance, convertTransactions, unnamedBookedBalance } from "./convert";
+import {
+  applyReportedBalance,
+  convertTransactions,
+  describeDates,
+  unnamedBookedBalance,
+} from "./convert";
 import {
   EnableBankingError,
   getBalances,
@@ -203,6 +208,9 @@ export async function syncBankLinks(
         runBytes += result.bytes;
         if (linkBytes > linkBudget) throw new EnableBankingError(502, "TOO_MANY_PAGES");
         if (runBytes > runBudget) throw new StopEarly();
+        // Counts only, never a date or a payment: does Revolut send anything that tells a payment's Dutch day?
+        if (link.bank === "revolut")
+          console.info(`Revolut dates: ${describeDates(result.transactions)}.`);
         // Rows right away; the raw page is not kept.
         const converted = convertTransactions(result.transactions, range);
         rows.push(...converted.rows);

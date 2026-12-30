@@ -618,6 +618,29 @@ describe("sync", () => {
     info.mockRestore();
     warn.mockRestore();
   });
+
+  it("logs for Revolut which date fields came, as counts only", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => {});
+    const calls = baseRoutes([[/transactions$/, page([t("r1", "-12.50", "2026-11-02")])]]);
+    await connect(asA, NOW, "Revolut");
+    await completeCallback(
+      config(),
+      asA,
+      { state: stateOf(calls), code: "code-1", error: null },
+      NOW + 60_000,
+    );
+    await syncBankLinks(config(), asA, {
+      presence: BG,
+      environment: "PRODUCTION",
+      today: TODAY,
+      now: NOW,
+    });
+    const lines = info.mock.calls.map((c) => c.join(" ")).filter((l) => l.includes("dates:"));
+    expect(lines).toEqual([
+      "Revolut dates: 1 transactions; transaction date differs 0, value date differs 0, time in a date 0, time in the text 0.",
+    ]);
+    info.mockRestore();
+  });
 });
 
 describe("disconnect", () => {
